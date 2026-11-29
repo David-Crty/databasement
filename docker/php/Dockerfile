@@ -68,6 +68,16 @@ RUN apk upgrade --no-cache \
         procps-ng \
         ncurses-libs
 
+# PostgreSQL 19 client, run only against PostgreSQL 19 servers (the 18 client
+# stays on PATH). Alpine stable does not package it yet; edge/community is listed
+# so the build keeps working once it leaves edge/testing. Move it into the list
+# above once the base image's Alpine release carries it.
+RUN apk add --no-cache \
+        --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community \
+        --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing \
+        postgresql19-client \
+    && /usr/libexec/postgresql19/pg_dump --version
+
 # Install MongoDB tools — only mongodump + mongorestore, the binaries the app
 # uses. From MongoDB's official archive (newer than Alpine's edge package); the
 # glibc builds run on Alpine via the gcompat layer, like the Firebird binaries.

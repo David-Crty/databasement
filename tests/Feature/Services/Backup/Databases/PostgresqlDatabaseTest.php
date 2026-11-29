@@ -412,16 +412,41 @@ test('a server handled by the matching client is not warned about', function () 
     'no PostgreSQL 16 client build in this image',
 );
 
-test('servers the default client can write for keep it', function (?string $serverVersion) {
+test('a server 17 or newer without a build of its own major keeps the client on PATH', function (?string $serverVersion) {
     $db = postgresHandlerReportingVersion($serverVersion);
+    $db->shouldReceive('clientBinDirs')->andReturn(['/nonexistent/postgresql%d']);
 
-    expect($db->dump('/tmp/dump.sql')->command)->toContain("PGPASSWORD='pg_secret' pg_dump ")
+    $dump = $db->dump('/tmp/dump.sql');
+
+    expect($dump->command)->toContain("PGPASSWORD='pg_secret' pg_dump ")
+        ->and($dump->log)->toBeNull()
         ->and($db->restore('/tmp/restore.sql')->command)->toContain("PGPASSWORD='pg_secret' psql ");
 })->with([
     'PostgreSQL 17' => ['17.11 (Debian 17.11-1.pgdg13+2)'],
-    'PostgreSQL 18' => ['18.6 (Debian 18.6-1.pgdg13+2)'],
+    'PostgreSQL 19' => ['19.0 (Debian 19.0-2.pgdg13+1)'],
     'unreadable version' => [null],
 ]);
+
+// pg_dump refuses a server newer than itself, so a server above the client on
+// PATH can only be dumped by the build of its own major.
+test('a server 17 or newer is handled by the build of its own major when one is installed', function () {
+    $root = sys_get_temp_dir().'/pg-clients-'.uniqid();
+    mkdir("{$root}/postgresql19", recursive: true);
+    foreach (['pg_dump', 'pg_restore', 'psql'] as $binary) {
+        touch("{$root}/postgresql19/{$binary}");
+        chmod("{$root}/postgresql19/{$binary}", 0755);
+    }
+
+    try {
+        $db = postgresHandlerReportingVersion('19.0 (Debian 19.0-2.pgdg13+1)');
+        $db->shouldReceive('clientBinDirs')->andReturn(["{$root}/postgresql%d"]);
+
+        expect($db->dump('/tmp/dump.sql')->command)->toContain("{$root}/postgresql19/pg_dump ")
+            ->and($db->restore('/tmp/restore.sql')->command)->toContain("{$root}/postgresql19/psql ");
+    } finally {
+        exec('rm -rf '.escapeshellarg($root));
+    }
+});
 
 // The major has to survive every shape a server states its version in: managed
 // services report a bare `major.minor`, distro packages append their own build
@@ -437,13 +462,13 @@ test('the client follows the major whatever shape the reported version comes in'
     'Amazon RDS and Aurora, 12' => ['12.7', '/postgresql16/pg_dump '],
     'legacy 9.x numbering' => ['9.6.24', '/postgresql16/pg_dump '],
     'managed service, 17' => ['17.11', "PGPASSWORD='pg_secret' pg_dump "],
-    'Debian pgdg build, 18' => ['18.6 (Debian 18.6-1.pgdg13+2)', "PGPASSWORD='pg_secret' pg_dump "],
-    'pre-release, 18' => ['18beta1', "PGPASSWORD='pg_secret' pg_dump "],
+    'Debian pgdg build, 18' => ['18.6 (Debian 18.6-1.pgdg13+2)', '/postgresql18/pg_dump '],
+    'pre-release, 18' => ['18beta1', '/postgresql18/pg_dump '],
     'empty' => ['', "PGPASSWORD='pg_secret' pg_dump "],
     'unparseable' => ['not a version', "PGPASSWORD='pg_secret' pg_dump "],
 ])->skip(
-    ! is_executable('/usr/libexec/postgresql16/pg_dump'),
-    'no PostgreSQL 16 client build in this image',
+    ! is_executable('/usr/libexec/postgresql16/pg_dump') || ! is_executable('/usr/libexec/postgresql18/pg_dump'),
+    'no PostgreSQL 16 and 18 client builds in this image',
 );
 
 test('a display-only config is never probed for its version', function () {

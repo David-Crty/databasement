@@ -296,10 +296,10 @@ The MariaDB client (`mariadb-dump`, `mariadb`) handles both MariaDB and MySQL se
 ```bash
 sudo apt install -y postgresql-common
 sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-sudo apt install -y postgresql-client-18 postgresql-client-16
+sudo apt install -y postgresql-client-19 postgresql-client-18 postgresql-client-16
 ```
 
-Version 18 backs up every supported server. Version 16 is optional: when it is installed, Databasement uses it for PostgreSQL 16 and older servers, so their backups can be restored into a server of the same version (the Docker image does the same).
+Databasement runs the client whose version matches the server when it is installed (version 16 for PostgreSQL 16 and older), so a backup can be restored into a server of the same version, and falls back to the `pg_dump` on PATH otherwise (the Docker image does the same). Version 19 is needed for PostgreSQL 19 servers; 18 and 16 are optional if you have none older.
 
 ### Redis and Valkey
 
