@@ -296,10 +296,10 @@ The MariaDB client (`mariadb-dump`, `mariadb`) handles both MariaDB and MySQL se
 ```bash
 sudo apt install -y postgresql-common
 sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-sudo apt install -y postgresql-client-18 postgresql-client-16
+sudo apt install -y postgresql-client-19 postgresql-client-18 postgresql-client-16
 ```
 
-Version 18 backs up every supported server. Version 16 is optional: when it is installed, Databasement uses it for PostgreSQL 16 and older servers, so their backups can be restored into a server of the same version (the Docker image does the same).
+Databasement runs the client whose version matches the server when it is installed (version 16 for PostgreSQL 16 and older), so a backup can be restored into a server of the same version, and falls back to the `pg_dump` on PATH otherwise (the Docker image does the same). Version 19 is needed for PostgreSQL 19 servers; 18 and 16 are optional if you have none older.
 
 ### Redis and Valkey
 
@@ -322,8 +322,8 @@ Install `mongodump` and `mongorestore` from MongoDB's Database Tools package:
 ```bash
 . /etc/os-release
 ARCH=$(dpkg --print-architecture | sed 's/amd64/x86_64/')
-curl -fsSLO "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.17.0.deb"
-sudo apt install -y "./mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.17.0.deb"
+curl -fsSLO "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.20.1.deb"
+sudo apt install -y "./mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.20.1.deb"
 ```
 
 Check the [MongoDB download page](https://www.mongodb.com/try/download/database-tools) for a newer version.

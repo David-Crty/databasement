@@ -15,19 +15,14 @@ Databasement is a web application for managing database server backups. It allow
 
 We provide guides to deploy Databasement using:
 
-- [**Docker**](docker) - Single container deployment (recommended for most users)
-- [**Docker Compose**](docker-compose) - Multi-container setup with external database
-- [**Kubernetes + Helm**](kubernetes-helm) - For Kubernetes clusters
-- [**Native Ubuntu**](native-ubuntu) - Traditional installation without Docker
+- [**Docker**](./docker.md) - Single container deployment, the quickest way to get started
+- [**Docker Compose**](./docker-compose.md) - Multi-container setup with a dedicated database container (recommended for production)
+- [**Kubernetes + Helm**](./kubernetes-helm.md) - For Kubernetes clusters
+- [**Native Ubuntu**](./native-ubuntu.md) - Traditional installation without Docker
 
-See [Versioning](versioning) for available Docker image tags and Helm chart versions.
+See [Versioning](./versioning.md) for available Docker image tags and Helm chart versions.
 
 ## Requirements
-
-Databasement runs in a single container that includes:
-- FrankenPHP web server
-- Queue worker for async backup/restore jobs
-- Scheduler for automated backups
 
 The only external requirement is a database for the application itself:
 - **SQLite** (simplest, built into the container)
@@ -42,7 +37,7 @@ The only external requirement is a database for the application itself:
 | MariaDB    | 10.3+           | 11.x        |
 | PostgreSQL | 10.0+           | 16+         |
 
-These are the databases Databasement uses to store its own configuration, users, and backup metadata -- not the databases you back up (see [Supported Versions](../user-guide/database-servers#supported-versions) for that).
+These are the databases Databasement uses to store its own configuration, users, and backup metadata – not the databases you back up (see [Supported Versions](../user-guide/database-servers.md#supported-versions) for that).
 
 ## Quick Start
 
@@ -62,7 +57,7 @@ docker run -d \
 Then open http://localhost:2226 in your browser and create your first admin account.
 
 :::note
-This quick start uses SQLite for the application database. For production deployments, see the [Docker guide](docker) for recommended configurations.
+This quick start uses SQLite for the application database. For production deployments, see the [Docker Compose guide](./docker-compose.md) for recommended configurations.
 :::
 
 ## Support
@@ -1096,10 +1091,10 @@ The MariaDB client (`mariadb-dump`, `mariadb`) handles both MariaDB and MySQL se
 ```bash
 sudo apt install -y postgresql-common
 sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-sudo apt install -y postgresql-client-18 postgresql-client-16
+sudo apt install -y postgresql-client-19 postgresql-client-18 postgresql-client-16
 ```
 
-Version 18 backs up every supported server. Version 16 is optional: when it is installed, Databasement uses it for PostgreSQL 16 and older servers, so their backups can be restored into a server of the same version (the Docker image does the same).
+Databasement runs the client whose version matches the server when it is installed (version 16 for PostgreSQL 16 and older), so a backup can be restored into a server of the same version, and falls back to the `pg_dump` on PATH otherwise (the Docker image does the same). Version 19 is needed for PostgreSQL 19 servers; 18 and 16 are optional if you have none older.
 
 ### Redis and Valkey
 
@@ -1122,8 +1117,8 @@ Install `mongodump` and `mongorestore` from MongoDB's Database Tools package:
 ```bash
 . /etc/os-release
 ARCH=$(dpkg --print-architecture | sed 's/amd64/x86_64/')
-curl -fsSLO "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.17.0.deb"
-sudo apt install -y "./mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.17.0.deb"
+curl -fsSLO "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.20.1.deb"
+sudo apt install -y "./mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.20.1.deb"
 ```
 
 Check the [MongoDB download page](https://www.mongodb.com/try/download/database-tools) for a newer version.
@@ -1318,7 +1313,9 @@ Copy the output (e.g., `base64:xxxx...`) and set it as `APP_KEY`.
    `--check` changes nothing and exits non-zero while a value still needs a previous key.
 
 :::warning
-Copies of Databasement's own database taken before the rotation can still be decrypted with the old key. If the old key leaked, also change the credentials themselves (database passwords, storage and notification secrets) at their source and update them in Databasement, and in step 3 set `BACKUP_ENCRYPTION_KEY` to a newly generated key instead, so new backups do not use the leaked one. Keep the old key somewhere safe: restoring a backup encrypted before the rotation needs it set back as `BACKUP_ENCRYPTION_KEY` for that restore.
+If backups were encrypted before rotating `APP_KEY`, keep the old key safe. To restore those backups, temporarily set it as `BACKUP_ENCRYPTION_KEY`.
+
+If the old key leaked, set `BACKUP_ENCRYPTION_KEY` to a newly generated key so future backups use a safe key.
 :::
 
 ### Timezone Configuration
@@ -2407,6 +2404,17 @@ Each section covers one minor version; every entry is prefixed with the patch re
 that shipped it. Releases before 1.0.0 are only listed on
 [GitHub Releases](https://github.com/David-Crty/databasement/releases).
 
+## [1.11] - 2026-11-30 {#v1-11}
+
+### Added
+
+- `1.11.0` PostgreSQL 19 servers can be backed up and restored: the image ships the PostgreSQL 19 client, and each server is handled by the client of its own major when one is installed ([#795](https://github.com/David-Crty/databasement/pull/795))
+- `1.11.0` The SSL toggle now applies to Redis servers, so endpoints that only accept TLS (ElastiCache, Redis Cloud, Upstash) can be tested and backed up. The connection is encrypted but the certificate is not verified, as with MySQL and PostgreSQL, and client certificates are not supported ([#796](https://github.com/David-Crty/databasement/pull/796), [#797](https://github.com/David-Crty/databasement/pull/797))
+
+### Security
+
+- `1.11.0` The Docker image picks up fixes for Snyk findings in the Symfony filesystem and http-foundation packages, the MongoDB tools (rebuilt with a patched Go toolchain), sqlpackage, FrankenPHP and the Alpine base packages ([#794](https://github.com/David-Crty/databasement/pull/794))
+
 ## [1.10] - 2026-11-17 {#v1-10}
 
 ### Added
@@ -2788,6 +2796,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.0.5` An empty `TRUSTED_PROXIES` value falls back to the default private network ranges instead of trusting no proxy at all, which broke fresh Kubernetes installs ([#184](https://github.com/David-Crty/databasement/pull/184))
 - `1.0.2` SQLite backups no longer miss recent writes on databases in WAL mode: the SQLite client's online backup is used instead of copying the file, remote SQLite over SFTP also fetches the `-wal` and `-shm` companion files (flagged best-effort when present), and a missing source file fails the backup instead of producing an empty one ([#174](https://github.com/David-Crty/databasement/pull/174))
 
+[1.11]: https://github.com/David-Crty/databasement/compare/v1.10.12...v1.11.0
 [1.10]: https://github.com/David-Crty/databasement/compare/v1.9.3...v1.10.12
 [1.9]: https://github.com/David-Crty/databasement/compare/v1.8.4...v1.9.3
 [1.8]: https://github.com/David-Crty/databasement/compare/v1.7.15...v1.8.4
@@ -2881,21 +2890,21 @@ Database servers are the source of your backups. Databasement can connect to and
 
 Databasement uses standard CLI tools to perform backup and restore operations. The table below shows which database engine versions are supported, based on the CLI tools shipped in the Docker image.
 
-| Engine     | Supported Versions            | CLI Tool                     | Restore |
-|------------|-------------------------------|------------------------------|---------|
-| MySQL      | 5.5, 5.6, 5.7, 8.x, 9.x, 26.x | `mysqldump`                  | Yes     |
-| MariaDB    | 5.x, 10.x, 11.x, 12.x         | `mariadb-dump` / `mysqldump` | Yes     |
-| PostgreSQL | 12, 13, 14, 15, 16, 17, 18    | `pg_dump` v16 / v18          | Yes     |
-| SQL Server | 2017, 2019, 2022, Azure SQL   | `sqlpackage` (`.dacpac`)     | Yes     |
-| MongoDB    | 4.2, 4.4, 5.0, 6.0, 7.0, 8.0  | `mongodump` / `mongorestore` | Yes     |
-| SQLite     | 3.x                           | File copy                    | Yes     |
-| Firebird   | 3.x, 4.x, 5.x                 | `gbak` v5                    | Yes     |
-| Redis      | 2.8+                          | `redis-cli --rdb`            | No      |
-| Valkey     | 7.2+                          | `redis-cli --rdb`            | No      |
+| Engine     | Supported Versions             | CLI Tool                     | Restore |
+|------------|--------------------------------|------------------------------|---------|
+| MySQL      | 5.5, 5.6, 5.7, 8.x, 9.x, 26.x  | `mysqldump`                  | Yes     |
+| MariaDB    | 5.x, 10.x, 11.x, 12.x          | `mariadb-dump` / `mysqldump` | Yes     |
+| PostgreSQL | 12, 13, 14, 15, 16, 17, 18, 19 | `pg_dump` v16 / v18 / v19    | Yes     |
+| SQL Server | 2017, 2019, 2022, Azure SQL    | `sqlpackage` (`.dacpac`)     | Yes     |
+| MongoDB    | 4.2, 4.4, 5.0, 6.0, 7.0, 8.0   | `mongodump` / `mongorestore` | Yes     |
+| SQLite     | 3.x                            | File copy                    | Yes     |
+| Firebird   | 3.x, 4.x, 5.x                  | `gbak` v5                    | Yes     |
+| Redis      | 2.8+                           | `redis-cli --rdb`            | No      |
+| Valkey     | 7.2+                           | `redis-cli --rdb`            | No      |
 
 :::info How this works
 - **MySQL / MariaDB**: Databasement ships both vendors' clients and picks one from the version the server reports. MariaDB servers from 10.2 on are dumped by `mariadb-dump`, the client that knows their own extensions. MySQL servers are dumped by Oracle's `mysqldump`, because the MariaDB client reads MySQL's YY.M version number (9.7 → 26.7) as a MariaDB one and asks for stored packages MySQL rejects. MariaDB servers below 10.2 also go to `mysqldump`: `mariadb-dump` reads a column from `information_schema` that only exists from 10.2 on, and no flag turns that off. Nothing needs configuring, and a server whose version cannot be read keeps `mariadb-dump`. Any extra dump flags you set on a server are passed to whichever client it uses, so they have to be flags that client accepts: `--column-statistics=0`, for instance, exists only in `mysqldump`.
-- **PostgreSQL**: Databasement ships both the v16 and the v18 client and runs whichever one matches the server: v16 for servers up to 16, v18 for 17 and later. A dump only replays into a server at least as new as the client that wrote it, so a single v18 client would produce snapshots that no server below 17 could restore, not even the one they came from. Each client dumps from any server back to 9.2. Versions below 12 have reached end-of-life and are not recommended.
+- **PostgreSQL**: Databasement ships the v16, v18 and v19 clients and runs whichever one matches the server: v16 for servers up to 16, v18 for 17 and 18, v19 for 19. A dump only replays into a server at least as new as the client that wrote it, so a single v18 client would produce snapshots that no server below 17 could restore, not even the one they came from. Each client dumps from any server back to 9.2. Versions below 12 have reached end-of-life and are not recommended.
 - **SQL Server**: Backups are extracted as `.dacpac` files (schema + table data) using Microsoft's `sqlpackage` CLI (`/Action:Extract`) and re-applied with `/Action:Publish`. Server-bound objects (logins, users, permissions, role memberships) are excluded so backups stay portable across instances and don't fail on Windows-auth principals like `[NT AUTHORITY\SYSTEM]`. Works against on-prem SQL Server 2017+ and Azure SQL Database. Connections use the `pdo_sqlsrv` PHP extension.
 - **MongoDB**: The MongoDB Database Tools (`mongodump` / `mongorestore`) officially support server versions 4.2 through 8.0.
 - **SQLite**: A file on the host running the backup is snapshotted with `sqlite3 .backup`; a file on another machine is copied over SFTP (see [SQLite](#sqlite) below). The SQLite 3.x file format has been backwards-compatible since 3.0.0 (2004).
