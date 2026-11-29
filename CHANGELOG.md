@@ -8,6 +8,17 @@ Each section covers one minor version; every entry is prefixed with the patch re
 that shipped it. Releases before 1.0.0 are only listed on
 [GitHub Releases](https://github.com/David-Crty/databasement/releases).
 
+## [1.11] - 2026-11-30
+
+### Added
+
+- `1.11.0` PostgreSQL 19 servers can be backed up and restored: the image ships the PostgreSQL 19 client, and each server is handled by the client of its own major when one is installed ([#795](https://github.com/David-Crty/databasement/pull/795))
+- `1.11.0` The SSL toggle now applies to Redis servers, so endpoints that only accept TLS (ElastiCache, Redis Cloud, Upstash) can be tested and backed up. The connection is encrypted but the certificate is not verified, as with MySQL and PostgreSQL, and client certificates are not supported ([#796](https://github.com/David-Crty/databasement/pull/796), [#797](https://github.com/David-Crty/databasement/pull/797))
+
+### Security
+
+- `1.11.0` The Docker image picks up fixes for Snyk findings in the Symfony filesystem and http-foundation packages, the MongoDB tools (rebuilt with a patched Go toolchain), sqlpackage, FrankenPHP and the Alpine base packages ([#794](https://github.com/David-Crty/databasement/pull/794))
+
 ## [1.10] - 2026-11-17
 
 ### Added
@@ -389,6 +400,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.0.5` An empty `TRUSTED_PROXIES` value falls back to the default private network ranges instead of trusting no proxy at all, which broke fresh Kubernetes installs ([#184](https://github.com/David-Crty/databasement/pull/184))
 - `1.0.2` SQLite backups no longer miss recent writes on databases in WAL mode: the SQLite client's online backup is used instead of copying the file, remote SQLite over SFTP also fetches the `-wal` and `-shm` companion files (flagged best-effort when present), and a missing source file fails the backup instead of producing an empty one ([#174](https://github.com/David-Crty/databasement/pull/174))
 
+[1.11]: https://github.com/David-Crty/databasement/compare/v1.10.12...v1.11.0
 [1.10]: https://github.com/David-Crty/databasement/compare/v1.9.3...v1.10.12
 [1.9]: https://github.com/David-Crty/databasement/compare/v1.8.4...v1.9.3
 [1.8]: https://github.com/David-Crty/databasement/compare/v1.7.15...v1.8.4
