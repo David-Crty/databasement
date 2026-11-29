@@ -92,6 +92,11 @@ class RedisDatabase implements DatabaseInterface
         $parts = ['redis-cli'];
         $parts[] = '-h '.escapeshellarg($this->config['host']);
         $parts[] = '-p '.escapeshellarg((string) $this->config['port']);
+
+        if (! empty($this->config['ssl_enabled'])) {
+            $parts[] = '--tls --insecure';
+        }
+
         $parts = array_merge($parts, $this->buildAuthFlags());
         $parts[] = '--no-auth-warning';
 

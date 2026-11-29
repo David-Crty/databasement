@@ -176,6 +176,22 @@ test('makeFromConfig passes ssl_enabled from extra_config for postgres', functio
     expect($database->dump('/tmp/test.sql')->command)->toStartWith('PGSSLMODE=require ');
 });
 
+test('makeFromConfig passes ssl_enabled from extra_config for redis', function () {
+    $config = new \App\Services\Backup\DTO\DatabaseConnectionConfig(
+        databaseType: DatabaseType::REDIS,
+        serverName: 'Redis Server',
+        host: 'redis.example.com',
+        port: 6379,
+        username: '',
+        password: '',
+        extraConfig: ['ssl_enabled' => true],
+    );
+
+    $database = (new DatabaseProvider)->makeFromConfig($config, 'all', 'redis.example.com', 6379);
+
+    expect($database->dump('/tmp/dump.rdb')->command)->toContain('--tls --insecure');
+});
+
 test('makeFromConfig passes dump_privileges from extra_config for postgres', function () {
     $config = new \App\Services\Backup\DTO\DatabaseConnectionConfig(
         databaseType: DatabaseType::POSTGRESQL,
