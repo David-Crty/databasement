@@ -181,17 +181,20 @@ class PostgresqlDatabase implements DatabaseInterface
     /**
      * Path to the libpq client binary to run for this server.
      *
-     * Servers below {@see LEGACY_CLIENT_MAJOR} get the matching older build
-     * when the image carries one; everything else keeps the client on PATH.
+     * A server gets the build of its own major when one is installed, and
+     * servers below {@see LEGACY_CLIENT_MAJOR} get that build instead. Anything
+     * without a matching build keeps the client on PATH.
      */
     private function binary(string $name, ?int $major): string
     {
-        if ($major === null || $major > self::LEGACY_CLIENT_MAJOR) {
+        if ($major === null) {
             return $name;
         }
 
+        $clientMajor = max($major, self::LEGACY_CLIENT_MAJOR);
+
         foreach ($this->clientBinDirs() as $directory) {
-            $path = sprintf($directory, self::LEGACY_CLIENT_MAJOR).'/'.$name;
+            $path = sprintf($directory, $clientMajor).'/'.$name;
 
             if (is_executable($path)) {
                 return $path;
