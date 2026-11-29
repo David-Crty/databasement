@@ -322,8 +322,8 @@ Install `mongodump` and `mongorestore` from MongoDB's Database Tools package:
 ```bash
 . /etc/os-release
 ARCH=$(dpkg --print-architecture | sed 's/amd64/x86_64/')
-curl -fsSLO "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.17.0.deb"
-sudo apt install -y "./mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.17.0.deb"
+curl -fsSLO "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.20.1.deb"
+sudo apt install -y "./mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-100.20.1.deb"
 ```
 
 Check the [MongoDB download page](https://www.mongodb.com/try/download/database-tools) for a newer version.

@@ -51,5 +51,10 @@
   },
   "engines": {
     "node": ">=18.0"
+  },
+  "overrides": {
+    "undici": "^7.30.2",
+    "qs": "^6.16.2",
+    "webpack-dev-middleware": "^7.4.6"
   }
 }
