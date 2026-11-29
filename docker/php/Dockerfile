@@ -9,13 +9,12 @@ FROM mysql:26.7 AS mysqlclient
 # dotnet tool, which runs on the .NET runtime present in the final image. The Alpine
 # SDK produces a musl apphost matching the final stage. Bump the version to update.
 FROM mcr.microsoft.com/dotnet/sdk:8.0-alpine AS sqlpackage
-ARG SQLPACKAGE_VERSION=170.3.93
+ARG SQLPACKAGE_VERSION=170.6.60
 RUN dotnet tool install --tool-path /opt/sqlpackage microsoft.sqlpackage --version "${SQLPACKAGE_VERSION}"
 
-# Pinned to the PHP patch so a PHP bump is a deliberate change (8.5.12 fixes
-# CVE-2026-109618 and CVE-2026-109619). Upstream only publishes new PHP patches
+# Pinned to the PHP patch so a PHP bump is a deliberate change. Upstream only publishes new PHP patches
 # for the latest FrankenPHP minor, so the minor has to move along with them.
-FROM dunglas/frankenphp:1.13-php8.5.12-alpine
+FROM dunglas/frankenphp:1.14-php8.5.13-alpine
 
 RUN install-php-extensions \
     ctype \
@@ -47,7 +46,8 @@ RUN install-php-extensions \
 COPY --from=composer/composer:latest-bin /composer /usr/bin/composer
 
 # Add tools
-RUN apk add --no-cache git \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache git \
         mariadb-client mariadb-connector-c \
         postgresql16-client postgresql18-client \
         supervisor \
@@ -72,7 +72,7 @@ RUN apk add --no-cache git \
 # uses. From MongoDB's official archive (newer than Alpine's edge package); the
 # glibc builds run on Alpine via the gcompat layer, like the Firebird binaries.
 # Refresh from https://www.mongodb.com/try/download/database-tools when bumping.
-ARG MONGODB_TOOLS_VERSION=100.17.0
+ARG MONGODB_TOOLS_VERSION=100.20.1
 ARG TARGETARCH
 RUN case "${TARGETARCH}" in \
         amd64) MONGO_ARCH=x86_64 ;; \
