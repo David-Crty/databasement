@@ -347,7 +347,7 @@
                         <x-detail-row icon="o-lock-closed" :label="__('Password')">
                             <div class="text-sm font-mono tracking-widest opacity-60">{{ $server->password ? '••••••••' : '—' }}</div>
                         </x-detail-row>
-                        @if($server->database_type === DatabaseType::MYSQL)
+                        @if(in_array($server->database_type, [DatabaseType::MYSQL, DatabaseType::POSTGRESQL, DatabaseType::REDIS], true))
                             <x-detail-row icon="o-shield-check" :label="__('SSL')">
                                 <div class="text-xs font-medium {{ $sslEnabled ? 'text-success' : 'opacity-60' }}">
                                     {{ $sslEnabled ? __('Enabled') : __('Disabled') }}

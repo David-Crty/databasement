@@ -116,7 +116,7 @@ class DatabaseProvider
             $dbConfig['excluded_tables'] = $excludedTables;
         }
 
-        if (in_array($config->databaseType, [DatabaseType::MYSQL, DatabaseType::POSTGRESQL], true) && ! empty($extra['ssl_enabled'])) {
+        if (in_array($config->databaseType, [DatabaseType::MYSQL, DatabaseType::POSTGRESQL, DatabaseType::REDIS], true) && ! empty($extra['ssl_enabled'])) {
             $dbConfig['ssl_enabled'] = true;
         }
 

@@ -57,6 +57,27 @@ test('dump includes password only when no username', function () {
         ->toBe("redis-cli -h 'redis.example.com' -p '6379' --pass 'secret' --no-auth-warning --rdb -");
 });
 
+test('dump, ping and info commands use TLS when ssl_enabled is true', function () {
+    Process::fake([
+        '*PING' => Process::result(output: 'PONG'),
+        '*INFO server' => Process::result(output: 'redis_version:7.2.0'),
+    ]);
+
+    $db = new RedisDatabase;
+    $db->setConfig([
+        'host' => 'redis.example.com',
+        'port' => 6379,
+        'ssl_enabled' => true,
+    ]);
+
+    expect($db->dump('/tmp/dump.rdb')->command)
+        ->toBe("redis-cli -h 'redis.example.com' -p '6379' --tls --insecure --no-auth-warning --rdb -");
+
+    $db->testConnection();
+
+    Process::assertRanTimes(fn ($process) => str_contains($process->command, '--tls --insecure'), 2);
+});
+
 test('restore throws unsupported exception', function () {
     expect(fn () => $this->db->restore('/tmp/dump.rdb'))
         ->toThrow(UnsupportedDatabaseTypeException::class);

@@ -31,6 +31,9 @@ test('it folds type-specific fields into extra_config', function (
     'keeps ssl_enabled for postgres' => [
         ['database_type' => 'postgres', 'ssl_enabled' => true], null, null, ['ssl_enabled' => true],
     ],
+    'keeps ssl_enabled for redis' => [
+        ['database_type' => 'redis', 'ssl_enabled' => true], null, null, ['ssl_enabled' => true],
+    ],
     'keeps connection_database for postgres' => [
         ['database_type' => 'postgres', 'connection_database' => 'app_db'], null, null, ['connection_database' => 'app_db'],
     ],
