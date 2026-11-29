@@ -392,6 +392,30 @@ test('can create mysql database server with ssl_enabled', function () {
     expect($server->getExtraConfig('ssl_enabled'))->toBeTrue();
 });
 
+test('can create redis database server with TLS', function () {
+    $user = User::factory()->withAbilities([Ability::ManageDatabaseServers->value])->create();
+    $volume = Volume::factory()->local()->create(['name' => 'Test Volume']);
+
+    $component = Livewire::actingAs($user)
+        ->test(Create::class)
+        ->set('form.name', 'Redis With TLS')
+        ->set('form.database_type', 'redis')
+        ->set('form.host', 'redis.example.com')
+        ->set('form.port', 6379)
+        ->set('form.ssl_enabled', true)
+        ->set('form.backups.0.volume_ids', [$volume->id])
+        ->set('form.backups.0.backup_schedule_id', dailySchedule()->id)
+        ->set('form.backups.0.retention_days', 14);
+
+    expect($component->viewData('form')->getDumpCommandPreview())->toContain('--tls --insecure');
+
+    $component->call('save')->assertHasNoErrors();
+
+    $server = DatabaseServer::where('name', 'Redis With TLS')->first();
+
+    expect($server->getExtraConfig('ssl_enabled'))->toBeTrue();
+});
+
 test('can create mongodb server with advanced connection options', function () {
     $user = User::factory()->withAbilities([Ability::ManageDatabaseServers->value])->create();
     $volume = Volume::factory()->local()->create(['name' => 'Test Volume']);

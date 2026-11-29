@@ -815,7 +815,7 @@
   "Report an issue": "报告问题",
   "Required for most S3-compatible providers (MinIO, etc.).": "大多数兼容 S3 的服务商（如 MinIO 等）需要此项。",
   "Required for servers that enforce TLS, such as Amazon RDS with require_secure_transport. The server certificate is not verified.": "对于强制使用 TLS 的服务器（例如启用了 require_secure_transport 的 Amazon RDS）是必需的。系统不会验证服务器证书。",
-  "Required for servers that only accept TLS connections, such as Amazon ElastiCache or Redis Cloud. The server certificate is not verified.": "仅接受 TLS 连接的服务器需要此选项,例如 Amazon ElastiCache 或 Redis Cloud。系统不会验证服务器证书。",
+  "Required for servers that only accept TLS connections, such as Amazon ElastiCache or Redis Cloud. The server certificate is not verified, and client certificates are not supported.": "仅接受 TLS 连接的服务器需要此项，例如 Amazon ElastiCache 或 Redis Cloud。服务器证书不会被验证，且不支持客户端证书。",
   "Resend verification email": "重新发送验证邮件",
   "Reset password": "重置密码",
   "REST API": "REST API",
