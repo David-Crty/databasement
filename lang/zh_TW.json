@@ -815,7 +815,7 @@
   "Report an issue": "回報問題",
   "Required for most S3-compatible providers (MinIO, etc.).": "大多數相容 S3 的服務供應商（例如 MinIO）都需要此設定。",
   "Required for servers that enforce TLS, such as Amazon RDS with require_secure_transport. The server certificate is not verified.": "適用於強制使用 TLS 的伺服器，例如設定了 require_secure_transport 的 Amazon RDS。系統不會驗證伺服器憑證。",
-  "Required for servers that only accept TLS connections, such as Amazon ElastiCache or Redis Cloud. The server certificate is not verified.": "僅接受 TLS 連線的伺服器才需要這個選項，例如 Amazon ElastiCache 或 Redis Cloud。系統不會驗證伺服器憑證。",
+  "Required for servers that only accept TLS connections, such as Amazon ElastiCache or Redis Cloud. The server certificate is not verified, and client certificates are not supported.": "若伺服器僅接受 TLS 連線（例如 Amazon ElastiCache 或 Redis Cloud），則必須啟用此選項。系統不會驗證伺服器憑證，且不支援用戶端憑證。",
   "Resend verification email": "重新傳送驗證電子郵件",
   "Reset password": "重設密碼",
   "REST API": "REST API",
