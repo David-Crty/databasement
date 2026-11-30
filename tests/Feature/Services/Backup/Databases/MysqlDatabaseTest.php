@@ -19,7 +19,7 @@ test('dump streams to stdout with skip_ssl by default', function () {
     $result = $this->db->dump('/tmp/dump.sql');
 
     expect($result)->toBeInstanceOf(DatabaseOperationResult::class)
-        ->and($result->command)->toBe("mariadb-dump --single-transaction --routines --add-drop-table --hex-blob --quote-names --skip_ssl --host='db.local' --port='3306' --user='root' --password='secret' -- 'myapp'")
+        ->and($result->command)->toBe("mariadb-dump --single-transaction --routines --add-drop-table --hex-blob --quote-names --events --skip_ssl --host='db.local' --port='3306' --user='root' --password='secret' -- 'myapp'")
         ->and($result->writesToStdout)->toBeTrue();
 });
 
