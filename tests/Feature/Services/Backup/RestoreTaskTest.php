@@ -71,7 +71,7 @@ function makeRestoreTask(
     );
 }
 
-function buildRestoreConfig(?string $workingDirectory = null): RestoreConfig
+function buildRestoreConfig(?string $workingDirectory = null, ?string $checksum = null): RestoreConfig
 {
     return new RestoreConfig(
         targetServer: buildTargetConfig(),
@@ -83,6 +83,7 @@ function buildRestoreConfig(?string $workingDirectory = null): RestoreConfig
         snapshotDatabaseName: 'sourcedb',
         schemaName: 'restored_db',
         workingDirectory: $workingDirectory ?? test()->tempDir.'/restore-test-'.uniqid(),
+        snapshotChecksum: $checksum,
     );
 }
 
@@ -494,4 +495,50 @@ test('execute restores an encrypted custom-format PostgreSQL snapshot', function
         ->toArray();
 
     expect($successLogs)->toContain('Restore completed successfully');
+});
+
+test('execute verifies the snapshot checksum before restoring, whatever the hex case', function (callable $format) {
+    setupDownloadMock();
+
+    $config = buildRestoreConfig(checksum: $format(hash('sha256', 'compressed backup data')));
+    mkdir($config->workingDirectory, 0755, true);
+
+    $logger = new InMemoryBackupLogger;
+    makeRestoreTask(buildMockRestoreProvider())->execute($config, $logger);
+
+    $logs = collect($logger->getLogs());
+    expect($logs->where('level', 'success')->pluck('message'))->toContain('Checksum verified')
+        ->and($logs->where('level', 'success')->pluck('message'))->toContain('Restore completed successfully');
+})->with([
+    'lowercase' => [fn (string $hash) => $hash],
+    'uppercase' => [fn (string $hash) => strtoupper($hash)],
+]);
+
+test('execute refuses a snapshot whose checksum does not match and never touches the database', function () {
+    setupDownloadMock();
+
+    $mockProvider = Mockery::mock(DatabaseProvider::class);
+    $mockProvider->shouldNotReceive('makeFromConfig');
+
+    $config = buildRestoreConfig(checksum: hash('sha256', 'something else'));
+    mkdir($config->workingDirectory, 0755, true);
+
+    expect(fn () => makeRestoreTask($mockProvider)->execute($config, new InMemoryBackupLogger))
+        ->toThrow(\App\Exceptions\Backup\RestoreException::class, 'checksum mismatch');
+
+    expect(is_dir($config->workingDirectory))->toBeFalse();
+});
+
+test('execute warns and restores when the snapshot has no recorded checksum', function () {
+    setupDownloadMock();
+
+    $config = buildRestoreConfig();
+    mkdir($config->workingDirectory, 0755, true);
+
+    $logger = new InMemoryBackupLogger;
+    makeRestoreTask(buildMockRestoreProvider())->execute($config, $logger);
+
+    $logs = collect($logger->getLogs());
+    expect($logs->where('level', 'warning')->pluck('message'))->toContain('No checksum recorded for this snapshot, skipping integrity check')
+        ->and($logs->where('level', 'success')->pluck('message'))->toContain('Restore completed successfully');
 });
