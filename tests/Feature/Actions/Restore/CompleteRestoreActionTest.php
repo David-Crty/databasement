@@ -2,6 +2,7 @@
 
 use App\Actions\Restore\CompleteRestoreAction;
 use App\Enums\BackupJobStatus;
+use App\Exceptions\Backup\JobCancelledException;
 use App\Models\NotificationChannel;
 use App\Models\Restore;
 use App\Notifications\RestoreSuccessNotification;
@@ -32,6 +33,16 @@ test('it leaves the checksum unverified when the job logs have no success line',
     $restore->job->log('No checksum recorded for this snapshot, skipping integrity check', 'warning');
 
     CompleteRestoreAction::run($restore);
+
+    expect($restore->fresh()->checksum_verified)->toBeFalse();
+});
+
+test('a restore cancelled before completion keeps its checksum unverified', function () {
+    $restore = Restore::factory()->withStatus('running')->create();
+    $restore->job->log('Checksum verified', 'success');
+    $restore->job->cancel('Alice');
+
+    expect(fn () => CompleteRestoreAction::run($restore))->toThrow(JobCancelledException::class);
 
     expect($restore->fresh()->checksum_verified)->toBeFalse();
 });

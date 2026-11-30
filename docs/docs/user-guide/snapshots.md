@@ -32,7 +32,7 @@ When you restore a snapshot, Databasement:
 4. Drops and recreates the target database (if it exists)
 5. Restores the data using native database tools
 
-Before decompressing, the downloaded file's SHA-256 is compared with the checksum recorded at backup time, and the restore fails if they differ. Snapshots without a recorded checksum skip this check with a warning in the job log. Completed restores whose checksum was verified show a "Checksum verified" badge on the Restores page.
+Before decompressing, the downloaded file's SHA-256 is compared with the checksum recorded at backup time, and the restore fails if they differ. Snapshots without a recorded checksum skip this check with a warning in the job log. Restores run by an [agent](agents.md) are only checked when the agent runs a version with checksum verification; older agents restore without comparing, so upgrade them to get this protection. Completed restores whose checksum was verified show a "Checksum verified" badge on the Restores page.
 
 A pending or running restore can be cancelled from the **Restores** page or its job logs, with the `operate-restores` ability. It stops at its next step, or within 30 seconds while a command runs. A restore cancelled after step 4 leaves the target database partially restored.
 

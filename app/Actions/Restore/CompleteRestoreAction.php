@@ -6,6 +6,7 @@ use App\Models\BackupJob;
 use App\Models\Restore;
 use App\Services\Backup\RestoreTask;
 use App\Services\NotificationService;
+use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
@@ -19,11 +20,13 @@ class CompleteRestoreAction
 
     public function handle(Restore $restore): void
     {
-        $restore->update(['checksum_verified' => $this->checksumVerified($restore->job)]);
+        DB::transaction(function () use ($restore) {
+            $restore->update(['checksum_verified' => $this->checksumVerified($restore->job)]);
 
-        $restore->job->markCompleted();
+            $restore->job->markCompleted();
+        });
 
-        $this->notificationService->notifyRestoreSuccess($restore);
+        DB::afterCommit(fn () => $this->notificationService->notifyRestoreSuccess($restore));
     }
 
     /**
