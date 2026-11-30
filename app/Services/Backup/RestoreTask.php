@@ -19,6 +19,8 @@ class RestoreTask
 {
     use UsesSshTunnel;
 
+    public const CHECKSUM_VERIFIED_MESSAGE = 'Checksum verified';
+
     public function __construct(
         private readonly DatabaseProvider $databaseProvider,
         private readonly ShellProcessor $shellProcessor,
@@ -152,7 +154,7 @@ class RestoreTask
             throw new RestoreException('Snapshot checksum mismatch: the downloaded file does not match the checksum recorded at backup time. It may be corrupted or modified.');
         }
 
-        $logger->log('Checksum verified', 'success');
+        $logger->log(self::CHECKSUM_VERIFIED_MESSAGE, 'success');
     }
 
     private function validateCompatibility(DatabaseType $targetType, DatabaseType $snapshotType): void
