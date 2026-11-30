@@ -40,6 +40,7 @@ class Restore extends Model
         'options',
         'triggered_by_user_id',
         'scheduled_restore_id',
+        'checksum_verified',
     ];
 
     /**
@@ -49,6 +50,7 @@ class Restore extends Model
     {
         return [
             'options' => 'array',
+            'checksum_verified' => 'boolean',
         ];
     }
 

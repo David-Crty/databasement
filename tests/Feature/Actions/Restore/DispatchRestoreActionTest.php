@@ -44,6 +44,18 @@ test('an agent-backed target gets a single-attempt agent job instead of a queued
         ->and($config->snapshotVolume->type)->toBe('s3');
 });
 
+test('the snapshot checksum reaches the agent, and a payload without one still loads', function () {
+    ['restore' => $restore, 'agentJob' => $agentJob] = dispatchAgentRestore(Agent::factory()->create());
+
+    expect($agentJob->payload['snapshot']['checksum'])->toBe($restore->snapshot->checksum)
+        ->and(RestoreConfig::fromPayload($agentJob->payload, '/tmp/work')->snapshotChecksum)->toBe($restore->snapshot->checksum);
+
+    $legacy = $agentJob->payload;
+    unset($legacy['snapshot']['checksum']);
+
+    expect(RestoreConfig::fromPayload($legacy, '/tmp/work')->snapshotChecksum)->toBeNull();
+});
+
 test('the parallel restore option reaches the agent', function () {
     $target = DatabaseServer::factory()->create(['database_type' => 'postgres', 'agent_id' => Agent::factory()->create()->id]);
     $snapshot = Snapshot::factory()->forServer(DatabaseServer::factory()->create(['database_type' => 'postgres']))

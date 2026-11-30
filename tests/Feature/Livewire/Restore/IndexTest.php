@@ -260,3 +260,14 @@ test('viewLogs does not render a job from an org the user is not a member of', f
         ->call('viewLogs', $restore->job->id)
         ->assertDontSee('other-org-host');
 });
+
+test('shows the checksum badge only for verified restores', function () {
+    makeRestore(['schema_name' => 'verified_schema'])->update(['checksum_verified' => true]);
+    makeRestore(['schema_name' => 'plain_schema']);
+
+    $html = Livewire::test(Index::class)
+        ->assertSee(['verified_schema', 'plain_schema'])
+        ->html();
+
+    expect(substr_count($html, 'Checksum verified'))->toBe(1);
+});

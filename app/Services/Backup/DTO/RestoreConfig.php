@@ -26,6 +26,7 @@ readonly class RestoreConfig
         public bool $snapshotDumpPrivileges = false,
         public ?string $postRestoreScript = null,
         public bool $parallelRestore = false,
+        public ?string $snapshotChecksum = null,
     ) {}
 
     public static function fromRestore(Restore $restore, SnapshotFile $sourceFile, string $workingDirectory): self
@@ -48,6 +49,7 @@ readonly class RestoreConfig
             snapshotDumpPrivileges: (bool) ($snapshot->metadata['dump_privileges'] ?? false),
             postRestoreScript: AppConfig::get('backup.post_restore_script'),
             parallelRestore: filter_var($restore->getOption('parallel_restore', false), FILTER_VALIDATE_BOOLEAN),
+            snapshotChecksum: $snapshot->checksum,
         );
     }
 
@@ -58,7 +60,7 @@ readonly class RestoreConfig
      *     server_name: string,
      *     database: array<string, mixed>,
      *     volume: array<string, mixed>,
-     *     snapshot: array{filename: string, file_size: int, compression_type: string, database_type: string, database_name: string, dump_format: string|null, dump_privileges: bool},
+     *     snapshot: array{filename: string, file_size: int, compression_type: string, database_type: string, database_name: string, dump_format: string|null, dump_privileges: bool, checksum: string|null},
      *     schema_name: string,
      *     force_database: bool,
      *     owner_user: string|null,
@@ -80,6 +82,7 @@ readonly class RestoreConfig
                 'database_name' => $this->snapshotDatabaseName,
                 'dump_format' => $this->snapshotDumpFormat,
                 'dump_privileges' => $this->snapshotDumpPrivileges,
+                'checksum' => $this->snapshotChecksum,
             ],
             'schema_name' => $this->schemaName,
             'force_database' => $this->forceDatabase,
@@ -94,7 +97,7 @@ readonly class RestoreConfig
      *     server_name: string,
      *     database: array{type: string, host?: string, port?: int, username?: string, password?: string, extra_config?: array<string, mixed>|null, id?: string},
      *     volume: array{id?: string|null, type: string, name?: string, config?: array<string, mixed>},
-     *     snapshot: array{filename: string, file_size: int, compression_type: string, database_type: string, database_name: string, dump_format?: string|null, dump_privileges?: bool},
+     *     snapshot: array{filename: string, file_size: int, compression_type: string, database_type: string, database_name: string, dump_format?: string|null, dump_privileges?: bool, checksum?: string|null},
      *     schema_name: string,
      *     force_database?: bool,
      *     owner_user?: string|null,
@@ -122,6 +125,7 @@ readonly class RestoreConfig
             snapshotDumpPrivileges: (bool) ($snapshot['dump_privileges'] ?? false),
             postRestoreScript: $payload['post_restore_script'] ?? null,
             parallelRestore: (bool) ($payload['parallel_restore'] ?? false),
+            snapshotChecksum: $snapshot['checksum'] ?? null,
         );
     }
 }

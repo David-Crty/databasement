@@ -21,6 +21,7 @@ class RestoreResource extends JsonResource
         return [
             'id' => $this->id,
             'schema_name' => $this->schema_name,
+            'checksum_verified' => (bool) $this->checksum_verified,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'snapshot' => $this->whenLoaded('snapshot', fn () => [

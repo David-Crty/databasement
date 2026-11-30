@@ -19,6 +19,8 @@ class RestoreTask
 {
     use UsesSshTunnel;
 
+    public const CHECKSUM_VERIFIED_MESSAGE = 'Checksum verified';
+
     public function __construct(
         private readonly DatabaseProvider $databaseProvider,
         private readonly ShellProcessor $shellProcessor,
@@ -72,6 +74,8 @@ class RestoreTask
             $this->filesystemProvider->downloadFromConfig($config->snapshotVolume, $config->snapshotFilename, $compressedFile);
             $transferDuration = Formatters::humanDuration(Formatters::elapsedMs($transferStart));
             $logger->log('Download completed successfully in '.$transferDuration, 'success');
+
+            $this->verifyChecksum($compressedFile, $config->snapshotChecksum, $logger);
 
             // Decompress the archive
             $workingFile = $compressor->decompress($compressedFile);
@@ -129,6 +133,28 @@ class RestoreTask
         } finally {
             $this->cleanUpRun($config->workingDirectory, $logger);
         }
+    }
+
+    private function verifyChecksum(string $file, ?string $expected, BackupLogger $logger): void
+    {
+        if ($expected === null || $expected === '') {
+            $logger->log('No checksum recorded for this snapshot, skipping integrity check', 'warning');
+
+            return;
+        }
+
+        $actual = hash_file('sha256', $file);
+        if ($actual === false) {
+            throw new RestoreException("Failed to calculate checksum for: {$file}");
+        }
+
+        if (! hash_equals(strtolower($expected), $actual)) {
+            $logger->log('Checksum mismatch', 'error', ['expected' => $expected, 'actual' => $actual]);
+
+            throw new RestoreException('Snapshot checksum mismatch: the downloaded file does not match the checksum recorded at backup time. It may be corrupted or modified.');
+        }
+
+        $logger->log(self::CHECKSUM_VERIFIED_MESSAGE, 'success');
     }
 
     private function validateCompatibility(DatabaseType $targetType, DatabaseType $snapshotType): void

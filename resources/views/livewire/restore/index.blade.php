@@ -112,6 +112,9 @@
 
             @scope('cell_status', $restore)
                 <x-job-status-cell :job="$restore->job" />
+                @if($restore->checksum_verified)
+                    <x-badge :value="__('Checksum verified')" icon="o-shield-check" class="badge-success badge-soft badge-sm mt-1" />
+                @endif
             @endscope
 
             @scope('actions', $restore)

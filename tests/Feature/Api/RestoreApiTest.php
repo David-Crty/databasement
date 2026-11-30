@@ -54,6 +54,7 @@ test('authenticated users can trigger a restore', function () {
             'restore' => [
                 'id',
                 'schema_name',
+                'checksum_verified',
                 'created_at',
                 'updated_at',
                 'snapshot',
