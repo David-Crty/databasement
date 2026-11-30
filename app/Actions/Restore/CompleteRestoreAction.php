@@ -32,7 +32,7 @@ class CompleteRestoreAction
      */
     private function checksumVerified(BackupJob $job): bool
     {
-        return collect($job->fresh()?->logs ?? [])->contains(
+        return collect($job->fresh()->logs ?? [])->contains(
             fn (array $entry) => ($entry['message'] ?? null) === RestoreTask::CHECKSUM_VERIFIED_MESSAGE
                 && ($entry['level'] ?? null) === 'success'
         );

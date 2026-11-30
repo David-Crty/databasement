@@ -198,6 +198,7 @@
     "Check the Databasement logs for the full error.": "Check the Databasement logs for the full error.",
     "Checking connection": "Checking connection",
     "Checking connection...": "Checking connection...",
+    "Checksum verified": "Checksum verified",
     "Choose a strong password": "Choose a strong password",
     "Choose the source server. On each run, the :snapshot from this server is selected automatically.": "Choose the source server. On each run, the :snapshot from this server is selected automatically.",
     "Choose where the snapshot will be restored on each run.": "Choose where the snapshot will be restored on each run.",
