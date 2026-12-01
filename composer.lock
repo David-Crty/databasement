@@ -202,8 +202,7 @@
             "support": {
                 "source": "https://github.com/php-oss-for-azure/azure-identity-php/tree/1.0.4"
             },
-            "time": "2026-09-04T05:57:32+00:00",
-            "published-time": "2026-09-04T05:58:05+00:00"
+            "time": "2026-09-04T05:57:32+00:00"
         },
         {
             "name": "azure-oss/storage-blob",
@@ -257,8 +256,7 @@
             "support": {
                 "source": "https://github.com/php-oss-for-azure/azure-storage-blob-php/tree/2.3.1"
             },
-            "time": "2026-09-04T05:57:32+00:00",
-            "published-time": "2026-09-04T05:58:19+00:00"
+            "time": "2026-09-04T05:57:32+00:00"
         },
         {
             "name": "azure-oss/storage-blob-flysystem",
@@ -303,8 +301,7 @@
             "support": {
                 "source": "https://github.com/php-oss-for-azure/azure-storage-blob-flysystem-php/tree/2.2.2"
             },
-            "time": "2026-09-04T05:57:32+00:00",
-            "published-time": "2026-09-04T05:58:12+00:00"
+            "time": "2026-09-04T05:57:32+00:00"
         },
         {
             "name": "azure-oss/storage-common",
@@ -346,8 +343,7 @@
             "support": {
                 "source": "https://github.com/php-oss-for-azure/azure-storage-common-php/tree/2.2.1"
             },
-            "time": "2026-09-04T05:57:32+00:00",
-            "published-time": "2026-09-04T05:58:23+00:00"
+            "time": "2026-09-04T05:57:32+00:00"
         },
         {
             "name": "bacon/bacon-qr-code",
@@ -758,8 +754,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-07-11T12:33:22+00:00",
-            "published-time": "2025-07-11T12:36:39+00:00"
+            "time": "2025-07-11T12:33:22+00:00"
         },
         {
             "name": "codeat3/blade-devicons",
@@ -13879,11 +13874,11 @@
         },
         {
             "name": "phpstan/phpstan",
-            "version": "2.3.4",
+            "version": "2.3.7",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/f20ce6f3c82556cfcfc086b152445a12d1d64fff",
-                "reference": "f20ce6f3c82556cfcfc086b152445a12d1d64fff",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
+                "reference": "90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
                 "shasum": ""
             },
             "require": {
@@ -13939,7 +13934,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-28T22:38:53+00:00"
+            "time": "2026-11-19T10:31:11+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -15835,5 +15830,5 @@
     "platform-dev": {
         "ext-zlib": "*"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
