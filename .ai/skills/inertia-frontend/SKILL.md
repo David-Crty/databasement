@@ -76,13 +76,15 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 - **Pages** export `interface Props` (the fixture is checked against it) and set
   `Page.layout = AppLayout`. Title with `<Head title={__('…')} />`.
 - **Kit** (`components/ui`): `Button` (`href` = Inertia `<Link>`; `external`/`newTab` = plain `<a>`),
-  `Input`, `PasswordInput`, `Checkbox`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal`
-  (native `<dialog>`), `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`,
-  `Menu*`, `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
+  `Input`, `PasswordInput`, `Select` (`options: {value, label}[]`, `placeholder`), `Textarea`,
+  `Checkbox`, `Toggle`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal` (native `<dialog>`),
+  `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`, `Popover` (hover or
+  focus details), `Menu*`, `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
   modelled on the Mary component it replaces (same daisyUI classes); read the Mary source in
   `vendor/robsontenorio/mary/src/View/Components/` for the markup.
 - **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,
-  `ConnectionTest`, `CopyButton`, `VolumeTypeBadge`, … The 33 Blade components in
+  `ConnectionTest`, `CopyButton`, `CopyInput` (read-only value + copy, `multiline` for commands),
+  `VolumeTypeBadge`, … The 33 Blade components in
   `resources/views/components` map to React components of the same name.
 - **Icons**: `@heroicons/react/24/outline` (Mary `o-`) or `/24/solid` (`s-`), imported per icon and
   passed by reference (`icon={TrashIcon}`). No name-to-icon registry. Brand/devicon SVGs:
