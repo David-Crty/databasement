@@ -3,7 +3,8 @@ import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 interface ToggleProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange' | 'checked'> {
-    label: ReactNode;
+    /** Left out when the setting is labelled elsewhere (give the switch an `aria-label`). */
+    label?: ReactNode;
     hint?: ReactNode;
     error?: string;
     checked: boolean;
@@ -32,10 +33,12 @@ export function Toggle({ label, hint, error, checked, onChange, right = false, c
                         onChange={(event) => onChange(event.target.checked)}
                         aria-invalid={error ? true : undefined}
                     />
-                    <div className={cn(right && 'order-1')}>
-                        <div className="text-sm font-medium">{label}</div>
-                        {hint && <div className="fieldset-label">{hint}</div>}
-                    </div>
+                    {(label || hint) && (
+                        <div className={cn(right && 'order-1')}>
+                            {label && <div className="text-sm font-medium">{label}</div>}
+                            {hint && <div className="fieldset-label">{hint}</div>}
+                        </div>
+                    )}
                 </label>
                 {error && <div className="text-error">{error}</div>}
             </fieldset>

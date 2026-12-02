@@ -5,6 +5,19 @@ use App\Http\Controllers\Web\Agent\AgentTokenController;
 use App\Http\Controllers\Web\ApiToken\ApiTokenController;
 use App\Http\Controllers\Web\Auth\InvitationController;
 use App\Http\Controllers\Web\Changelog\ChangelogController;
+use App\Http\Controllers\Web\Configuration\ApplicationConfigurationController;
+use App\Http\Controllers\Web\Configuration\AuthenticationConfigurationController;
+use App\Http\Controllers\Web\Configuration\BackupConfigurationController;
+use App\Http\Controllers\Web\Configuration\BackupScheduleController;
+use App\Http\Controllers\Web\Configuration\CronDescriptionController;
+use App\Http\Controllers\Web\Configuration\CrossOrganizationServerVisitController;
+use App\Http\Controllers\Web\Configuration\NotificationChannelController;
+use App\Http\Controllers\Web\Configuration\NotificationChannelTestController;
+use App\Http\Controllers\Web\Configuration\OrganizationController;
+use App\Http\Controllers\Web\Configuration\OrganizationMergeController;
+use App\Http\Controllers\Web\Configuration\RoleController;
+use App\Http\Controllers\Web\Configuration\SnapshotCleanupController;
+use App\Http\Controllers\Web\Configuration\SnapshotFileVerificationController;
 use App\Http\Controllers\Web\Organization\CurrentOrganizationController;
 use App\Http\Controllers\Web\Settings\PasswordController;
 use App\Http\Controllers\Web\Settings\PreferencesController;
@@ -81,21 +94,60 @@ Route::middleware(['auth'])->group(function () {
     Route::get('users', [UserController::class, 'index'])
         ->name('users.index');
 
-    // Configuration
+    // Configuration - every tab is viewable by every member; the requests gate each change
     Route::get('configuration', fn () => redirect()->route('configuration.application'));
-    Route::livewire('configuration/application', \App\Livewire\Configuration\Application::class)
+    Route::get('configuration/application', [ApplicationConfigurationController::class, 'edit'])
         ->name('configuration.application');
-    Route::livewire('configuration/backup', \App\Livewire\Configuration\Backup::class)
+    Route::put('configuration/application', [ApplicationConfigurationController::class, 'update'])
+        ->name('configuration.application.update');
+    Route::get('configuration/backup', [BackupConfigurationController::class, 'edit'])
         ->name('configuration.backup');
-    Route::livewire('configuration/notification', \App\Livewire\Configuration\Notification::class)
+    Route::put('configuration/backup', [BackupConfigurationController::class, 'update'])
+        ->name('configuration.backup.update');
+    Route::post('configuration/backup/schedules', [BackupScheduleController::class, 'store'])
+        ->name('backup-schedules.store');
+    Route::put('configuration/backup/schedules/{schedule}', [BackupScheduleController::class, 'update'])
+        ->name('backup-schedules.update');
+    Route::delete('configuration/backup/schedules/{schedule}', [BackupScheduleController::class, 'destroy'])
+        ->name('backup-schedules.destroy');
+    Route::post('configuration/backup/snapshot-cleanups', [SnapshotCleanupController::class, 'store'])
+        ->name('snapshot-cleanups.store');
+    Route::post('configuration/backup/snapshot-file-verifications', [SnapshotFileVerificationController::class, 'store'])
+        ->name('snapshot-file-verifications.store');
+    Route::get('cron-description', [CronDescriptionController::class, 'show'])
+        ->name('cron-description.show');
+    Route::get('configuration/notification', [NotificationChannelController::class, 'index'])
         ->name('configuration.notification');
-    Route::livewire('configuration/authentication', \App\Livewire\Configuration\Authentication::class)
+    Route::post('configuration/notification/channels', [NotificationChannelController::class, 'store'])
+        ->name('notification-channels.store');
+    Route::put('configuration/notification/channels/{channel}', [NotificationChannelController::class, 'update'])
+        ->name('notification-channels.update');
+    Route::delete('configuration/notification/channels/{channel}', [NotificationChannelController::class, 'destroy'])
+        ->name('notification-channels.destroy');
+    Route::post('configuration/notification/channels/{channel}/test', [NotificationChannelTestController::class, 'store'])
+        ->name('notification-channel-tests.store');
+    Route::get('configuration/authentication', [AuthenticationConfigurationController::class, 'show'])
         ->name('configuration.authentication');
-    // Roles - management gated by the manage-roles ability in the component
-    Route::livewire('configuration/roles', \App\Livewire\Configuration\Roles::class)
+    Route::get('configuration/roles', [RoleController::class, 'index'])
         ->name('configuration.roles');
-    Route::livewire('configuration/organizations', \App\Livewire\Configuration\Organization::class)
+    Route::post('configuration/roles', [RoleController::class, 'store'])
+        ->name('roles.store');
+    Route::put('configuration/roles/{role}', [RoleController::class, 'update'])
+        ->name('roles.update');
+    Route::delete('configuration/roles/{role}', [RoleController::class, 'destroy'])
+        ->name('roles.destroy');
+    Route::get('configuration/organizations', [OrganizationController::class, 'index'])
         ->name('configuration.organizations');
+    Route::post('configuration/organizations', [OrganizationController::class, 'store'])
+        ->name('organizations.store');
+    Route::put('configuration/organizations/{organization}', [OrganizationController::class, 'update'])
+        ->name('organizations.update');
+    Route::delete('configuration/organizations/{organization}', [OrganizationController::class, 'destroy'])
+        ->name('organizations.destroy');
+    Route::post('configuration/organizations/{organization}/merge', [OrganizationMergeController::class, 'store'])
+        ->name('organization-merges.store');
+    Route::post('configuration/organizations/servers/{server}/visit', [CrossOrganizationServerVisitController::class, 'store'])
+        ->name('cross-organization-server-visits.store');
 
     // Agents
     Route::get('agents', [AgentController::class, 'index'])

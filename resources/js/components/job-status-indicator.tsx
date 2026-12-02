@@ -1,0 +1,66 @@
+import { CheckCircleIcon, ClockIcon, ExclamationTriangleIcon, NoSymbolIcon, XCircleIcon } from '@heroicons/react/24/outline';
+
+import type { IconComponent } from '@/components/ui/icon';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/cn';
+import { __ } from '@/lib/i18n';
+
+export type JobStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+
+/** A job's status, or what a row shows instead (a snapshot being deleted, a skipped or never-run schedule). */
+export type DisplayStatus = JobStatus | 'deleting' | 'skipped' | 'never';
+
+interface Look {
+    className: string;
+    label: string;
+    icon?: IconComponent;
+    spinner?: boolean;
+}
+
+function look(status: DisplayStatus): Look {
+    switch (status) {
+        case 'completed':
+            return { className: 'badge-success', label: __('Completed'), icon: CheckCircleIcon };
+        case 'failed':
+            return { className: 'badge-error', label: __('Failed'), icon: XCircleIcon };
+        case 'cancelled':
+            return { className: 'badge-neutral', label: __('Cancelled'), icon: NoSymbolIcon };
+        case 'running':
+            return { className: 'badge-warning', label: __('Running'), spinner: true };
+        case 'deleting':
+            return { className: 'badge-error', label: __('Deleting'), spinner: true };
+        case 'skipped':
+            return { className: 'badge-warning', label: __('Skipped'), icon: ExclamationTriangleIcon };
+        case 'never':
+            return { className: 'badge-ghost', label: __('Never run'), icon: ClockIcon };
+        default:
+            return { className: 'badge-info', label: __('Pending'), icon: ClockIcon };
+    }
+}
+
+/**
+ * The badge of a job status, as every job list shows it.
+ */
+export function JobStatusIndicator({ status, label, className }: { status: DisplayStatus; label?: string; className?: string }) {
+    const { className: badgeClass, label: defaultLabel, icon: Icon, spinner } = look(status);
+
+    return (
+        <div className={cn('badge h-auto py-1 text-center badge-sm whitespace-normal', badgeClass, spinner && 'gap-1', className)}>
+            {spinner ? <Spinner className="loading-xs shrink-0" /> : Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
+            {label ?? defaultLabel}
+        </div>
+    );
+}
+
+/**
+ * The status column of a job list: the badge, and for a running job how long
+ * it has been running.
+ */
+export function JobStatusCell({ status, runningFor }: { status: DisplayStatus; runningFor?: string | null }) {
+    return (
+        <>
+            <JobStatusIndicator status={status} />
+            {status === 'running' && runningFor && <div className="mt-1 font-mono text-xs text-warning">{runningFor}</div>}
+        </>
+    );
+}

@@ -78,7 +78,9 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 ## Front end
 
 - **Pages** export `interface Props` (the fixture is checked against it) and set
-  `Page.layout = AppLayout`. Title with `<Head title={__('…')} />`.
+  `Page.layout = AppLayout`. Title with `<Head title={__('…')} />`. A nested persistent layout is a
+  layout resolver returning `[AppLayout, [InnerLayout, layoutProps]]`, which may read the page props:
+  `Page.layout = configurationLayout<Props>(({ can }) => subtitle)` (`layouts/configuration-layout.tsx`).
 - **Kit** (`components/ui`): `Button` (`href` = Inertia `<Link>`; `external`/`newTab` = plain `<a>`),
   `Input`, `PasswordInput`, `Select` (`options: {value, label}[]`, `placeholder`), `Textarea`,
   `Checkbox`, `Toggle`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal` (native `<dialog>`),
@@ -91,7 +93,9 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `ConnectionTest`, `CopyButton`, `CopyInput` (read-only value + copy, `multiline` for commands,
   `copiedToast`), `VolumeTypeBadge`, `AbilityBadges` / `AbilityToggles` (fed by
   `AbilityResource::badges()` / `::groups()`), `AgentStatusIndicator`, `UserStatusBadge`,
-  `InputOtp` (one box per digit, paste fills all), `AuthHeading`, … The 33 Blade components in
+  `InputOtp` (one box per digit, paste fills all), `AuthHeading`, `CardHeading` (card title, docs link,
+  actions), `JobStatusIndicator`, `DatabaseTypeIcon`, `useCronDescription` (a cron expression in words
+  while typed), … The 33 Blade components in
   `resources/views/components` map to React components of the same name.
 - **Icons**: `@heroicons/react/24/outline` (Mary `o-`) or `/24/solid` (`s-`), imported per icon and
   passed by reference (`icon={TrashIcon}`). No name-to-icon registry. Brand/devicon SVGs:
@@ -101,6 +105,9 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 - **Forms**: `useForm` + `form.submit(wayfinderRoute(), { onError: surfaceValidationErrors })` for
   forms with nested or dynamic state; Inertia `<Form>` is fine for flat ones. Errors are
   `form.errors['config.bucket']`. Inputs get `error` and set `aria-invalid`.
+- **A dialog that loads a list of its own page** (search, paging): an `Inertia::optional()` prop,
+  loaded by a partial `router.get(path, query, { only: ['servers'], preserveState: true })` when
+  the dialog opens; `DataTable` pages it with `only` (`components/configuration/cross-organization-servers-modal.tsx`).
 - **JSON calls**: `useJsonAction(Controller.store())` → `run(payload, { onSuccess, onError })`; for a
   per-row endpoint, `useJsonAction()` and `run(payload, { route: show(row.id) })`.
 - **Values shown once** (new token, invitation link): the controller `Inertia::flash('apiToken', …)`

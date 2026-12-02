@@ -92,6 +92,18 @@ class CurrentOrganization
     }
 
     /**
+     * Before an organization goes away (deleted or merged), move a context
+     * still on it to the default organization, so it does not land on a
+     * stale one.
+     */
+    public function leave(Organization $org): void
+    {
+        if ($this->isResolved() && $this->id() === $org->id) {
+            $this->switchTo(Organization::default());
+        }
+    }
+
+    /**
      * Resolve the organization from the given user context.
      * Called by middleware during request lifecycle.
      */

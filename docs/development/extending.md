@@ -92,7 +92,7 @@ Channels are installation-wide `NotificationChannel` records whose `type` is a `
 ### Files to Update
 
 **Core:**
-- `app/Enums/NotificationChannelType.php` - Add the case and its `label()`, `icon()`, `sensitiveFields()` (encrypted at rest, never sent back to the form), `routeValue()` and `configSummary()` (shown in the channel list, never a sensitive field). `routeValue()` must be non-empty for a usable config: `sendToChannel()` skips the channel when it is not. The type picker is built from the enum, so there is nothing else to register.
+- `app/Enums/NotificationChannelType.php` - Add the case and its `label()`, `icon()`, `configRules()` (one `config.<field>` entry per stored field, a sensitive one `required`: editing relaxes it once stored), `sensitiveFields()` (encrypted at rest, never sent back to the form), `routeValue()` and `configSummary()` (shown in the channel list, never a sensitive field). `routeValue()` must be non-empty for a usable config: `sendToChannel()` skips the channel when it is not. The type picker is built from the enum, so there is nothing else to register.
 - `app/Notifications/NotificationMessage.php` - Add `to{Channel}()` rendering method (success/failure differences key off `$this->type` and `$this->hasError()`). Escape every value with `e()` when the target renders HTML, as `toTelegram()` does.
 - `app/Notifications/Concerns/HasChannelRouting.php` - Add `to{Channel}()` delegation method, add an entry to `CHANNEL_MAP` keyed by the type's `routeKey()`
 
@@ -101,13 +101,13 @@ Channels are installation-wide `NotificationChannel` records whose `type` is a `
 - **A custom channel**: `app/Notifications/Channels/{Channel}Channel.php` with a `send()` method that reads `$notifiable->channelConfig` and posts with the `PostsToEndpoint` trait (refuses redirects, throws on an HTTP error, returns the response). Throw on any failure, including an error reported in a 200 response body: `NotificationService` logs it, and the **Test** button turns it into an error toast. A user-entered URL must be validated with `SafeEndpointUrl`.
 
 **Configuration UI:**
-- `app/Livewire/Configuration/NotificationChannelForm.php` - Add `config_*` properties (plus a `has_config_*` flag per sensitive field), a `load{Channel}Config()` branch in `setChannel()`, `rules()` (a sensitive field is `required` on create and `nullable` on edit once stored) and `buildConfig()`. `resetFields()` resets everything, so it needs no change.
-- `resources/views/livewire/configuration/notification.blade.php` - Add an `@elseif` block for the type, with `<x-password>` and the `'********'` placeholder for sensitive fields
+- `resources/js/components/configuration/notification-channel-modal.tsx` - Add the type to `NotificationChannelTypeValue` and a `configFields()` case listing its fields (`secret: true` renders a password input with the `'********'` placeholder once stored). The requests (`app/Http/Requests/Web/Configuration/*NotificationChannelRequest.php`) take the rules and the stored fields from `configRules()`, so they need no change.
+- `resources/js/components/configuration/notification-channel-type-badge.tsx` - Map the type to the Heroicon of its `icon()`
 
 **Tests:**
 - `database/factories/NotificationChannelFactory.php` - Add a state named after the type: the routing test calls it by name
 - `tests/Feature/Notifications/NotificationTest.php` - Add the type to the routing dataset, the `via()` test and the rendering dataset. For a custom channel, also to the HTTP-request and error/redirect datasets.
-- `tests/Feature/Configuration/NotificationTest.php` - Add the type to the create-and-reopen dataset
+- `tests/Feature/Web/Configuration/NotificationChannelControllerTest.php` - Add the type to the "each type stores its fields" dataset
 
 **Docs and translations:**
 - `docs/docs/self-hosting/configuration/notification.md` - Add a section for the channel
