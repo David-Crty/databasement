@@ -207,11 +207,11 @@ This means agent mode requires zero database configuration.
 - `app/Livewire/DatabaseServer/*` - CRUD operations for database servers with connection testing
 - `app/Livewire/DatabaseServer/RestoreModal.php` - 3-step restore wizard (select source, snapshot, destination)
 - `app/Livewire/Snapshot/Index.php` - List and manage backup snapshots
-- `app/Livewire/Settings/*` - User settings pages (Profile, Password, TwoFactor, Appearance, DeleteUserForm)
 
-**Authentication Views**: Plain Blade templates for auth flows (in `resources/views/livewire/auth/`)
-- Auth flows: login, register, two-factor, password reset, email verification
-- These are rendered by Laravel Fortify, not Livewire components
+**Settings and auth pages** (Inertia + React): `resources/js/pages/settings/*` (profile with account deletion, password, preferences, two-factor) and `resources/js/pages/auth/*` (login, register, password reset and confirmation, two-factor challenge, invitation), in `AuthLayout` for guests.
+- Fortify renders the auth pages (`FortifyServiceProvider::configureViews()` returns `Inertia::render('auth/…')`, keeping its guards) and owns their endpoints, as well as the profile, password and two-factor endpoints the settings pages post to (`App\Actions\Fortify\UpdateUserProfileInformation`/`UpdateUserPassword`, toasts from `App\Http\Responses\*Response`). Our controllers (`App\Http\Controllers\Web\Settings\*`, `Web\Auth\InvitationController`) only render the pages, delete the account, save the locale and accept invitations.
+- The 2FA setup key, QR code and recovery codes are fetched from Fortify's JSON endpoints into component state (`useJsonAction`), never sent as page props.
+- `DemoModeMiddleware` blocks the demo user from the account pages **and** the endpoints behind them (`$restrictedRoutesForDemo`): add any new account-changing route there.
 
 **Models**: Uses ULIDs for primary keys
 - `DatabaseServer` - Stores connection info (password hidden in responses)
@@ -232,7 +232,7 @@ Both take their tries, timeout and backoff from the `backup.job_tries` / `backup
 
 ### Key Patterns
 
-1. **Livewire Architecture**: The app uses class-based Livewire components for all main pages (CRUD operations, settings). Authentication flows use plain Blade views rendered by Laravel Fortify. All full-page components use `Route::livewire()` routing.
+1. **Livewire Architecture**: The app uses class-based Livewire components for the main pages not yet ported. Settings and authentication pages are Inertia + React (see above). All full-page Livewire components use `Route::livewire()` routing.
 
 2. **Mary UI Components**: All UI components use Mary UI (built on daisyUI), without a prefix (`<x-button>`, `<x-input>`, `<x-card>`). See "Working with Mary UI Components" below. Dark mode follows system preference (`prefers-color-scheme`).
 

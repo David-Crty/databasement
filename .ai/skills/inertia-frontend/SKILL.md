@@ -60,7 +60,11 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 - **Display strings come from PHP** (`Formatters::humanDate`, `humanFileSize`,
   `diffForHumans()`), so dates and sizes have one implementation.
 - **Secrets never go in props.** Edit forms blank them (`maskSensitiveFields`); a blank value keeps
-  the stored one. Values shown once travel as flash data.
+  the stored one. Values shown once travel as flash data, or are fetched from a JSON endpoint into
+  component state (the 2FA setup key and recovery codes: `pages/settings/two-factor.tsx`).
+- **Fortify** renders the auth pages (`FortifyServiceProvider::configureViews()`) and owns the auth,
+  profile, password and 2FA endpoints: post to them (`@/routes/login`, `@/routes/user-password`, ...)
+  rather than writing a controller. Guest pages use `layouts/auth-layout.tsx`.
 - **Demo mode**: put `->middleware('demo.readonly')` (`BlockDemoWrites`) on store/update routes the
   demo user may open but not save.
 - **JSON endpoints** (a widget that needs server data without navigating): a session route
@@ -84,6 +88,7 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `vendor/robsontenorio/mary/src/View/Components/` for the markup.
 - **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,
   `ConnectionTest`, `CopyButton`, `CopyInput` (read-only value + copy, `multiline` for commands),
+  `InputOtp` (one box per digit, paste fills all), `AuthHeading`,
   `VolumeTypeBadge`, … The 33 Blade components in
   `resources/views/components` map to React components of the same name.
 - **Icons**: `@heroicons/react/24/outline` (Mary `o-`) or `/24/solid` (`s-`), imported per icon and

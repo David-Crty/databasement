@@ -7,6 +7,7 @@
 // prettier-ignore
 const INERTIA_PATHS = [
     '/changelog',
+    '/settings',
     '/volumes',
 ];
 

@@ -1,7 +1,12 @@
 <?php
 
+use App\Http\Controllers\Web\Auth\InvitationController;
 use App\Http\Controllers\Web\Changelog\ChangelogController;
 use App\Http\Controllers\Web\Organization\CurrentOrganizationController;
+use App\Http\Controllers\Web\Settings\PasswordController;
+use App\Http\Controllers\Web\Settings\PreferencesController;
+use App\Http\Controllers\Web\Settings\ProfileController;
+use App\Http\Controllers\Web\Settings\TwoFactorController;
 use App\Http\Controllers\Web\Volume\VolumeConnectionTestController;
 use App\Http\Controllers\Web\Volume\VolumeController;
 use App\Models\User;
@@ -30,8 +35,10 @@ Route::get('/', function () {
 })->name('home');
 
 // Invitation routes (public)
-Route::get('/invitation/{token}', \App\Livewire\Auth\AcceptInvitation::class)
+Route::get('/invitation/{token}', [InvitationController::class, 'show'])
     ->name('invitation.accept');
+Route::put('/invitation/{token}', [InvitationController::class, 'update'])
+    ->name('invitation.update');
 
 // OAuth routes (public - handle their own auth state)
 Route::prefix('oauth')->name('oauth.')->group(function () {
@@ -147,14 +154,18 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
-    Route::livewire('settings/profile', \App\Livewire\Settings\Profile::class)
+    Route::get('settings/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
-    Route::livewire('settings/password', \App\Livewire\Settings\Password::class)
+    Route::delete('settings/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
+    Route::get('settings/password', [PasswordController::class, 'edit'])
         ->name('user-password.edit');
-    Route::livewire('settings/preferences', \App\Livewire\Settings\Preferences::class)
+    Route::get('settings/preferences', [PreferencesController::class, 'edit'])
         ->name('preferences.edit');
+    Route::put('settings/preferences', [PreferencesController::class, 'update'])
+        ->name('preferences.update');
 
-    Route::livewire('settings/two-factor', \App\Livewire\Settings\TwoFactor::class)
+    Route::get('settings/two-factor', [TwoFactorController::class, 'show'])
         ->middleware(
             when(
                 Features::canManageTwoFactorAuthentication()

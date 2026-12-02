@@ -225,7 +225,6 @@ Check this list for something reusable before writing new markup.
 | `x-delete-confirmation-modal` | the shared `wire:model="showDeleteModal"` confirm dialog |
 | `x-floating-dropdown` | Alpine dropdown teleported to `<body>`, so menus escape table `overflow` clipping |
 | `x-id-popover` | last 7 chars of a ULID as a `<kbd>`, full id on hover via the native Popover API |
-| `x-input-otp` | N single-character OTP inputs writing into one hidden field |
 | `x-invitation-link-modal` | persistent modal showing an invitation URL with a clipboard button |
 | `x-job-status-indicator` | job status to a badge; the `running` case swaps the icon for a spinner |
 | `x-lazy-placeholder` | skeleton card in `stats`/`chart`/`list` shapes, used by the dashboard `placeholder()` methods |

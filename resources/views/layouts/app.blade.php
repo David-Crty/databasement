@@ -91,13 +91,13 @@
             @if($user = auth()->user())
                 <x-menu activate-by-route class="mt-auto" title="">
                     <x-menu-sub title="{{ $user->name }}"  icon="o-user">
-                        <x-menu-item title="{{ __('Preferences') }}" icon="o-paint-brush" link="{{ route('preferences.edit') }}" wire:navigate />
+                        <x-menu-item title="{{ __('Preferences') }}" icon="o-paint-brush" link="{{ route('preferences.edit') }}" />
                         @unless($user->isDemo())
-                            <x-menu-item title="{{ __('Profile') }}" icon="o-user" link="{{ route('profile.edit') }}" wire:navigate />
+                            <x-menu-item title="{{ __('Profile') }}" icon="o-user" link="{{ route('profile.edit') }}" />
                             @unless($user->isOAuth())
-                                <x-menu-item title="{{ __('Password') }}" icon="o-key" link="{{ route('user-password.edit') }}" wire:navigate />
+                                <x-menu-item title="{{ __('Password') }}" icon="o-key" link="{{ route('user-password.edit') }}" />
                                 @if (Laravel\Fortify\Features::canManageTwoFactorAuthentication())
-                                    <x-menu-item title="{{ __('Two-Factor Auth') }}" icon="o-shield-check" link="{{ route('two-factor.show') }}" wire:navigate />
+                                    <x-menu-item title="{{ __('Two-Factor Auth') }}" icon="o-shield-check" link="{{ route('two-factor.show') }}" />
                                 @endif
                             @endunless
                         @endunless
