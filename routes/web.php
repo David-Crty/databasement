@@ -21,6 +21,12 @@ use App\Http\Controllers\Web\Configuration\RoleController;
 use App\Http\Controllers\Web\Configuration\SnapshotCleanupController;
 use App\Http\Controllers\Web\Configuration\SnapshotFileVerificationController;
 use App\Http\Controllers\Web\Dashboard\DashboardController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseServerAdminerSessionController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseServerBackupController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseServerBackupDatabaseController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseServerBackupStatusController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseServerConnectionStatusController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseServerController;
 use App\Http\Controllers\Web\Organization\CurrentOrganizationController;
 use App\Http\Controllers\Web\Restore\RestorableSnapshotController;
 use App\Http\Controllers\Web\Restore\RestoreController;
@@ -91,7 +97,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('current-organization.update');
 
     // Index pages - viewable by all roles
-    Route::livewire('database-servers', \App\Livewire\DatabaseServer\Index::class)
+    Route::get('database-servers', [DatabaseServerController::class, 'index'])
         ->name('database-servers.index');
     Route::get('volumes', [VolumeController::class, 'index'])
         ->name('volumes.index');
@@ -191,10 +197,22 @@ Route::middleware(['auth'])->group(function () {
     // Database Servers
     Route::livewire('database-servers/create', \App\Livewire\DatabaseServer\Create::class)
         ->name('database-servers.create');
-    Route::livewire('database-servers/{server}', \App\Livewire\DatabaseServer\Show::class)
+    Route::get('database-servers/{server}', [DatabaseServerController::class, 'show'])
         ->name('database-servers.show');
     Route::livewire('database-servers/{server}/edit', \App\Livewire\DatabaseServer\Edit::class)
         ->name('database-servers.edit');
+    Route::delete('database-servers/{server}', [DatabaseServerController::class, 'destroy'])
+        ->name('database-servers.destroy');
+    Route::post('database-servers/{server}/backups', [DatabaseServerBackupController::class, 'store'])
+        ->name('database-servers.backups.store');
+    Route::get('database-servers/{server}/backup-databases', [DatabaseServerBackupDatabaseController::class, 'index'])
+        ->name('database-servers.backup-databases.index');
+    Route::put('database-servers/{server}/backup-status', [DatabaseServerBackupStatusController::class, 'update'])
+        ->name('database-servers.backup-status.update');
+    Route::get('database-servers/{server}/connection-status', [DatabaseServerConnectionStatusController::class, 'show'])
+        ->name('database-servers.connection-status.show');
+    Route::post('database-servers/{server}/adminer-session', [DatabaseServerAdminerSessionController::class, 'store'])
+        ->name('database-servers.adminer-session.store');
 
     // Volumes
     Route::get('volumes/create', [VolumeController::class, 'create'])

@@ -9,6 +9,7 @@ use App\Http\Resources\Web\BackupJob\LatestJobResource;
 use App\Http\Resources\Web\Dashboard\DashboardCards;
 use App\Http\Resources\Web\Dashboard\JobGridItemResource;
 use App\Http\Resources\Web\SelectOptions;
+use App\Queries\BackupJobQuery;
 use App\Queries\DashboardQuery;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,7 +33,7 @@ class DashboardController extends Controller
             'successRate' => Inertia::defer(DashboardCards::successRate(...), 'stats'),
             'jobsActivity' => Inertia::defer(DashboardCards::jobsActivity(...), 'charts'),
             'storageDistribution' => Inertia::defer(DashboardCards::storageDistribution(...), 'charts'),
-            'latestJobs' => Inertia::defer(fn () => LatestJobResource::list(DashboardQuery::latestJobs($request->jobStatus())), 'jobs'),
+            'latestJobs' => Inertia::defer(fn () => LatestJobResource::list(BackupJobQuery::latest(status: $request->jobStatus())), 'jobs'),
             'jobStatusGrid' => Inertia::defer(fn () => JobGridItemResource::list(DashboardQuery::recentJobs()), 'jobs'),
         ]);
     }

@@ -149,7 +149,9 @@ Mary's base class.
 ### Other sharp edges
 
 - **`x-dropdown` clips inside tables.** It is a `<details class="dropdown">` inside the table's
-  `overflow-x-auto` container. Use the local `<x-floating-dropdown>`, which teleports to `<body>`.
+  `overflow-x-auto` container. Prefer row buttons, or port the page (the React kit's `Dropdown` is portalled).
+- **`x-card`'s header keeps title and actions on one row.** `<x-card-heading>` is the responsive
+  stacked version.
 - **Tailwind scans the vendor source.** `resources/css/app.css` has
   `@source '../../vendor/robsontenorio/mary/src/View/Components/**/*.php';`, which is what makes
   Mary's hardcoded classes survive the build. Do not remove it.
@@ -215,9 +217,7 @@ Check this list for something reusable before writing new markup.
 | `x-agent-status-indicator` | maps `online`/`offline`/`never` to a badge with icon and label |
 | `x-app-brand` | home link with the wordmark, with collapsed/expanded sidebar variants |
 | `x-copy-input` | read-only input (or textarea when `multiline`) with a copy button and a 2s "copied" state |
-| `x-databaserver-backup-index` | one-line summary chip for a backup schedule plus a "Backup now" action |
 | `x-delete-confirmation-modal` | the shared `wire:model="showDeleteModal"` confirm dialog |
-| `x-floating-dropdown` | Alpine dropdown teleported to `<body>`, so menus escape table `overflow` clipping |
 | `x-id-popover` | last 7 chars of a ULID as a `<kbd>`, full id on hover via the native Popover API |
 | `x-invitation-link-modal` | persistent modal showing an invitation URL with a clipboard button |
 | `x-job-status-indicator` | job status to a badge; the `running` case swaps the icon for a spinner |

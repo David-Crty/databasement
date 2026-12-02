@@ -5,6 +5,7 @@ namespace App\Queries;
 use App\Models\DatabaseServer;
 use App\Models\Restore;
 use App\Models\Snapshot;
+use App\Services\Backup\Databases\DatabaseProvider;
 use App\Support\Formatters;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -44,7 +45,7 @@ class DatabaseServerQuery
     }
 
     /**
-     * Build query from manual parameters (for Livewire).
+     * The database servers index: search, type filter and sort.
      *
      * @return Builder<DatabaseServer>
      */
@@ -58,10 +59,13 @@ class DatabaseServerQuery
 
         return DatabaseServer::query()
             ->with(['backups.volumes', 'backups.backupSchedule', 'sshConfig', 'agent', 'notificationChannels'])
-            ->withCount(['snapshots' => function (Builder $q) {
-                /** @var Builder<Snapshot> $q */
-                return $q->completed();
-            }])
+            ->withCount([
+                'snapshots' => function (Builder $q) {
+                    /** @var Builder<Snapshot> $q */
+                    return $q->completed();
+                },
+                'snapshots as all_snapshots_count',
+            ])
             ->addSelect([
                 'restores_count' => Restore::selectRaw('count(*)')
                     ->whereColumn('target_server_id', 'database_servers.id'),
@@ -78,5 +82,24 @@ class DatabaseServerQuery
                 $query->whereRaw('database_type = ?', [$dbTypeFilter]);
             })
             ->orderBy($sortColumn, Formatters::sortDirection($sortDirection));
+    }
+
+    /**
+     * Whether the server answers: its agent's heartbeat for an agent-backed
+     * server (the app cannot reach it), a connection test otherwise.
+     *
+     * @return array{success: bool, message: string}
+     */
+    public static function connectionStatus(DatabaseServer $server): array
+    {
+        if ($server->agent_id) {
+            $online = $server->agent?->isOnline() ?? false;
+
+            return ['success' => $online, 'message' => $online ? __('Agent online') : __('Agent offline')];
+        }
+
+        $result = app(DatabaseProvider::class)->testConnectionForServer($server);
+
+        return ['success' => (bool) $result['success'], 'message' => (string) $result['message']];
     }
 }

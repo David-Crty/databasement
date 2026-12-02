@@ -201,12 +201,10 @@ This means agent mode requires zero database configuration.
 
 ### Application Structure
 
-**Inertia pages** (ported): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Ported so far: Changelog, Volumes, Snapshots, Restores, Scheduled restores (with the shared job widgets and the restore wizard, `resources/js/components/restore/restore-wizard.tsx`), Dashboard (deferred cards from `App\Queries\DashboardQuery`, charts through `resources/js/components/chart.tsx`). See "Frontend (Inertia + React)".
+**Inertia pages** (ported): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Ported so far: Changelog, Volumes, Snapshots, Restores, Scheduled restores (with the shared job widgets and the restore wizard, `resources/js/components/restore/restore-wizard.tsx`), Dashboard (deferred cards from `App\Queries\DashboardQuery`, charts through `resources/js/components/chart.tsx`), the database server list and page (`DatabaseServerController@index/show/destroy`, plus noun controllers for backup now, the backup-databases modal, the Adminer session, the backup switch and the per-row connection status). See "Frontend (Inertia + React)".
 
 **Livewire Components** (not ported yet): Class-based components for the other interactive pages
-- `app/Livewire/DatabaseServer/*` - CRUD operations for database servers with connection testing
-- `app/Livewire/Restore/Modal.php` - the Livewire restore wizard, kept only for the database server pages until they are ported (the Inertia pages use the React `RestoreWizard`)
-- `app/Livewire/Dashboard/LatestJobs.php` - the Livewire latest jobs card, kept only for the database server page until it is ported (the dashboard uses the React `LatestJobs`)
+- `app/Livewire/DatabaseServer/*` - the database server create and edit form, with connection testing (the list and the server page are Inertia)
 
 **Settings and auth pages** (Inertia + React): `resources/js/pages/settings/*` (profile with account deletion, password, preferences, two-factor) and `resources/js/pages/auth/*` (login, register, password reset and confirmation, two-factor challenge, invitation), in `AuthLayout` for guests.
 - Fortify renders the auth pages (`FortifyServiceProvider::configureViews()` returns `Inertia::render('auth/…')`, keeping its guards) and owns their endpoints, as well as the profile, password and two-factor endpoints the settings pages post to (`App\Actions\Fortify\UpdateUserProfileInformation`/`UpdateUserPassword`, toasts from `App\Http\Responses\*Response`). Our controllers (`App\Http\Controllers\Web\Settings\*`, `Web\Auth\InvitationController`) only render the pages, delete the account, save the locale and accept invitations.
@@ -282,7 +280,7 @@ Routes are defined in `routes/web.php`:
 - Public: `/` (welcome page)
 - Authenticated: `/dashboard`, `/database-servers/*`, `/volumes/*`, `/snapshots`, `/settings/*`
 - Ported pages use controller routes with an explicit `use` per controller and array syntax (`Route::get('volumes', [VolumeController::class, 'index'])->name('volumes.index')`); new mutation routes are named `resource.method`
-- Pages not ported yet use `Route::livewire()` (e.g., `Route::livewire('database-servers', \App\Livewire\DatabaseServer\Index::class)`)
+- Pages not ported yet use `Route::livewire()` (e.g., `Route::livewire('dashboard', \App\Livewire\Dashboard::class)`)
 
 ## Development Workflow
 

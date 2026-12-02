@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import type { DatabaseTypeValue } from '@/components/database-type-icon';
@@ -43,10 +44,9 @@ export function ServerDatabaseLabel({ type, label, server, deletedLabel, childre
                     <span className="table-cell-primary truncate">{label}</span>
                     {children}
                 </div>
-                {/* The server page is still a Livewire page: a full page load. */}
-                <a href={showServer.url(server.id)} className="block truncate text-xs text-base-content/60 hover:text-primary hover:underline">
+                <Link href={showServer.url(server.id)} className="block truncate text-xs text-base-content/60 hover:text-primary hover:underline">
                     {server.name}
-                </a>
+                </Link>
             </div>
         </div>
     );

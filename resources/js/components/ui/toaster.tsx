@@ -114,7 +114,7 @@ export function Toaster() {
                 <Icon className="hidden h-7 w-7 shrink-0 sm:inline-block" aria-hidden="true" />
                 <span className="grid">
                     <span className="font-bold">{toast.message}</span>
-                    {toast.description && <span className="text-xs">{toast.description}</span>}
+                    {toast.description && <span className="text-xs whitespace-pre-line">{toast.description}</span>}
                 </span>
             </button>
             <progress className="progress -mt-3 h-1 w-full" max={100} value={progress} aria-hidden="true" />

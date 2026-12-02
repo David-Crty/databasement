@@ -7,7 +7,7 @@ import {
     TrashIcon,
     XCircleIcon,
 } from '@heroicons/react/24/outline';
-import { Head, router, usePoll } from '@inertiajs/react';
+import { Head, Link, router, usePoll } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 import { destroy } from '@/actions/App/Http/Controllers/Web/Snapshot/SnapshotController';
@@ -144,11 +144,10 @@ export default function SnapshotIndex({ snapshots, filters, options, linkedJob, 
                             <span className="table-cell-primary truncate">{snapshot.databaseName}</span>
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-2">
-                            {/* The server page is still a Livewire page: a full page load. */}
-                            <a href={showServer.url(snapshot.server.id)} className="badge gap-1 badge-ghost badge-xs hover:text-primary">
+                            <Link href={showServer.url(snapshot.server.id)} className="badge gap-1 badge-ghost badge-xs hover:text-primary">
                                 <ServerStackIcon className="h-3 w-3" aria-hidden="true" />
                                 {snapshot.server.name}
-                            </a>
+                            </Link>
                             {snapshot.volumes.map((volume, index) => (
                                 <SnapshotVolumeBadge key={index} volume={volume} />
                             ))}

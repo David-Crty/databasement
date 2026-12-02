@@ -15,8 +15,8 @@ beforeEach(function () {
 });
 
 test('component is rendered in the layout', function () {
-    $this->actingAs(User::factory()->create())
-        ->get(route('database-servers.index'))
+    $this->actingAs(User::factory()->superAdmin()->create())
+        ->get(route('database-servers.create'))
         ->assertSeeLivewire(VersionStatus::class);
 });
 

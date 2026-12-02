@@ -13,6 +13,8 @@ export interface Column<T> {
     /** Sorts on `key` when clicked; the server allow-lists sortable columns. */
     sortable?: boolean;
     className?: string;
+    /** Classes of the column's cells (`hidden sm:table-cell` with the same on `className`). */
+    cellClassName?: string;
     render: (row: T) => ReactNode;
 }
 
@@ -31,13 +33,27 @@ interface DataTableProps<T> {
     rowClassName?: (row: T) => string | false | undefined;
     /** A checkbox per row and one for the page: the ticked row keys. */
     selection?: { selected: string[]; onChange: (selected: string[]) => void };
+    /** Extra classes of the `<table>` (`table-fixed`). */
+    tableClassName?: string;
 }
 
 /**
  * The listing table of index pages: sortable headers, typed cells, empty state
  * and Laravel paginator links.
  */
-export function DataTable<T>({ columns, rows, rowKey, sort, onSort, actions, empty, only, rowClassName, selection }: DataTableProps<T>) {
+export function DataTable<T>({
+    columns,
+    rows,
+    rowKey,
+    sort,
+    onSort,
+    actions,
+    empty,
+    only,
+    rowClassName,
+    selection,
+    tableClassName,
+}: DataTableProps<T>) {
     const data = Array.isArray(rows) ? rows : rows.data;
     const pageKeys = data.map((row) => String(rowKey(row)));
     const pageSelected = pageKeys.length > 0 && pageKeys.every((key) => selection?.selected.includes(key));
@@ -53,7 +69,7 @@ export function DataTable<T>({ columns, rows, rowKey, sort, onSort, actions, emp
     return (
         <div>
             <div className="overflow-x-auto">
-                <table className="table">
+                <table className={cn('table', tableClassName)}>
                     <thead className="text-base-content">
                         <tr>
                             {selection && (
@@ -101,7 +117,9 @@ export function DataTable<T>({ columns, rows, rowKey, sort, onSort, actions, emp
                                     </td>
                                 )}
                                 {columns.map((column) => (
-                                    <td key={column.key}>{column.render(row)}</td>
+                                    <td key={column.key} className={column.cellClassName}>
+                                        {column.render(row)}
+                                    </td>
                                 ))}
                                 {actions && <td className="py-0 text-right">{actions(row)}</td>}
                             </tr>

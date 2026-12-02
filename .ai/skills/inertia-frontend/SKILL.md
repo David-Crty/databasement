@@ -89,7 +89,8 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `Checkbox`, `Toggle`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal` (native `<dialog>`),
   `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`, `Popover` (hover or
   focus details), `Tabs` (`tabs: {value, label, icon, content}[]`), `Collapse` (`<details>`, opened by
-  `surfaceValidationErrors`), `Menu*`, `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
+  `surfaceValidationErrors`), `Menu*`, `Dropdown` (a row's actions menu: icon button + `MenuItem`s, portalled so a
+  table does not clip it), `Choices` (searchable multiple choice), `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
   modelled on the Mary component it replaces (same daisyUI classes); read the Mary source in
   `vendor/robsontenorio/mary/src/View/Components/` for the markup.
 - **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,
@@ -106,7 +107,7 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 - **Index pages**: `useIndexFilters(filters, ['rows-prop'])` gives `values`, `set`, `sort`,
   `toggleSort`, `clear`; feed `DataTable` with `sort`/`onSort` and `only`. Several select filters:
   `FilteredIndexHeader` (inline from `lg`, folded behind "Filters" on a phone). `DataTable` also takes
-  `rowClassName` and `selection` (row checkboxes); `Pagination` takes `onPage` for a list read as JSON.
+  `rowClassName`, `selection` (row checkboxes), `tableClassName` and per column `cellClassName` (responsive hiding); `Pagination` takes `onPage` for a list read as JSON.
 - **Polling**: `usePoll(ms, { only: ['rows-prop'] })`; stop it (`stop()`/`start()`) while the user edits
   in place. The edge test asserts `reloadOnly([...])`, and every other prop of the page is a closure.
 - **Deferred cards** (expensive props off the first paint, Livewire's `#[Lazy]`): the controller wraps
@@ -122,8 +123,12 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `ViewLogsButton` + `JobLogsModal jobId onClose` (reads `backup-jobs/{id}`, refreshes while in
   progress), `CancelJobButton jobId restoreTarget` (confirm, then `backup-jobs/{id}/cancellation`).
   Rows carry `job: { id, status, runningFor, duration, can.cancel }` (`JobStatusResource`).
-  `jobStatusLabel(status)` names a status. `LatestJobs` is the "Latest Jobs" card
-  (`LatestJobResource` rows from `DashboardQuery::latestJobs()`; pass `serverId` on a server's page).
+  `jobStatusLabel(status)` names a status. `LatestJobs jobs status statusOptions onStatusChange onViewLogs serverId?`
+  is the "Latest Jobs" card (`LatestJobResource` rows; the host page owns the `JobLogsModal` and shows a
+  `LazyPlaceholder` while the deferred `jobs` prop loads; pass `serverId` on a server's page).
+- **Per-row deferred data** (a slow check per row, like the servers list's connection dots): a small component that
+  reads its row's JSON endpoint on mount (`ServerConnectionStatus`), so the rows load side by side and again after a
+  filter change. A single record's page uses `Inertia::defer` instead.
 - **Restore wizard**: `<RestoreWizard request={…} onClose />` with `{ mode: 'server', targetServerId }`,
   `{ mode: 'snapshot', snapshotId }` or `{ mode: 'new', rerun? }`. It reads `restorable-snapshots`,
   `restore-targets/{server}` and `restore-ownership-statements`, and posts `restores.store`, whose
@@ -149,7 +154,7 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `import { store } from '@/actions/App/Http/Controllers/Web/…'`), never a string URL.
   `make wayfinder` regenerates them (gitignored).
 - **Coexistence**: until every page is ported, `lib/inertia-pages.ts` lists the Inertia paths; the
-  sidebar links anything else with a full page load. When a domain is ported, add its paths there
+  sidebar links anything else with a full page load. When a domain is ported, add its paths there (`INERTIA_EXACT_PATHS` for a path whose sub-pages are still Livewire)
   and drop `wire:navigate` from its links in `resources/views/layouts/app.blade.php`. A `<Link>`
   (or `Button href`) to a page still on Livewire breaks: use `external`. A server redirect from an
   Inertia visit to a Livewire page is turned into a full page load by
