@@ -115,7 +115,6 @@ function Picker({ serverId, onClose }: { serverId: string; onClose: () => void }
                                           )
                                         : undefined
                                 }
-                                noResultText={__('No results found.')}
                             />
                         ),
                     )}

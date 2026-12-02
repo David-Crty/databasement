@@ -344,7 +344,7 @@ dataset('database server configs', [
 dataset('retention policies', [
     'days' => [[
         'policy' => 'days',
-        'form_fields' => ['form.backups.0.retention_days' => 30],
+        'form_fields' => ['backups.0.retention_days' => 30],
         'expected_backup' => [
             'retention_policy' => 'days',
             'retention_days' => 30,
@@ -356,9 +356,9 @@ dataset('retention policies', [
     'gfs' => [[
         'policy' => 'gfs',
         'form_fields' => [
-            'form.backups.0.gfs_keep_daily' => 7,
-            'form.backups.0.gfs_keep_weekly' => 4,
-            'form.backups.0.gfs_keep_monthly' => 12,
+            'backups.0.gfs_keep_daily' => 7,
+            'backups.0.gfs_keep_weekly' => 4,
+            'backups.0.gfs_keep_monthly' => 12,
         ],
         'expected_backup' => [
             'retention_policy' => 'gfs',

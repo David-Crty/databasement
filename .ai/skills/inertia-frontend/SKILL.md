@@ -20,6 +20,7 @@ reference: copy it before inventing anything.
 | Index page (search, sort, pagination, delete with confirmation) | `pages/volume/index.tsx`, `VolumeController@index`, `ListVolumesRequest` |
 | Create and edit form, type-dependent sub-forms, JSON "test" action | `components/volume/volume-form.tsx`, `components/volume/connectors/*` |
 | Index page with select filters, polling, bulk selection, inline edit | `pages/snapshot/index.tsx` (`FilteredIndexHeader`, `usePoll`, `DataTable` `selection`) |
+| Long form split by section (one `useForm`, `update(patch)` per section), debounced JSON preview | `components/database-server/server-form.tsx`, `dump-config.tsx` |
 | Self-contained modal reading JSON endpoints | `components/job-logs-modal.tsx`, `components/restore/restore-wizard.tsx` |
 | Deferred cards, charts, polling a subset of props | `pages/dashboard/index.tsx`, `DashboardController@index` |
 | Edge tests | `tests/Feature/Web/Volume/*` |
@@ -85,12 +86,12 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   layout resolver returning `[AppLayout, [InnerLayout, layoutProps]]`, which may read the page props:
   `Page.layout = configurationLayout<Props>(({ can }) => subtitle)` (`layouts/configuration-layout.tsx`).
 - **Kit** (`components/ui`): `Button` (`href` = Inertia `<Link>`; `external`/`newTab` = plain `<a>`),
-  `Input`, `PasswordInput`, `Select` (`options: {value, label}[]`, `placeholder`), `Textarea`,
+  `Input`, `PasswordInput`, `Select` (`options: {value, label}[]`, `placeholder`, `append` joined buttons), `Choices` (searchable multiple select), `Textarea`,
   `Checkbox`, `Toggle`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal` (native `<dialog>`),
   `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`, `Popover` (hover or
   focus details), `Tabs` (`tabs: {value, label, icon, content}[]`), `Collapse` (`<details>`, opened by
-  `surfaceValidationErrors`), `Menu*`, `Dropdown` (a row's actions menu: icon button + `MenuItem`s, portalled so a
-  table does not clip it), `Choices` (searchable multiple choice), `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
+  `surfaceValidationErrors`, `onToggle`), `Menu*`, `Dropdown` (a row's actions menu: icon button + `MenuItem`s, portalled so a
+  table does not clip it), `Choices` (searchable multiple choice, `append` for joined buttons), `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
   modelled on the Mary component it replaces (same daisyUI classes); read the Mary source in
   `vendor/robsontenorio/mary/src/View/Components/` for the markup.
 - **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,

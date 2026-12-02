@@ -4,42 +4,63 @@ import { useState } from 'react';
 
 import { Choices } from '@/components/ui/choices';
 
-function Host({ onChange }: { onChange: (value: string[]) => void }) {
-    const [value, setValue] = useState<string[]>([]);
+function Harness({ initial = [] as string[] }) {
+    const [value, setValue] = useState(initial);
 
     return (
         <Choices
-            label="Databases"
-            options={['app', 'users', 'orders'].map((name) => ({ value: name, label: name }))}
+            label="Volumes"
             value={value}
-            onChange={(next) => {
-                setValue(next);
-                onChange(next);
-            }}
+            onChange={setValue}
+            options={[
+                { value: 'a', label: 'Alpha' },
+                { value: 'b', label: 'Beta' },
+                { value: 'c', label: 'Gamma', disabled: true },
+            ]}
         />
     );
 }
 
-describe('choices', () => {
-    it('filters, picks and removes options', async () => {
+describe('Choices', () => {
+    it('picks options from the filtered list and removes them as badges', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
-        render(<Host onChange={onChange} />);
+        render(<Harness />);
 
-        await user.type(screen.getByRole('combobox', { name: 'Databases' }), 'ord');
-        expect(screen.getAllByRole('option')).toHaveLength(1);
-        await user.click(screen.getByRole('option', { name: 'orders' }));
-        expect(onChange).toHaveBeenLastCalledWith(['orders']);
+        await user.click(screen.getByRole('combobox', { name: 'Volumes' }));
+        await user.click(screen.getByRole('option', { name: 'Alpha' }));
+        expect(screen.getByRole('option', { name: 'Alpha' })).toHaveAttribute('aria-selected', 'true');
 
-        await user.clear(screen.getByRole('combobox', { name: 'Databases' }));
-        screen.getByRole('option', { name: 'app' }).focus();
+        await user.type(screen.getByRole('combobox'), 'bet');
+        expect(screen.queryByRole('option', { name: 'Alpha' })).not.toBeInTheDocument();
         await user.keyboard('{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith(['orders', 'app']);
+        expect(screen.getByRole('button', { name: 'Remove Beta' })).toBeInTheDocument();
 
-        await user.click(screen.getByRole('button', { name: 'Remove orders' }));
-        expect(onChange).toHaveBeenLastCalledWith(['app']);
+        await user.click(screen.getByRole('button', { name: 'Remove Alpha' }));
+        expect(screen.queryByRole('button', { name: 'Remove Alpha' })).not.toBeInTheDocument();
+    });
 
-        await user.type(screen.getByRole('combobox', { name: 'Databases' }), 'zzz');
+    it('does not pick a disabled option and says when nothing matches', async () => {
+        const user = userEvent.setup();
+        render(<Harness />);
+
+        await user.click(screen.getByRole('combobox'));
+        await user.click(screen.getByRole('option', { name: 'Gamma' }));
+        expect(screen.queryByRole('button', { name: 'Remove Gamma' })).not.toBeInTheDocument();
+
+        await user.type(screen.getByRole('combobox'), 'zzz');
         expect(screen.getByText('No results found.')).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('removes the last pick with backspace', async () => {
+        const user = userEvent.setup();
+        render(<Harness initial={['a', 'b']} />);
+
+        await user.click(screen.getByRole('combobox'));
+        await user.keyboard('{Backspace}');
+        expect(screen.queryByRole('button', { name: 'Remove Beta' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Remove Alpha' })).toBeInTheDocument();
     });
 });

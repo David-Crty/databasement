@@ -2,26 +2,37 @@
 
 namespace App\Http\Controllers\Web\DatabaseServer;
 
+use App\Actions\DatabaseServer\CreateDatabaseServerAction;
 use App\Actions\DatabaseServer\DeleteDatabaseServerAction;
+use App\Actions\DatabaseServer\UpdateDatabaseServerAction;
 use App\Enums\BackupJobStatus;
 use App\Enums\DatabaseType;
 use App\Enums\NotificationChannelSelection;
 use App\Enums\NotificationTrigger;
 use App\Exceptions\DatabaseServer\DatabaseServerFilesNotDeletedException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Web\DatabaseServer\CreateDatabaseServerRequest;
 use App\Http\Requests\Web\DatabaseServer\DeleteDatabaseServerRequest;
 use App\Http\Requests\Web\DatabaseServer\ListDatabaseServersRequest;
+use App\Http\Requests\Web\DatabaseServer\ShowDatabaseServerFormRequest;
 use App\Http\Requests\Web\DatabaseServer\ShowDatabaseServerRequest;
+use App\Http\Requests\Web\DatabaseServer\UpdateDatabaseServerRequest;
 use App\Http\Resources\Web\BackupJob\LatestJobResource;
+use App\Http\Resources\Web\DatabaseServer\BackupConfigurationFormResource;
+use App\Http\Resources\Web\DatabaseServer\DatabaseServerFormOptions;
+use App\Http\Resources\Web\DatabaseServer\DatabaseServerFormResource;
 use App\Http\Resources\Web\DatabaseServer\DatabaseServerListItemResource;
 use App\Http\Resources\Web\DatabaseServer\DatabaseServerResource;
+use App\Http\Resources\Web\DatabaseServer\DatabaseTypeResource;
 use App\Http\Resources\Web\SelectOptions;
 use App\Http\Toast;
+use App\Models\BackupSchedule;
 use App\Models\DatabaseServer;
 use App\Models\NotificationChannel;
 use App\Models\Restore;
 use App\Queries\BackupJobQuery;
 use App\Queries\DatabaseServerQuery;
+use App\Services\CurrentOrganization;
 use App\Support\Formatters;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -46,6 +57,26 @@ class DatabaseServerController extends Controller
         ]);
     }
 
+    public function create(ShowDatabaseServerFormRequest $request): Response
+    {
+        return Inertia::render('database-server/create', $this->formProps());
+    }
+
+    public function store(CreateDatabaseServerRequest $request, CurrentOrganization $organization): RedirectResponse
+    {
+        CreateDatabaseServerAction::run(
+            $organization->model(),
+            $request->serverAttributes(),
+            backups: $request->backups(),
+            sshConfig: $request->sshConfig(),
+            notificationChannelIds: $request->notificationChannelIds(),
+        );
+
+        Toast::success(__('Database server created successfully!'));
+
+        return to_route('database-servers.index');
+    }
+
     public function show(ShowDatabaseServerRequest $request, DatabaseServer $server): Response
     {
         $user = $request->user();
@@ -68,6 +99,30 @@ class DatabaseServerController extends Controller
                 'delete' => $user->can('delete', $server),
             ],
         ]);
+    }
+
+    public function edit(ShowDatabaseServerFormRequest $request, DatabaseServer $server): Response
+    {
+        return Inertia::render('database-server/edit', [
+            ...$this->formProps(),
+            'server' => fn () => new DatabaseServerFormResource($server->load('sshConfig')),
+            'returnUrl' => $request->returnUrl($server),
+        ]);
+    }
+
+    public function update(UpdateDatabaseServerRequest $request, DatabaseServer $server): RedirectResponse
+    {
+        UpdateDatabaseServerAction::run(
+            $server,
+            $request->serverAttributes(),
+            backups: $request->backups(),
+            sshConfig: $request->sshConfig(),
+            notificationChannelIds: $request->notificationChannelIds(),
+        );
+
+        Toast::success(__('Database server updated successfully!'));
+
+        return redirect($request->returnUrl());
     }
 
     public function destroy(DeleteDatabaseServerRequest $request, DatabaseServer $server): RedirectResponse
@@ -131,6 +186,26 @@ class DatabaseServerController extends Controller
                 'type' => $channel->type->value,
                 'typeLabel' => $channel->type->label(),
             ])->all()),
+        ];
+    }
+
+    /**
+     * The props the create and edit pages share: the types, what to pick
+     * from, and the card a new backup configuration starts as.
+     *
+     * @return array<string, mixed>
+     */
+    private function formProps(): array
+    {
+        return [
+            'types' => DatabaseTypeResource::list(DatabaseType::cases()),
+            'agents' => fn () => DatabaseServerFormOptions::agents(),
+            'volumes' => fn () => DatabaseServerFormOptions::volumes(),
+            'schedules' => fn () => DatabaseServerFormOptions::schedules(),
+            'sshConfigs' => fn () => DatabaseServerFormOptions::sshConfigs(),
+            'notificationChannels' => fn () => DatabaseServerFormOptions::notificationChannels(),
+            'datePlaceholders' => DatabaseServerFormOptions::datePlaceholders(),
+            'newBackup' => fn () => BackupConfigurationFormResource::defaults(BackupSchedule::query()->where('name', 'Daily')->value('id')),
         ];
     }
 }

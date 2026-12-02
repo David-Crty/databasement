@@ -6,9 +6,4 @@ describe('isInertiaPage', () => {
         expect(isInertiaPage('http://localhost/volumes/abc/edit')).toBe(true);
         expect(isInertiaPage('/adminer')).toBe(false);
     });
-
-    it('matches an exact path without the pages below it', () => {
-        expect(isInertiaPage('/database-servers?search=prod')).toBe(true);
-        expect(isInertiaPage('/database-servers/create')).toBe(false);
-    });
 });

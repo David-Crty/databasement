@@ -2,12 +2,9 @@
 
 use App\Enums\Ability;
 use App\Http\Middleware\DemoModeMiddleware;
-use App\Livewire\DatabaseServer\Create as DatabaseServerCreate;
-use App\Livewire\DatabaseServer\Edit as DatabaseServerEdit;
 use App\Models\DatabaseServer;
 use App\Models\Snapshot;
 use App\Models\User;
-use Livewire\Livewire;
 use Silber\Bouncer\Database\Role;
 
 beforeEach(function () {
@@ -20,44 +17,6 @@ beforeEach(function () {
 });
 
 // DatabaseServer restrictions
-test('demo user can view create database server page but cannot save', function () {
-    // Demo user can view the create page
-    $this->actingAs($this->demoUser)
-        ->get(route('database-servers.create'))
-        ->assertOk();
-
-    // But attempting to save redirects with a demo notice
-    Livewire::actingAs($this->demoUser)
-        ->test(DatabaseServerCreate::class)
-        ->set('form.name', 'Test Server')
-        ->set('form.host', 'localhost')
-        ->set('form.port', 3306)
-        ->set('form.database_type', 'mysql')
-        ->set('form.username', 'root')
-        ->set('form.password', 'password')
-        ->set('form.backups.0.database_names', ['testdb'])
-        ->call('save')
-        ->assertRedirect(route('database-servers.index'))
-        ->assertSessionHas('demo_notice');
-});
-
-test('demo user can view edit database server page but cannot save', function () {
-    $server = DatabaseServer::factory()->create();
-
-    // Demo user can view the edit page
-    $this->actingAs($this->demoUser)
-        ->get(route('database-servers.edit', $server))
-        ->assertOk();
-
-    // But attempting to save redirects with a demo notice
-    Livewire::actingAs($this->demoUser)
-        ->test(DatabaseServerEdit::class, ['server' => $server])
-        ->set('form.name', 'Updated Name')
-        ->call('save')
-        ->assertRedirect(route('database-servers.index'))
-        ->assertSessionHas('demo_notice');
-});
-
 test('demo user cannot delete database server', function () {
     $server = DatabaseServer::factory()->create();
 

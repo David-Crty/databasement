@@ -10,6 +10,7 @@ const INERTIA_PATHS = [
     '/changelog',
     '/configuration',
     '/dashboard',
+    '/database-servers',
     '/tokens',
     '/users',
     '/settings',
@@ -19,17 +20,8 @@ const INERTIA_PATHS = [
     '/volumes',
 ];
 
-/**
- * Paths served by Inertia only as such, not with everything below them (the
- * pages under them are still Livewire).
- */
-// prettier-ignore
-const INERTIA_EXACT_PATHS = [
-    '/database-servers',
-];
-
 export function isInertiaPage(href: string): boolean {
     const path = new URL(href, 'http://localhost').pathname;
 
-    return INERTIA_EXACT_PATHS.includes(path) || INERTIA_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+    return INERTIA_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
