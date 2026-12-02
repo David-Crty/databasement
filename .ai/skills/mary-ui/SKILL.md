@@ -48,7 +48,7 @@ This skill does not document props: the installed source does, exactly. For any 
 For house style, copy an existing screen rather than composing from scratch:
 `livewire/volume/index.blade.php` and `livewire/snapshot/index.blade.php` (index tables, filters,
 `@scope` cells, pagination), `livewire/volume/_form.blade.php` (form fields),
-`livewire/configuration/backup.blade.php` (modals with forms), `layouts/app.blade.php` (the only
+`livewire/database-server/index.blade.php` (modals), `layouts/app.blade.php` (the only
 use of `x-main`, `x-nav` and `x-menu`).
 
 ### Available components
@@ -150,8 +150,6 @@ Mary's base class.
 
 - **`x-dropdown` clips inside tables.** It is a `<details class="dropdown">` inside the table's
   `overflow-x-auto` container. Use the local `<x-floating-dropdown>`, which teleports to `<body>`.
-- **`x-card`'s header keeps title and actions on one row.** `<x-card-heading>` is the responsive
-  stacked version.
 - **Tailwind scans the vendor source.** `resources/css/app.css` has
   `@source '../../vendor/robsontenorio/mary/src/View/Components/**/*.php';`, which is what makes
   Mary's hardcoded classes survive the build. Do not remove it.
@@ -214,12 +212,8 @@ Check this list for something reusable before writing new markup.
 
 | Tag | What it does |
 |---|---|
-| `x-ability-badges` | ability slugs as `badge-sm badge-ghost` chips, collapsed behind a `+N more` toggle |
-| `x-ability-toggles` | grouped `x-checkbox` grid bound to one array target; shared by the Roles and User screens |
 | `x-agent-status-indicator` | maps `online`/`offline`/`never` to a badge with icon and label |
 | `x-app-brand` | home link with the wordmark, with collapsed/expanded sidebar variants |
-| `x-card-heading` | card header that stacks title, subtitle and actions on small screens |
-| `x-config-row` | two-column settings row: label plus description on the left, the control in the slot |
 | `x-copy-input` | read-only input (or textarea when `multiline`) with a copy button and a 2s "copied" state |
 | `x-databaserver-backup-index` | one-line summary chip for a backup schedule plus a "Backup now" action |
 | `x-delete-confirmation-modal` | the shared `wire:model="showDeleteModal"` confirm dialog |
