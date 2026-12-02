@@ -21,6 +21,7 @@ reference: copy it before inventing anything.
 | Create and edit form, type-dependent sub-forms, JSON "test" action | `components/volume/volume-form.tsx`, `components/volume/connectors/*` |
 | Index page with select filters, polling, bulk selection, inline edit | `pages/snapshot/index.tsx` (`FilteredIndexHeader`, `usePoll`, `DataTable` `selection`) |
 | Self-contained modal reading JSON endpoints | `components/job-logs-modal.tsx`, `components/restore/restore-wizard.tsx` |
+| Deferred cards, charts, polling a subset of props | `pages/dashboard/index.tsx`, `DashboardController@index` |
 | Edge tests | `tests/Feature/Web/Volume/*` |
 | Page tests | `tests/js/pages/volume/*` |
 
@@ -108,10 +109,21 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `rowClassName` and `selection` (row checkboxes); `Pagination` takes `onPage` for a list read as JSON.
 - **Polling**: `usePoll(ms, { only: ['rows-prop'] })`; stop it (`stop()`/`start()`) while the user edits
   in place. The edge test asserts `reloadOnly([...])`, and every other prop of the page is a closure.
+- **Deferred cards** (expensive props off the first paint, Livewire's `#[Lazy]`): the controller wraps
+  them in `Inertia::defer(fn () => …, 'group')` (one group per row of cards that load together),
+  the page types them optional (`snapshots?: SnapshotStats`) and renders each in
+  `<Deferred data="snapshots" fallback={<LazyPlaceholder type="stats" />}>{props.snapshots && …}</Deferred>`
+  (`stats`, `chart` or `list` skeleton). A poll or filter names deferred props in `only` to read them again.
+- **Charts**: `<Chart type data options label tooltipValues? />` (`components/chart.tsx`, chart.js). A
+  dataset colour may be a daisyUI variable (`'--color-success'`), resolved from the theme and redrawn
+  when `data-theme` changes. Byte sizes are formatted by PHP and passed as `tooltipValues`. Page tests
+  `vi.mock('chart.js/auto', …)` (jsdom has no canvas) and find the chart by `role="img"` and its label.
 - **Job widgets** (`components/`): `JobStatusIndicator` / `JobStatusCell` (`DisplayStatus`),
   `ViewLogsButton` + `JobLogsModal jobId onClose` (reads `backup-jobs/{id}`, refreshes while in
   progress), `CancelJobButton jobId restoreTarget` (confirm, then `backup-jobs/{id}/cancellation`).
   Rows carry `job: { id, status, runningFor, duration, can.cancel }` (`JobStatusResource`).
+  `jobStatusLabel(status)` names a status. `LatestJobs` is the "Latest Jobs" card
+  (`LatestJobResource` rows from `DashboardQuery::latestJobs()`; pass `serverId` on a server's page).
 - **Restore wizard**: `<RestoreWizard request={…} onClose />` with `{ mode: 'server', targetServerId }`,
   `{ mode: 'snapshot', snapshotId }` or `{ mode: 'new', rerun? }`. It reads `restorable-snapshots`,
   `restore-targets/{server}` and `restore-ownership-statements`, and posts `restores.store`, whose
@@ -160,7 +172,8 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   demo mode, `X::shouldRun()->withArgs(...)`, props with `assertInertia`, flash with
   `assertInertiaFlash('toast.type', 'success')`, `assertSessionHasErrors` for page forms and
   `assertJsonValidationErrors` for JSON endpoints, `reloadOnly` / `loadDeferredProps`.
-- **Fixtures**: the unmocked happy path of each page calls `exportPageFixture($response, 'variant')`.
+- **Fixtures**: the unmocked happy path of each page calls `exportPageFixture($response, 'variant')`
+  (`withDeferred: true` loads the page's deferred props into the fixture).
   `make fixtures` writes `tests/js/fixtures/<component>/<variant>.ts` (`satisfies Props`), so `tsc`
   fails when PHP and TypeScript disagree.
 - **Page test** (`tests/js/pages/...`): `renderPage(Page, { props, shared, url })` from

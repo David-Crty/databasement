@@ -55,6 +55,13 @@ describe('update', function () {
             ->assertRedirect(route('dashboard'))
             ->assertInertiaFlash('toast.type', 'success');
 
+        // The dashboard is an Inertia page: the toast reaches it.
+        $this->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('dashboard/index')
+                ->hasFlash('toast.message', 'Welcome! Your account is ready.')
+            );
+
         $user->refresh();
         expect($user->invitation_token)->toBeNull()
             ->and($user->invitation_accepted_at)->not->toBeNull()

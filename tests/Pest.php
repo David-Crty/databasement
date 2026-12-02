@@ -407,8 +407,11 @@ function oauthUser(array $attributes = []): \App\Models\User
  * props are typed as the page's exported `Props` and the shared props as
  * `SharedProps`: an object literal is checked for excess properties and
  * literal unions, so `tsc` fails when PHP and TypeScript disagree on a prop.
+ *
+ * With `$withDeferred`, the page's own deferred props are loaded (as the
+ * client does after the first paint) and exported with the others.
  */
-function exportPageFixture(\Illuminate\Testing\TestResponse $response, string $variant = 'default'): \Illuminate\Testing\TestResponse
+function exportPageFixture(\Illuminate\Testing\TestResponse $response, string $variant = 'default', bool $withDeferred = false): \Illuminate\Testing\TestResponse
 {
     if (! getenv('EXPORT_PAGE_FIXTURES')) {
         return $response;
@@ -416,6 +419,13 @@ function exportPageFixture(\Illuminate\Testing\TestResponse $response, string $v
 
     $page = json_decode(json_encode($response->viewData('page')), true);
     $sharedKeys = $page['sharedProps'] ?? [];
+    $deferred = collect($page['deferredProps'] ?? [])->flatten()->diff($sharedKeys)->values();
+
+    if ($withDeferred && $deferred->isNotEmpty()) {
+        $reload = (new \Inertia\Testing\ReloadRequest($page['url'], $page['component'], $page['version'], $deferred->implode(',')))();
+        $page['props'] = [...$page['props'], ...collect(json_decode(json_encode($reload->viewData('page')), true)['props'])->only($deferred)->all()];
+    }
+
     $props = collect($page['props'])->except([...$sharedKeys, 'errors'])->all();
     $shared = collect($page['props'])->only($sharedKeys)->except('errors')->all();
 

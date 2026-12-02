@@ -6,12 +6,12 @@ use App\Models\Volume;
 test('an Inertia visit redirected to a Livewire page becomes a full page load', function () {
     $volume = Volume::factory()->local()->create();
 
-    // Deleting answers with back(); "back" here is the Livewire dashboard.
+    // Deleting answers with back(); "back" here is the Livewire server list.
     $this->actingAs(User::factory()->superAdmin()->create())
-        ->from(route('dashboard'))
+        ->from(route('database-servers.index'))
         ->delete(route('volumes.destroy', $volume), [], ['X-Inertia' => 'true'])
         ->assertStatus(409)
-        ->assertHeader('X-Inertia-Location', route('dashboard'));
+        ->assertHeader('X-Inertia-Location', route('database-servers.index'));
 });
 
 test('a redirect to an Inertia page stays an Inertia redirect', function () {

@@ -9,6 +9,7 @@ const INERTIA_PATHS = [
     '/agents',
     '/changelog',
     '/configuration',
+    '/dashboard',
     '/tokens',
     '/users',
     '/settings',
