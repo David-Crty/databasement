@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { screen, waitFor, within } from '@testing-library/react';
 
 import { props as sqliteProps } from '@tests/fixtures/database-server/edit/sqlite';
+import { settleHttp } from '@tests/fake-http';
 import { lastVisit } from '@tests/render-page';
 
 import { answerJson, editProps, renderCreate, renderEdit } from './render-server-form';
@@ -11,9 +12,11 @@ function card(position: number): HTMLElement {
 }
 
 describe('server form: backup configurations', () => {
-    it('describes a complete plan and warns about an incomplete one', () => {
+    it('describes a complete plan and warns about an incomplete one', async () => {
         answerJson({});
         renderEdit();
+        // The edit page lists the server's databases as it opens.
+        await settleHttp();
 
         const first = card(1);
         expect(within(first).getByText('Summary')).toBeInTheDocument();

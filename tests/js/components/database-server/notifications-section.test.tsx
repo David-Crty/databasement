@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 
+import { settleHttp } from '@tests/fake-http';
 import { lastVisit } from '@tests/render-page';
 
 import { answerJson, editProps, renderEdit } from './render-server-form';
@@ -40,9 +41,10 @@ describe('server form: notifications', () => {
         expect(within(section()).queryByRole('radio', { name: /All channels/ })).not.toBeInTheDocument();
     });
 
-    it('points to the channel settings when there is none', () => {
+    it('points to the channel settings when there is none', async () => {
         answerJson({});
         renderEdit({ notificationChannels: [] });
+        await settleHttp();
 
         expect(within(section()).getByRole('link', { name: 'Create your first channel' })).toHaveAttribute('target', '_blank');
     });

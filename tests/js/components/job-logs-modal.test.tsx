@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 
 import { fakeHttp } from '@tests/fake-http';
 import { lastVisit, renderPage } from '@tests/render-page';
@@ -115,7 +115,7 @@ describe('job logs modal', () => {
         open();
 
         await dialog().findByText('Production / app');
-        await vi.advanceTimersByTimeAsync(5000);
+        await act(() => vi.advanceTimersByTimeAsync(5000));
 
         expect(request.mock.calls.length).toBeGreaterThanOrEqual(2);
         vi.useRealTimers();

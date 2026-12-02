@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 
 import { props, shared } from '@tests/fixtures/configuration/organizations/default';
 import { props as memberProps } from '@tests/fixtures/configuration/organizations/member';
@@ -83,7 +83,7 @@ describe('organizations configuration', () => {
         await user.click(screen.getByRole('button', { name: 'Servers across organizations' }));
         expect(lastVisit(visit)).toEqual(expect.objectContaining({ url: '/configuration/organizations', method: 'get', data: {} }));
         const [, options] = visit.mock.calls.at(-1)!;
-        options?.onFinish?.({} as never);
+        act(() => options?.onFinish?.({} as never));
 
         const dialog = within(await screen.findByRole('dialog'));
         const serverA = within(dialog.getByText('Server A').closest('tr')!);
@@ -102,7 +102,7 @@ describe('organizations configuration', () => {
         const { user, visit } = render({ servers: { ...servers, data: [] } });
 
         await user.click(screen.getByRole('button', { name: 'Servers across organizations' }));
-        visit.mock.calls.at(-1)![1]?.onFinish?.({} as never);
+        act(() => visit.mock.calls.at(-1)![1]?.onFinish?.({} as never));
 
         const dialog = within(await screen.findByRole('dialog'));
         expect(await dialog.findByText('No database servers yet.')).toBeInTheDocument();

@@ -32,44 +32,32 @@ export function showToast(toast: Toast): void {
 }
 
 /**
- * One toast at a time, at the bottom, with a progress bar that pauses on hover,
- * like the toaster the app always had.
+ * One toast at a time, at the bottom, with a progress bar that pauses on hover.
+ * The bar is a CSS animation (`toast-progress` in app.css), so the toast does
+ * not re-render while it counts down; only the closing timeout is JavaScript.
  */
 export function Toaster() {
     const [toast, setToast] = useState<(Toast & { key: number }) | null>(null);
-    const [progress, setProgress] = useState(100);
+    const [paused, setPaused] = useState(false);
     const remaining = useRef(0);
     const startedAt = useRef(0);
     const timer = useRef<number | undefined>(undefined);
 
     const close = useCallback(() => {
-        window.clearInterval(timer.current);
+        window.clearTimeout(timer.current);
         setToast(null);
     }, []);
 
     const run = useCallback(() => {
-        window.clearInterval(timer.current);
+        window.clearTimeout(timer.current);
         startedAt.current = Date.now();
-        const total = toast ? STYLE[toast.type].timeout : 0;
-        const from = remaining.current;
-
-        timer.current = window.setInterval(() => {
-            const left = from - (Date.now() - startedAt.current);
-
-            if (left <= 0) {
-                close();
-
-                return;
-            }
-
-            setProgress((left / total) * 100);
-        }, 50);
-    }, [toast, close]);
+        timer.current = window.setTimeout(close, remaining.current);
+    }, [close]);
 
     useEffect(() => {
         const listener: Listener = (next) => {
             remaining.current = STYLE[next.type].timeout;
-            setProgress(100);
+            setPaused(false);
             setToast({ ...next, key: Date.now() });
         };
 
@@ -90,14 +78,14 @@ export function Toaster() {
             run();
         }
 
-        return () => window.clearInterval(timer.current);
+        return () => window.clearTimeout(timer.current);
     }, [toast, run]);
 
     if (!toast) {
         return null;
     }
 
-    const { icon: Icon, className } = STYLE[toast.type];
+    const { icon: Icon, className, timeout } = STYLE[toast.type];
 
     return (
         <div
@@ -105,10 +93,14 @@ export function Toaster() {
             aria-live="polite"
             className="toast toast-bottom z-[999] cursor-pointer overflow-hidden rounded-box !whitespace-normal"
             onMouseEnter={() => {
-                window.clearInterval(timer.current);
+                window.clearTimeout(timer.current);
                 remaining.current -= Date.now() - startedAt.current;
+                setPaused(true);
             }}
-            onMouseLeave={run}
+            onMouseLeave={() => {
+                setPaused(false);
+                run();
+            }}
         >
             <button type="button" className={cn('alert w-full cursor-pointer gap-2 text-start', className)} onClick={close}>
                 <Icon className="hidden h-7 w-7 shrink-0 sm:inline-block" aria-hidden="true" />
@@ -117,7 +109,12 @@ export function Toaster() {
                     {toast.description && <span className="text-xs whitespace-pre-line">{toast.description}</span>}
                 </span>
             </button>
-            <progress className="progress -mt-3 h-1 w-full" max={100} value={progress} aria-hidden="true" />
+            <div className="-mt-3 h-1 w-full overflow-hidden rounded-box bg-base-content/20" aria-hidden="true">
+                <div
+                    className="h-full w-full origin-left bg-base-content"
+                    style={{ animation: `toast-progress ${timeout}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' }}
+                />
+            </div>
         </div>
     );
 }
