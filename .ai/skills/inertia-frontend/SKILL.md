@@ -79,12 +79,14 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `Input`, `PasswordInput`, `Select` (`options: {value, label}[]`, `placeholder`), `Textarea`,
   `Checkbox`, `Toggle`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal` (native `<dialog>`),
   `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`, `Popover` (hover or
-  focus details), `Menu*`, `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
+  focus details), `Tabs` (`tabs: {value, label, icon, content}[]`), `Collapse` (`<details>`, opened by
+  `surfaceValidationErrors`), `Menu*`, `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
   modelled on the Mary component it replaces (same daisyUI classes); read the Mary source in
   `vendor/robsontenorio/mary/src/View/Components/` for the markup.
 - **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,
-  `ConnectionTest`, `CopyButton`, `CopyInput` (read-only value + copy, `multiline` for commands),
-  `VolumeTypeBadge`, … The 33 Blade components in
+  `ConnectionTest`, `CopyButton`, `CopyInput` (read-only value + copy, `multiline` for commands,
+  `copiedToast`), `VolumeTypeBadge`, `AbilityBadges` / `AbilityToggles` (fed by
+  `AbilityResource::badges()` / `::groups()`), `AgentStatusIndicator`, `UserStatusBadge`, … The 33 Blade components in
   `resources/views/components` map to React components of the same name.
 - **Icons**: `@heroicons/react/24/outline` (Mary `o-`) or `/24/solid` (`s-`), imported per icon and
   passed by reference (`icon={TrashIcon}`). No name-to-icon registry. Brand/devicon SVGs:
@@ -94,7 +96,11 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 - **Forms**: `useForm` + `form.submit(wayfinderRoute(), { onError: surfaceValidationErrors })` for
   forms with nested or dynamic state; Inertia `<Form>` is fine for flat ones. Errors are
   `form.errors['config.bucket']`. Inputs get `error` and set `aria-invalid`.
-- **JSON calls**: `useJsonAction(Controller.store())` → `run(payload, { onSuccess, onError })`.
+- **JSON calls**: `useJsonAction(Controller.store())` → `run(payload, { onSuccess, onError })`; for a
+  per-row endpoint, `useJsonAction()` and `run(payload, { route: show(row.id) })`.
+- **Values shown once** (new token, invitation link): the controller `Inertia::flash('apiToken', …)`
+  (the key typed in `types/inertia.d.ts`), the page `const [value, dismiss] = useFlashedValue('apiToken')`
+  and a modal open while `value !== null`. It survives the sidebar poll; tests pass `flash` to `renderPage`.
 - **Confirmations**: local state (`const [deleting, setDeleting] = useState<Row | null>(null)`) and
   `ConfirmModal` / `DeleteConfirmationModal`; the visit uses the Wayfinder route of that row.
 - **Routes**: Wayfinder only (`import { edit } from '@/routes/volumes'`, `edit.url(id)`;

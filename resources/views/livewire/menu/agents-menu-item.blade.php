@@ -4,7 +4,6 @@
         icon="o-cpu-chip"
         :icon-classes="$this->outdatedAgents->isNotEmpty() ? 'text-warning' : null"
         :link="route('agents.index')"
-        wire:navigate
         :active="$isActive"
     />
     @if($this->outdatedAgents->isNotEmpty())

@@ -6,6 +6,17 @@ export interface Toast {
     description: string | null;
 }
 
+/**
+ * A new agent token and its install snippets, flashed once (App\Support\AgentInstallCommands).
+ */
+export interface AgentInstallCommands {
+    token: string;
+    envVars: string;
+    dockerCompose: string;
+    helm: string;
+    docker: string;
+}
+
 export interface AuthUser {
     id: number;
     name: string;
