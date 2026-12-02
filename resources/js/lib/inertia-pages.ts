@@ -6,7 +6,10 @@
 // One path per line, so domains ported in parallel merge cleanly.
 // prettier-ignore
 const INERTIA_PATHS = [
+    '/agents',
     '/changelog',
+    '/tokens',
+    '/users',
     '/volumes',
 ];
 

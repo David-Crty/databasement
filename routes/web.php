@@ -1,7 +1,13 @@
 <?php
 
+use App\Http\Controllers\Web\Agent\AgentController;
+use App\Http\Controllers\Web\Agent\AgentTokenController;
+use App\Http\Controllers\Web\ApiToken\ApiTokenController;
 use App\Http\Controllers\Web\Changelog\ChangelogController;
 use App\Http\Controllers\Web\Organization\CurrentOrganizationController;
+use App\Http\Controllers\Web\User\UserController;
+use App\Http\Controllers\Web\User\UserInvitationLinkController;
+use App\Http\Controllers\Web\User\UserMembershipController;
 use App\Http\Controllers\Web\Volume\VolumeConnectionTestController;
 use App\Http\Controllers\Web\Volume\VolumeController;
 use App\Models\User;
@@ -64,8 +70,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('scheduled-restores.index');
     Route::redirect('jobs', 'snapshots');
 
-    // Users index - viewable by all (actions restricted in component)
-    Route::livewire('users', \App\Livewire\User\Index::class)
+    // Users index - gated by manage-users
+    Route::get('users', [UserController::class, 'index'])
         ->name('users.index');
 
     // Configuration
@@ -85,12 +91,16 @@ Route::middleware(['auth'])->group(function () {
         ->name('configuration.organizations');
 
     // Agents
-    Route::livewire('agents', \App\Livewire\Agent\Index::class)
+    Route::get('agents', [AgentController::class, 'index'])
         ->name('agents.index');
 
     // API Tokens
-    Route::livewire('tokens', \App\Livewire\ApiToken\Index::class)
+    Route::get('tokens', [ApiTokenController::class, 'index'])
         ->name('api-tokens.index');
+    Route::post('tokens', [ApiTokenController::class, 'store'])
+        ->name('api-tokens.store');
+    Route::delete('tokens/{token}', [ApiTokenController::class, 'destroy'])
+        ->name('api-tokens.destroy');
 });
 
 // Snapshot download - dedicated route to avoid Livewire OOM on large files
@@ -131,16 +141,36 @@ Route::middleware(['auth'])->group(function () {
         ->name('volume-connection-tests.store');
 
     // Agents
-    Route::livewire('agents/create', \App\Livewire\Agent\Create::class)
+    Route::get('agents/create', [AgentController::class, 'create'])
         ->name('agents.create');
-    Route::livewire('agents/{agent}/edit', \App\Livewire\Agent\Edit::class)
+    Route::post('agents', [AgentController::class, 'store'])
+        ->name('agents.store');
+    Route::get('agents/{agent}/edit', [AgentController::class, 'edit'])
         ->name('agents.edit');
+    Route::put('agents/{agent}', [AgentController::class, 'update'])
+        ->name('agents.update');
+    Route::delete('agents/{agent}', [AgentController::class, 'destroy'])
+        ->name('agents.destroy');
+    Route::post('agents/{agent}/token', [AgentTokenController::class, 'store'])
+        ->name('agent-tokens.store');
 
     // User management
-    Route::livewire('users/create', \App\Livewire\User\Create::class)
+    Route::get('users/create', [UserController::class, 'create'])
         ->name('users.create');
-    Route::livewire('users/{user}/edit', \App\Livewire\User\Edit::class)
+    Route::post('users', [UserController::class, 'store'])
+        ->name('users.store');
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])
         ->name('users.edit');
+    Route::put('users/{user}', [UserController::class, 'update'])
+        ->name('users.update');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])
+        ->name('users.destroy');
+    Route::get('users/{user}/invitation-link', [UserInvitationLinkController::class, 'show'])
+        ->name('user-invitation-links.show');
+    Route::post('user-memberships', [UserMembershipController::class, 'store'])
+        ->name('user-memberships.store');
+    Route::delete('users/{user}/membership', [UserMembershipController::class, 'destroy'])
+        ->name('user-memberships.destroy');
 });
 
 // Settings - all authenticated users

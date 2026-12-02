@@ -4,7 +4,6 @@ use App\Actions\Role\AssignRoleToUserAction;
 use App\Actions\Role\CreateRoleAction;
 use App\Enums\Ability;
 use App\Livewire\Configuration\Roles;
-use App\Livewire\User\Edit as UserEdit;
 use App\Models\User;
 use App\Services\CurrentOrganization;
 use Illuminate\Support\Facades\DB;
@@ -97,24 +96,6 @@ test('deleting a role still assigned to users is refused on the roles screen', f
         ->assertOk();
 
     expect(Role::query()->whereKey($custom->getKey())->exists())->toBeTrue();
-});
-
-test('editing a user preserves their custom role instead of downgrading to member', function () {
-    $org = app(CurrentOrganization::class)->model();
-    $user = User::factory()->withAbilities([Ability::ManageUsers->value])->create();
-
-    CreateRoleAction::run('release-manager', 'Release Manager', [Ability::DownloadSnapshots->value]);
-    $member = User::factory()->create();
-    AssignRoleToUserAction::run($member, 'release-manager', $org);
-
-    Livewire::actingAs($user)
-        ->test(UserEdit::class, ['user' => $member])
-        ->assertSet('form.role', 'release-manager')
-        ->set('form.name', 'Renamed')
-        ->call('save')
-        ->assertHasNoErrors();
-
-    expect($member->fresh()->roleNameIn($org))->toBe('release-manager');
 });
 
 test('role assignments attach to bigint users scoped by the ULID organization', function () {

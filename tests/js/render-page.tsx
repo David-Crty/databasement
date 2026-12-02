@@ -11,6 +11,8 @@ interface PageOptions<P> {
     props: P;
     shared: Partial<SharedProps>;
     url?: string;
+    /** Flash data of the visit that rendered the page (a one-time token...). */
+    flash?: Page['flash'];
 }
 
 const defaultShared: SharedProps = {
@@ -25,7 +27,7 @@ const defaultShared: SharedProps = {
  */
 export function renderPage<P extends object>(
     Component: ComponentType<P>,
-    { props, shared, url = '/' }: PageOptions<P>,
+    { props, shared, url = '/', flash = {} }: PageOptions<P>,
 ): RenderResult & { user: UserEvent; visit: MockInstance<typeof router.visit> } {
     const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
     vi.spyOn(router, 'reload').mockImplementation(() => undefined);
@@ -36,7 +38,7 @@ export function renderPage<P extends object>(
         url,
         version: null,
         rescuedProps: [],
-        flash: {},
+        flash,
     } as unknown as Page;
 
     const user = userEvent.setup();

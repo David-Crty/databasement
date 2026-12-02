@@ -77,14 +77,14 @@
                 <livewire:menu.restores-menu-item />
                 <x-menu-item title="{{ __('Volumes') }}" icon="o-circle-stack" link="{{ route('volumes.index') }}" no-wire-navigate="true" />
                 @can('viewAny', \App\Models\User::class)
-                    <x-menu-item title="{{ __('Users') }}" icon="o-users" link="{{ route('users.index') }}" wire:navigate />
+                    <x-menu-item title="{{ __('Users') }}" icon="o-users" link="{{ route('users.index') }}" />
                 @endcan
                 <livewire:menu.agents-menu-item />
                 <x-menu-separator />
                 <x-menu-item :title="__('Configuration')" icon="o-cog-6-tooth" :link="route('configuration.application')" wire:navigate />
                 <x-menu-item :title="__('Changelog')" icon="o-newspaper" :link="route('changelog')" no-wire-navigate="true" />
                 <x-menu-item title="{{ __('API Docs') }}" no-wire-navigate="true" icon="o-document-text" link="{{ route('scramble.docs.ui') }}" />
-                <x-menu-item title="{{ __('API Tokens') }}" icon="o-key" link="{{ route('api-tokens.index') }}" wire:navigate />
+                <x-menu-item title="{{ __('API Tokens') }}" icon="o-key" link="{{ route('api-tokens.index') }}" />
             </x-menu>
 
             {{-- USER SECTION AT BOTTOM --}}

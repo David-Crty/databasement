@@ -23,13 +23,11 @@ test('changing a filter returns to the first page', function (string $component,
     'scheduled restores' => [App\Livewire\ScheduledRestore\Index::class, 'sourceServerFilter'],
     'snapshots' => [App\Livewire\Snapshot\Index::class, 'serverFilter'],
     'database servers' => [App\Livewire\DatabaseServer\Index::class, 'search'],
-    'agents' => [App\Livewire\Agent\Index::class, 'search'],
-    'users' => [App\Livewire\User\Index::class, 'roleFilter'],
 ]);
 
 test('changing non-filter state leaves the current page alone', function () {
     // Deleting from page 3 should not bounce the user back to page 1.
-    Livewire::test(App\Livewire\Agent\Index::class)
+    Livewire::test(App\Livewire\DatabaseServer\Index::class)
         ->set('paginators.page', 3)
         ->set('showDeleteModal', true)
         ->assertSet('paginators.page', 3);

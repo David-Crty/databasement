@@ -6,6 +6,7 @@ use App\Enums\Ability;
 use App\Http\Toast;
 use App\Models\ScheduledRestore;
 use App\Models\User;
+use App\Policies\PersonalAccessTokenPolicy;
 use App\Policies\RestorePolicy;
 use App\Policies\RolePolicy;
 use App\Services\AppConfigService;
@@ -142,6 +143,7 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(ScheduledRestore::class, RestorePolicy::class);
         Gate::policy(\Silber\Bouncer\Database\Role::class, RolePolicy::class);
+        Gate::policy(PersonalAccessToken::class, PersonalAccessTokenPolicy::class);
 
         Scramble::configure()
             ->routes(fn (Route $route) => Str::startsWith($route->uri, 'api/') && ! Str::startsWith($route->uri, 'api/v1/agent'))

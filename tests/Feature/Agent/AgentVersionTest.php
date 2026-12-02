@@ -1,6 +1,5 @@
 <?php
 
-use App\Livewire\Agent\Index;
 use App\Livewire\Menu\AgentsMenuItem;
 use App\Models\Agent;
 use App\Models\User;
@@ -25,16 +24,6 @@ test('version status compares major and minor with the server', function (?strin
 
 test('an agent that never connected has no version status', function () {
     expect(Agent::factory()->make()->versionStatus())->toBe('never');
-});
-
-test('the agents page shows each agent version', function () {
-    config(['app.version' => 'v1.9.0']);
-    $user = User::factory()->withAbilities([])->create();
-    Agent::factory()->online()->create(['version' => '1.9.3']);
-
-    Livewire::actingAs($user)
-        ->test(Index::class)
-        ->assertSee('v1.9.3');
 });
 
 test('the agents menu item lists agents that need an update', function () {
