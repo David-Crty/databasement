@@ -164,6 +164,7 @@ jobs:
             resources/js/routes
             resources/js/wayfinder
             tests/js/fixtures
+            vendor/vrana/adminer-design-hever
           retention-days: 1
 
       - name: Upload coverage artifact
