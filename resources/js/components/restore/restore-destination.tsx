@@ -1,5 +1,5 @@
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { index as ownershipStatements } from '@/actions/App/Http/Controllers/Web/Restore/RestoreOwnershipStatementController';
 import type { DatabaseTypeValue } from '@/components/database-type-icon';
@@ -7,11 +7,10 @@ import { Alert } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Select, type SelectOption } from '@/components/ui/select';
+import { useDebouncedEffect } from '@/hooks/use-debounced';
 import { useJsonAction } from '@/hooks/use-json-action';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
-
-const PREVIEW_DEBOUNCE_MS = 300;
 
 /** The destination of a restore, in the field names the restore endpoints take. */
 export interface DestinationValues {
@@ -228,21 +227,15 @@ function OwnerField({
     const [preview, setPreview] = useState<{ asked: string; statements: string[] }>({ asked: '', statements: [] });
     const statements = preview.asked === asked ? preview.statements : [];
 
-    useEffect(() => {
+    useDebouncedEffect(() => {
         if (owner === '' || database === '') {
             return;
         }
 
-        const timer = window.setTimeout(() => {
-            run(
-                { database, owner, preserves_privileges: preservesPrivileges ? 1 : 0 },
-                { onSuccess: (result) => setPreview({ asked, statements: result.statements }) },
-            ).catch(() => undefined);
-        }, PREVIEW_DEBOUNCE_MS);
-
-        return () => window.clearTimeout(timer);
-        // `run` is rebuilt each render; the question is what matters.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        run(
+            { database, owner, preserves_privileges: preservesPrivileges ? 1 : 0 },
+            { onSuccess: (result) => setPreview({ asked, statements: result.statements }) },
+        ).catch(() => undefined);
     }, [asked]);
 
     return (

@@ -67,20 +67,20 @@ export default function NotificationConfiguration({ channels, types, can }: Prop
                                 <Button
                                     icon={PaperAirplaneIcon}
                                     tooltip={__('Test')}
-                                    className="tooltip-left btn-ghost btn-xs"
+                                    className="btn-ghost btn-xs"
                                     loading={testing === channel.id}
                                     onClick={() => test(channel)}
                                 />
                                 <Button
                                     icon={PencilSquareIcon}
                                     tooltip={__('Edit')}
-                                    className="tooltip-left btn-ghost btn-xs"
+                                    className="btn-ghost btn-xs"
                                     onClick={() => setEditing(channel)}
                                 />
                                 <Button
                                     icon={TrashIcon}
                                     tooltip={__('Delete')}
-                                    className="tooltip-left btn-ghost text-error btn-xs"
+                                    className="btn-ghost text-error btn-xs"
                                     onClick={() => setDeleting(channel)}
                                 />
                             </div>

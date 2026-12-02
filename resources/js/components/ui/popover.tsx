@@ -1,6 +1,9 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
+import { UNPLACED, useFloating } from '@/hooks/use-floating';
 import { cn } from '@/lib/cn';
+import { floatingRoot, type FloatingPlacement } from '@/lib/floating';
 
 interface PopoverProps {
     /** The content of the trigger button. */
@@ -9,39 +12,46 @@ interface PopoverProps {
     label?: string;
     triggerClassName?: string;
     className?: string;
-    /** Where the panel opens relative to the trigger. */
-    placement?: 'right' | 'bottom' | 'top';
+    /** Where the panel opens relative to the trigger; it flips when that side has no room. */
+    placement?: FloatingPlacement;
+    /** What a click on the trigger does instead of pinning the panel open. */
+    onClick?: () => void;
     children: ReactNode;
 }
 
 /**
- * Details shown on hover or focus, positioned against the viewport so it is
- * not clipped by a scrolling table or the sidebar.
+ * Details shown on hover, keyboard focus or a tap. The panel is rendered in
+ * `<body>` (or the open dialog) and kept inside the viewport, so a scrolling
+ * table or the sidebar does not clip it. Escape, a click outside or a scroll
+ * closes it.
  */
-export function Popover({ trigger, label, triggerClassName, className, placement = 'bottom', children }: PopoverProps) {
+export function Popover({ trigger, label, triggerClassName, className, placement = 'bottom', onClick, children }: PopoverProps) {
+    const id = useId();
     const button = useRef<HTMLButtonElement>(null);
+    const panel = useRef<HTMLDivElement>(null);
     const timer = useRef<number | undefined>(undefined);
-    const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+    const pointerDown = useRef(false);
+    /** Where the open panel is rendered; null while closed. */
+    const [root, setRoot] = useState<Element | null>(null);
+    const [pinned, setPinned] = useState(false);
+    const open = root !== null;
 
     const show = () => {
         window.clearTimeout(timer.current);
-        const rect = button.current?.getBoundingClientRect();
-
-        if (!rect) {
-            return;
-        }
-
-        setPosition(
-            placement === 'right'
-                ? { top: rect.top, left: rect.right + 8 }
-                : placement === 'top'
-                  ? { top: rect.top - 8, left: rect.left }
-                  : { top: rect.bottom + 8, left: rect.left },
-        );
+        setRoot(floatingRoot(button.current));
     };
     const hide = () => {
-        timer.current = window.setTimeout(() => setPosition(null), 200);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setRoot(null), 200);
     };
+    const close = () => {
+        window.clearTimeout(timer.current);
+        setRoot(null);
+        setPinned(false);
+    };
+
+    useEffect(() => () => window.clearTimeout(timer.current), []);
+    useFloating({ root, trigger: button, panel, placement, close, keepOpenWithin: true });
 
     return (
         <>
@@ -50,28 +60,52 @@ export function Popover({ trigger, label, triggerClassName, className, placement
                 type="button"
                 className={cn('flex cursor-help', triggerClassName)}
                 aria-label={label}
-                onMouseEnter={show}
-                onMouseLeave={hide}
-                onFocus={show}
-                onBlur={hide}
+                aria-describedby={open ? id : undefined}
+                onPointerEnter={(event) => event.pointerType === 'mouse' && show()}
+                onPointerLeave={(event) => event.pointerType === 'mouse' && !pinned && hide()}
+                onPointerDown={() => (pointerDown.current = true)}
+                onFocus={() => !pointerDown.current && show()}
+                onBlur={() => {
+                    pointerDown.current = false;
+
+                    if (!pinned) {
+                        hide();
+                    }
+                }}
+                onClick={() => {
+                    pointerDown.current = false;
+
+                    if (onClick) {
+                        close();
+                        onClick();
+                    } else if (pinned) {
+                        close();
+                    } else {
+                        show();
+                        setPinned(true);
+                    }
+                }}
             >
                 {trigger}
             </button>
-            {position && (
-                <div
-                    role="tooltip"
-                    onMouseEnter={show}
-                    onMouseLeave={hide}
-                    className={cn(
-                        'fixed z-50 m-0 rounded-md border border-base-content/10 bg-base-100 p-3 text-sm shadow-xl',
-                        placement === 'top' && '-translate-y-full',
-                        className,
-                    )}
-                    style={{ top: position.top, left: position.left }}
-                >
-                    {children}
-                </div>
-            )}
+            {root &&
+                createPortal(
+                    <div
+                        ref={panel}
+                        id={id}
+                        role="tooltip"
+                        onPointerEnter={show}
+                        onPointerLeave={() => !pinned && hide()}
+                        className={cn(
+                            'fixed z-50 m-0 max-w-[calc(100vw-1rem)] rounded-md border border-base-content/10 bg-base-100 p-3 text-sm shadow-xl',
+                            className,
+                        )}
+                        style={UNPLACED}
+                    >
+                        {children}
+                    </div>,
+                    root,
+                )}
         </>
     );
 }

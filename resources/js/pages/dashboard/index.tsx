@@ -1,4 +1,4 @@
-import { Deferred, Head, router, usePoll } from '@inertiajs/react';
+import { Deferred, Head, usePoll } from '@inertiajs/react';
 import { useState } from 'react';
 
 import { JobsActivityChart, StorageDistributionChart, type JobsActivity, type VolumeStorage } from '@/components/dashboard/charts';
@@ -17,8 +17,8 @@ import { LazyPlaceholder } from '@/components/lazy-placeholder';
 import { Header } from '@/components/ui/header';
 import type { SelectOption } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { usePartialQuery } from '@/hooks/use-partial-query';
 import { __ } from '@/lib/i18n';
-import { dashboard } from '@/routes';
 
 /** The cards that change while the page is open are read again this often. */
 const POLL_MS = 10000;
@@ -43,16 +43,13 @@ export default function Dashboard(props: Props) {
     const [status, setStatus] = useState(props.filters.status);
     const [logsJobId, setLogsJobId] = useState<string | null>(null);
 
+    const reloadJobs = usePartialQuery(['latestJobs', 'filters']);
+
     usePoll(POLL_MS, { only: POLLED });
 
     const filterJobs = (next: string) => {
         setStatus(next);
-        router.get(dashboard.url(), next === 'all' ? {} : { status: next }, {
-            only: ['latestJobs', 'filters'],
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
+        reloadJobs(next === 'all' ? {} : { status: next });
     };
 
     return (

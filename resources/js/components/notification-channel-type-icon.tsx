@@ -28,6 +28,9 @@ const ICONS: Record<NotificationChannelTypeValue, IconComponent> = {
     webhook: GlobeAltIcon,
 };
 
+/**
+ * The icon of a notification channel type.
+ */
 export function NotificationChannelTypeIcon({ type, className }: { type: NotificationChannelTypeValue; className?: string }) {
     const Icon = ICONS[type];
 

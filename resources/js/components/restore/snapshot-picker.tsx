@@ -6,12 +6,11 @@ import { DatabaseTypeIcon, type DatabaseTypeValue } from '@/components/database-
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { Select, type SelectOption } from '@/components/ui/select';
+import { useDebouncedEffect } from '@/hooks/use-debounced';
 import { useJsonAction } from '@/hooks/use-json-action';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
 import type { Paginated } from '@/types';
-
-const SEARCH_DEBOUNCE_MS = 300;
 
 /** A snapshot the wizard offers (RestorableSnapshotResource). */
 export interface RestorableSnapshot {
@@ -88,14 +87,10 @@ export function SnapshotPicker({ targetServerId, onTarget, onSelect }: SnapshotP
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [query]);
 
-    useEffect(() => {
-        if (search === query.search) {
-            return;
+    useDebouncedEffect(() => {
+        if (search !== query.search) {
+            setQuery((current) => ({ ...current, search, page: 1 }));
         }
-
-        const timer = window.setTimeout(() => setQuery((current) => ({ ...current, search, page: 1 })), SEARCH_DEBOUNCE_MS);
-
-        return () => window.clearTimeout(timer);
     }, [search, query.search]);
 
     const filtered = query.search !== '' || query.server_id !== '' || query.database_type !== '';

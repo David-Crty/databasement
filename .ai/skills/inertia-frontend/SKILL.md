@@ -86,10 +86,12 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 - **Kit** (`components/ui`): `Button` (`href` = Inertia `<Link>`; `external`/`newTab` = plain `<a>`),
   `Input`, `PasswordInput`, `Select` (`options: {value, label}[]`, `placeholder`, `append` joined buttons), `Choices` (searchable multiple select), `Textarea`,
   `Checkbox`, `Toggle`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal` (native `<dialog>`),
-  `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`, `Popover` (hover or
-  focus details), `Tabs` (`tabs: {value, label, icon, content}[]`), `Collapse` (`<details>`, opened by
+  `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`, `Popover` (details on hover,
+  keyboard focus or a tap; `onClick` replaces the tap's pinning), `Tooltip` (`tip`; `Button`'s `tooltip` prop uses it), `Tabs` (`tabs: {value, label, icon, content}[]`), `Collapse` (`<details>`, opened by
   `surfaceValidationErrors`, `onToggle`), `Menu*`, `Dropdown` (a row's actions menu: icon button + `MenuItem`s, portalled so a
-  table does not clip it), `Choices` (searchable multiple choice, `append` for joined buttons), `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
+  table does not clip it), `Choices` (searchable multiple choice, `append` for joined buttons), `Toaster`/`showToast`, `SvgIcon` / `svgIcon(raw)` (a raw SVG as an `IconComponent`), `Spinner`.
+  Floating panels (`Popover`, `Tooltip`) render in `<body>` or the open dialog and are placed by
+  `useFloating` / `placeFloating()` (`lib/floating.ts`): never a CSS `tooltip` / `data-tip`. Build a kit component when a page needs it,
   from daisyUI's own classes and markup (https://daisyui.com/components/), typed and accessible.
 - **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,
   `ConnectionTest`, `CopyButton`, `CopyInput` (read-only value + copy, `multiline` for commands,
@@ -100,7 +102,11 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   while typed), … Look in `resources/js/components` before writing one.
 - **Icons**: `@heroicons/react/24/outline` (the default) or `/24/solid`, imported per icon and
   passed by reference (`icon={TrashIcon}`). No name-to-icon registry. Brand/devicon SVGs:
-  `import svg from '../../svg/devicons/x.svg?raw'` + `<SvgIcon svg={svg} />`.
+  `import svg from '../../svg/devicons/x.svg?raw'` + `<SvgIcon svg={svg} />`, or
+  `const XIcon = svgIcon(svg)` at module scope to pass it as `icon=`.
+- **Debounce and partial reloads**: `useDebouncedEffect(fn, deps, { skipMount })` (300 ms) for anything
+  that waits for typing to stop; `usePartialQuery(only)` for a filter or search that reloads some
+  props of the current page (`useIndexFilters` uses both).
 - **Index pages**: `useIndexFilters(filters, ['rows-prop'])` gives `values`, `set`, `sort`,
   `toggleSort`, `clear`; feed `DataTable` with `sort`/`onSort` and `only`. Several select filters:
   `FilteredIndexHeader` (inline from `lg`, folded behind "Filters" on a phone). `DataTable` also takes
@@ -120,7 +126,7 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `ViewLogsButton` + `JobLogsModal jobId onClose` (reads `backup-jobs/{id}`, refreshes while in
   progress), `CancelJobButton jobId restoreTarget` (confirm, then `backup-jobs/{id}/cancellation`).
   Rows carry `job: { id, status, runningFor, duration, can.cancel }` (`JobStatusResource`).
-  `jobStatusLabel(status)` names a status. `LatestJobs jobs status statusOptions onStatusChange onViewLogs serverId?`
+  `jobStatusLabel(status)` names a status, `JOB_STATUS_COLORS[status]` gives its badge, fill and chart colour. `LatestJobs jobs status statusOptions onStatusChange onViewLogs serverId?`
   is the "Latest Jobs" card (`LatestJobResource` rows; the host page owns the `JobLogsModal` and shows a
   `LazyPlaceholder` while the deferred `jobs` prop loads; pass `serverId` on a server's page).
 - **Per-row deferred data** (a slow check per row, like the servers list's connection dots): a small component that
@@ -130,8 +136,9 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `{ mode: 'snapshot', snapshotId }` or `{ mode: 'new', rerun? }`. It reads `restorable-snapshots`,
   `restore-targets/{server}` and `restore-ownership-statements`, and posts `restores.store`, whose
   `back()` reloads the host page. `RestoreDestination` is the destination step it shares with the
-  scheduled restore form. `RestoreIcon` wraps the Bootstrap SVG as an `IconComponent`.
-- **Database type logos**: `DatabaseTypeIcon type` (`DatabaseTypeValue`).
+  scheduled restore form. `RestoreIcon` is the Bootstrap SVG as an `IconComponent` (`svgIcon`).
+- **Database type logos**: `DatabaseTypeIcon type` (`DatabaseTypeValue`), or `DATABASE_TYPE_ICONS[type]` as an `icon=`.
+- **Notification channel types**: `NotificationChannelTypeIcon type` (`NotificationChannelTypeValue`).
 - **Forms**: `useForm` + `form.submit(wayfinderRoute(), { onError: surfaceValidationErrors })` for
   forms with nested or dynamic state; Inertia `<Form>` is fine for flat ones. Errors are
   `form.errors['config.bucket']`. Inputs get `error` and set `aria-invalid`.

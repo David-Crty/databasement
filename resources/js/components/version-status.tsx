@@ -1,4 +1,5 @@
 import { ArrowPathIcon, ArrowRightIcon, CheckCircleIcon, ExclamationTriangleIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 import dockerSvg from '../../svg/devicons/docker.svg?raw';
@@ -108,9 +109,9 @@ export function VersionStatus({ status, repositoryUrl }: { status: VersionStatus
                 )}
 
                 <p className="mb-4 text-sm">
-                    <a href={changelog.url()} className="link link-primary">
+                    <Link href={changelog.url()} className="link link-primary">
                         {__('See what changed in each release')}
-                    </a>
+                    </Link>
                 </p>
 
                 <div className="tabs tabs-border tabs-sm">

@@ -39,7 +39,7 @@ export function BackupChip({ backup, onRun }: { backup: BackupConfiguration; onR
                     icon={BackupIcon}
                     tooltip={__('Backup now')}
                     aria-label={__('Backup now')}
-                    className="-mr-1 ml-auto shrink-0 btn-ghost text-info btn-xs lg:tooltip-left"
+                    className="-mr-1 ml-auto shrink-0 btn-ghost text-info btn-xs"
                     onClick={onRun}
                 />
             )}

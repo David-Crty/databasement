@@ -2,6 +2,7 @@ import { ArrowUpCircleIcon, CheckCircleIcon, ExclamationTriangleIcon } from '@he
 
 import { Badge } from '@/components/ui/badge';
 import type { IconComponent } from '@/components/ui/icon';
+import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
 
@@ -48,13 +49,7 @@ export function AgentVersionIndicator({ version }: { version: AgentVersion }) {
 
     return (
         <>
-            {version.needsUpdate ? (
-                <div className="tooltip" data-tip={__('Update the agent Docker image to the server version')}>
-                    {badge}
-                </div>
-            ) : (
-                badge
-            )}
+            {version.needsUpdate ? <Tooltip tip={__('Update the agent Docker image to the server version')}>{badge}</Tooltip> : badge}
             {version.needsUpdate && version.serverVersion !== null ? (
                 <div className="mt-1 text-sm text-base-content/70">{__('Server runs :version', { version: version.serverVersion })}</div>
             ) : (

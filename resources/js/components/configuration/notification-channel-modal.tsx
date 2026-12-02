@@ -1,15 +1,13 @@
 import { useForm } from '@inertiajs/react';
 
 import { store, update } from '@/actions/App/Http/Controllers/Web/Configuration/NotificationChannelController';
+import { type NotificationChannelTypeValue } from '@/components/notification-channel-type-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { __ } from '@/lib/i18n';
-
-export type NotificationChannelTypeValue =
-    'email' | 'slack' | 'discord' | 'discord_webhook' | 'telegram' | 'pushover' | 'gotify' | 'pushplus' | 'webhook';
 
 export interface NotificationChannelRow {
     id: string;

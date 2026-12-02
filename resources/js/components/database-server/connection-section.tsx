@@ -1,8 +1,5 @@
-import type { SVGProps } from 'react';
-
-import { DatabaseTypeIcon, type DatabaseTypeValue } from '@/components/database-type-icon';
+import { DATABASE_TYPE_ICONS } from '@/components/database-type-icon';
 import { RadioCard, RadioCardGroup } from '@/components/radio-card';
-import type { IconComponent } from '@/components/ui/icon';
 import { __ } from '@/lib/i18n';
 
 import type { ConnectionPayload } from './connection-payload';
@@ -22,25 +19,6 @@ interface ConnectionSectionProps extends SectionProps {
     testResult: ConnectionTestResult | null;
     onTestResult: (result: ConnectionTestResult | null) => void;
     onValidationError: (errors: FormErrors) => void;
-}
-
-const TYPE_ICONS = new Map<DatabaseTypeValue, IconComponent>();
-
-/**
- * The logo of a type as an icon component, made once per type so the cards
- * keep it across renders.
- */
-function typeIcon(type: DatabaseTypeValue): IconComponent {
-    let icon = TYPE_ICONS.get(type);
-
-    if (!icon) {
-        icon = function TypeIcon({ className }: SVGProps<SVGSVGElement>) {
-            return <DatabaseTypeIcon type={type} className={className} />;
-        };
-        TYPE_ICONS.set(type, icon);
-    }
-
-    return icon;
 }
 
 /**
@@ -94,7 +72,7 @@ export function ConnectionSection(props: ConnectionSectionProps) {
                                 name="database_type"
                                 value={type.value}
                                 label={type.label}
-                                icon={typeIcon(type.value)}
+                                icon={DATABASE_TYPE_ICONS[type.value]}
                                 checked={data.database_type === type.value}
                                 onChange={selectType}
                             />

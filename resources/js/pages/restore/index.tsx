@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import type { SelectOption } from '@/components/ui/select';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useIndexFilters } from '@/hooks/use-index-filters';
 import AppLayout from '@/layouts/app-layout';
 import { __ } from '@/lib/i18n';
@@ -92,14 +93,15 @@ export default function RestoreIndex({ restores, filters, options, linkedJob, ca
                                 deletedLabel={__('(snapshot deleted)')}
                             >
                                 {restore.source && (
-                                    <Link
-                                        href={snapshots.url({ query: { search: restore.source.snapshotId } })}
-                                        className="tooltip shrink-0 text-base-content/40 hover:text-primary"
-                                        data-tip={__('View snapshot')}
-                                        aria-label={__('View snapshot')}
-                                    >
-                                        <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                                    </Link>
+                                    <Tooltip tip={__('View snapshot')}>
+                                        <Link
+                                            href={snapshots.url({ query: { search: restore.source.snapshotId } })}
+                                            className="shrink-0 text-base-content/40 hover:text-primary"
+                                            aria-label={__('View snapshot')}
+                                        >
+                                            <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                                        </Link>
+                                    </Tooltip>
                                 )}
                             </ServerDatabaseLabel>
                         }

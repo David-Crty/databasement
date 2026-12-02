@@ -10,7 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { CheckIcon } from '@heroicons/react/24/solid';
 
-import { NotificationChannelIcon } from '@/components/notification-channel-icon';
+import { NotificationChannelTypeIcon } from '@/components/notification-channel-type-icon';
 import { RadioCard, RadioCardGroup } from '@/components/radio-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -170,7 +170,7 @@ export function NotificationsSection({ data, errors, update, step, channels }: N
                                                 isSelected ? 'bg-primary/10 text-primary' : 'bg-base-200 text-base-content/60',
                                             )}
                                         >
-                                            <NotificationChannelIcon type={channel.type} className="h-5 w-5" />
+                                            <NotificationChannelTypeIcon type={channel.type} className="h-5 w-5" />
                                         </span>
                                         <span className="min-w-0 flex-1">
                                             <span className="block truncate text-sm font-semibold">{channel.label}</span>

@@ -102,18 +102,13 @@ export function BackupSchedules({ schedules, canCreate }: { schedules: BackupSch
                 actions={(schedule) => (
                     <div className="flex flex-nowrap justify-end gap-1">
                         {schedule.can.update && (
-                            <Button
-                                icon={PencilSquareIcon}
-                                tooltip={__('Edit')}
-                                className="tooltip-left btn-ghost btn-xs"
-                                onClick={() => setEditing(schedule)}
-                            />
+                            <Button icon={PencilSquareIcon} tooltip={__('Edit')} className="btn-ghost btn-xs" onClick={() => setEditing(schedule)} />
                         )}
                         {schedule.can.delete && (
                             <Button
                                 icon={TrashIcon}
                                 tooltip={__('Delete')}
-                                className="tooltip-left btn-ghost text-error btn-xs"
+                                className="btn-ghost text-error btn-xs"
                                 onClick={() => setDeleting(schedule)}
                             />
                         )}

@@ -1,5 +1,8 @@
 import type { AgentStatus } from '@/components/agent-status-indicator';
+import type { BackupConfiguration } from '@/components/database-server/backup-configuration';
+import type { NotificationTriggerValue } from '@/components/database-server/notification-indicator';
 import type { DatabaseTypeValue } from '@/components/database-type-icon';
+import type { NotificationChannelTypeValue } from '@/components/notification-channel-type-icon';
 
 /**
  * A database type as the server form offers it (`DatabaseTypeResource`): the
@@ -126,7 +129,7 @@ export interface SshConfigOption {
 export interface NotificationChannelOption {
     value: string;
     label: string;
-    type: string;
+    type: NotificationChannelTypeValue;
     typeLabel: string;
 }
 
@@ -149,4 +152,34 @@ export interface SectionProps {
     data: ServerFormData;
     errors: FormErrors;
     update: (patch: Partial<ServerFormData>) => void;
+}
+
+/** A server as its page shows it (`DatabaseServerResource`). */
+export interface ServerDetails {
+    id: string;
+    name: string;
+    description: string | null;
+    type: DatabaseTypeValue;
+    typeLabel: string;
+    host: string;
+    port: number;
+    username: string | null;
+    hasPassword: boolean;
+    databaseFiles: string[];
+    ssl: boolean | null;
+    authSource: string | null;
+    dumpFormat: string | null;
+    dumpFlags: string | null;
+    ssh: string | null;
+    agent: { name: string; online: boolean; status: AgentStatus; lastHeartbeatAgo: string | null } | null;
+    backupsEnabled: boolean;
+    backups: BackupConfiguration[];
+}
+
+/** What a server notifies on, and through which channels. */
+export interface ServerNotificationSummary {
+    trigger: NotificationTriggerValue;
+    label: string;
+    selection: 'all' | 'selected';
+    channels: { name: string; type: NotificationChannelTypeValue; typeLabel: string }[];
 }

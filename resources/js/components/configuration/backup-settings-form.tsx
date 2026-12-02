@@ -232,7 +232,7 @@ export function BackupSettingsForm({ settings, cronDescriptions, compressionOpti
                                 icon={PlayIcon}
                                 tooltip={__('Run now')}
                                 aria-label={__('Run now')}
-                                className="tooltip-left mt-1 btn-ghost btn-sm"
+                                className="mt-1 btn-ghost btn-sm"
                                 loading={running === 'cleanup'}
                                 onClick={() => run('cleanup')}
                             />,
@@ -265,7 +265,7 @@ export function BackupSettingsForm({ settings, cronDescriptions, compressionOpti
                                     icon={PlayIcon}
                                     tooltip={__('Run now')}
                                     aria-label={__('Run now')}
-                                    className="tooltip-left mt-1 btn-ghost btn-sm"
+                                    className="mt-1 btn-ghost btn-sm"
                                     loading={running === 'verification'}
                                     onClick={() => run('verification')}
                                 />,

@@ -1,6 +1,6 @@
 import { ArrowTopRightOnSquareIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { router, usePage } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 import { store as visitServer } from '@/actions/App/Http/Controllers/Web/Configuration/CrossOrganizationServerVisitController';
 import { DatabaseTypeIcon, type DatabaseTypeValue } from '@/components/database-type-icon';
@@ -10,10 +10,10 @@ import { DataTable, type Column } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { Spinner } from '@/components/ui/spinner';
+import { useDebouncedEffect } from '@/hooks/use-debounced';
+import { usePartialQuery } from '@/hooks/use-partial-query';
 import { __ } from '@/lib/i18n';
 import type { Paginated } from '@/types';
-
-const DEBOUNCE_MS = 300;
 
 export interface CrossOrganizationServerRow {
     id: string;
@@ -36,32 +36,20 @@ interface CrossOrganizationServersModalProps {
  * page's `servers` prop.
  */
 export function CrossOrganizationServersModal({ servers, onClose }: CrossOrganizationServersModalProps) {
-    const path = new URL(usePage().url, 'http://localhost').pathname;
     const [search, setSearch] = useState('');
     const [loaded, setLoaded] = useState(false);
     const [opening, setOpening] = useState<string | null>(null);
-    const timer = useRef<number | undefined>(undefined);
 
-    const load = (term: string) =>
-        router.get(path, term === '' ? {} : { server_search: term }, {
-            only: ['servers'],
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-            onFinish: () => setLoaded(true),
-        });
+    const reloadServers = usePartialQuery(['servers']);
+    const load = (term: string) => reloadServers(term === '' ? {} : { server_search: term }, { onFinish: () => setLoaded(true) });
 
     useEffect(() => {
         load('');
-        // Load once, when the dialog opens; `load` only depends on the path.
+        // Load once, when the dialog opens.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const typeSearch = (term: string) => {
-        setSearch(term);
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => load(term), DEBOUNCE_MS);
-    };
+    useDebouncedEffect(() => load(search), [search], { skipMount: true });
 
     const columns: Column<CrossOrganizationServerRow>[] = [
         {
@@ -102,8 +90,8 @@ export function CrossOrganizationServersModal({ servers, onClose }: CrossOrganiz
                     placeholder={__('Search...')}
                     icon={MagnifyingGlassIcon}
                     value={search}
-                    onChange={(event) => typeSearch(event.target.value)}
-                    onClear={() => typeSearch('')}
+                    onChange={(event) => setSearch(event.target.value)}
+                    onClear={() => setSearch('')}
                 />
             </div>
 
@@ -118,7 +106,7 @@ export function CrossOrganizationServersModal({ servers, onClose }: CrossOrganiz
                         <Button
                             icon={ArrowTopRightOnSquareIcon}
                             tooltip={__('Open in its organization')}
-                            className="tooltip-left btn-ghost btn-xs"
+                            className="btn-ghost btn-xs"
                             loading={opening === server.id}
                             onClick={() =>
                                 router.visit(visitServer(server.id), { onStart: () => setOpening(server.id), onFinish: () => setOpening(null) })

@@ -115,7 +115,7 @@ export default function OrganizationsConfiguration({ organizations, servers, can
                                 <Button
                                     icon={PencilIcon}
                                     tooltip={__('Edit')}
-                                    className="tooltip-left btn-ghost btn-xs"
+                                    className="btn-ghost btn-xs"
                                     onClick={() => setDialog({ kind: 'edit', organization })}
                                 />
                             )}
@@ -124,13 +124,13 @@ export default function OrganizationsConfiguration({ organizations, servers, can
                                     <Button
                                         icon={ArrowsPointingInIcon}
                                         tooltip={__('Merge')}
-                                        className="tooltip-left btn-ghost btn-xs"
+                                        className="btn-ghost btn-xs"
                                         onClick={() => setDialog({ kind: 'merge', organization })}
                                     />
                                     <Button
                                         icon={TrashIcon}
                                         tooltip={__('Delete')}
-                                        className="tooltip-left btn-ghost text-error btn-xs"
+                                        className="btn-ghost text-error btn-xs"
                                         onClick={() => {
                                             setKeepFiles(false);
                                             setDialog({ kind: 'delete', organization });

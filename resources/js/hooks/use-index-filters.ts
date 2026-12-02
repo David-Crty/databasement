@@ -1,11 +1,10 @@
-import { router, usePage } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { showToast } from '@/components/ui/toaster';
+import { useDebouncedEffect } from '@/hooks/use-debounced';
+import { usePartialQuery } from '@/hooks/use-partial-query';
 import { __ } from '@/lib/i18n';
 import type { IndexFilters, Sort } from '@/types';
-
-const DEBOUNCE_MS = 300;
 
 /**
  * The one way an index page filters, sorts and pages: the state lives in the
@@ -14,35 +13,21 @@ const DEBOUNCE_MS = 300;
  * filter or the sort goes back to the first page.
  */
 export function useIndexFilters<V extends Record<string, string>>(filters: IndexFilters<V>, only: string[]) {
-    const { url } = usePage();
     const [values, setValues] = useState<V>(filters.values);
-    const pending = useRef<number | undefined>(undefined);
-    const first = useRef(true);
+
+    const reload = usePartialQuery([...only, 'filters']);
 
     const visit = (nextValues: V, sort: Sort) => {
-        const path = new URL(url, window.location.origin).pathname;
         const query: Record<string, string> = Object.fromEntries(Object.entries(nextValues).filter(([, value]) => value !== ''));
 
         query.sort = sort.column;
         query.direction = sort.direction;
 
-        router.get(path, query, { preserveState: true, preserveScroll: true, replace: true, only: [...only, 'filters'] });
+        reload(query);
     };
 
-    useEffect(() => {
-        if (first.current) {
-            first.current = false;
-
-            return;
-        }
-
-        window.clearTimeout(pending.current);
-        pending.current = window.setTimeout(() => visit(values, filters.sort), DEBOUNCE_MS);
-
-        return () => window.clearTimeout(pending.current);
-        // A new sort or page arrives as props; only typed values debounce here.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [values]);
+    // A new sort or page arrives as props; only typed values debounce here.
+    useDebouncedEffect(() => visit(values, filters.sort), [values], { skipMount: true });
 
     const hasFilters = Object.values(values).some((value) => value !== '');
 

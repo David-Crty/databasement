@@ -1,5 +1,5 @@
 import { CommandLineIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { store as previewDump } from '@/actions/App/Http/Controllers/Web/DatabaseServer/DumpCommandPreviewController';
 import { Alert } from '@/components/ui/alert';
@@ -8,13 +8,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Collapse } from '@/components/ui/collapse';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { useDebouncedEffect } from '@/hooks/use-debounced';
 import { useJsonAction } from '@/hooks/use-json-action';
 import { __ } from '@/lib/i18n';
 
 import type { ConnectionPayload } from './connection-payload';
 import type { DatabaseTypeOption, SectionProps } from './types';
-
-const PREVIEW_DEBOUNCE_MS = 300;
 
 interface DumpConfigProps extends SectionProps {
     type: DatabaseTypeOption;
@@ -30,28 +29,20 @@ export function DumpConfig({ data, errors, update, type, payload }: DumpConfigPr
     const [initiallyOpen] = useState(open);
     const [command, setCommand] = useState('');
     const preview = useJsonAction<ConnectionPayload, { command: string }>(previewDump());
-    const run = useRef(preview.run);
     const request = JSON.stringify(payload());
 
-    useEffect(() => {
-        run.current = preview.run;
-    });
-
-    useEffect(() => {
+    useDebouncedEffect(() => {
         if (!open) {
             return;
         }
 
         let current = true;
-        const timer = window.setTimeout(() => {
-            run.current(JSON.parse(request) as ConnectionPayload, { onSuccess: (result) => current && setCommand(result.command) }).catch(
-                () => undefined,
-            );
-        }, PREVIEW_DEBOUNCE_MS);
+        preview
+            .run(JSON.parse(request) as ConnectionPayload, { onSuccess: (result) => current && setCommand(result.command) })
+            .catch(() => undefined);
 
         return () => {
             current = false;
-            window.clearTimeout(timer);
         };
     }, [open, request]);
 

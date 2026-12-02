@@ -33,6 +33,7 @@ import { Dropdown } from '@/components/ui/dropdown';
 import { MenuItem, MenuSeparator } from '@/components/ui/menu';
 import { Popover } from '@/components/ui/popover';
 import type { SelectOption } from '@/components/ui/select';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useIndexFilters } from '@/hooks/use-index-filters';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/cn';
@@ -238,9 +239,9 @@ export default function DatabaseServerIndex({ servers, filters, options, notific
                         ) : (
                             <>
                                 {__('No database servers yet.')}{' '}
-                                <a href={create.url()} className="link link-primary">
+                                <Link href={create.url()} className="link link-primary">
                                     {__('Create your first one.')}
-                                </a>
+                                </Link>
                             </>
                         )
                     }
@@ -260,7 +261,7 @@ function RowActions({ server, actions }: { server: ServerRow; actions: ReturnTyp
 
     return (
         <div className="flex justify-end">
-            <Dropdown icon={EllipsisVerticalIcon} label={__('Actions')} triggerClassName="btn-ghost btn-sm lg:tooltip-left" right>
+            <Dropdown icon={EllipsisVerticalIcon} label={__('Actions')} triggerClassName="btn-ghost btn-sm" right>
                 <MenuItem title={__('View')} icon={EyeIcon} href={show.url(server.id)} />
                 {can.adminer && (
                     <MenuItem title={__('Browse')} icon={TableCellsIcon} className="text-accent" onClick={() => actions.browse(server)} />
@@ -314,18 +315,19 @@ interface JobCountLinkProps {
  */
 function JobCountLink({ href, count, label, icon, className }: JobCountLinkProps) {
     return (
-        <Link
-            href={href}
-            aria-label={`${label}: ${count}`}
-            data-tip={label}
-            className={cn(
-                'tooltip flex items-center gap-1 transition-colors',
-                className,
-                count === 0 && 'pointer-events-none cursor-not-allowed opacity-50',
-            )}
-        >
-            {icon}
-            <span>{count}</span>
-        </Link>
+        <Tooltip tip={label}>
+            <Link
+                href={href}
+                aria-label={`${label}: ${count}`}
+                className={cn(
+                    'flex items-center gap-1 transition-colors',
+                    className,
+                    count === 0 && 'pointer-events-none cursor-not-allowed opacity-50',
+                )}
+            >
+                {icon}
+                <span>{count}</span>
+            </Link>
+        </Tooltip>
     );
 }

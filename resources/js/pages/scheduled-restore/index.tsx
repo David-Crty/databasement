@@ -21,6 +21,7 @@ import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import type { SelectOption } from '@/components/ui/select';
 import { showToast } from '@/components/ui/toaster';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useIndexFilters } from '@/hooks/use-index-filters';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/cn';
@@ -98,7 +99,7 @@ export default function ScheduledRestoreIndex({ scheduledRestores, filters, opti
             sortable: true,
             render: (scheduledRestore) => (
                 <div className="flex items-center gap-2">
-                    <span className="tooltip" data-tip={scheduledRestore.enabled ? __('Enabled') : __('Disabled')}>
+                    <Tooltip tip={scheduledRestore.enabled ? __('Enabled') : __('Disabled')}>
                         <span
                             className={cn('badge badge-sm', scheduledRestore.enabled ? 'badge-success' : 'badge-ghost')}
                             aria-label={scheduledRestore.enabled ? __('Enabled') : __('Disabled')}
@@ -109,7 +110,7 @@ export default function ScheduledRestoreIndex({ scheduledRestores, filters, opti
                                 <PauseCircleIcon className="h-4 w-4" aria-hidden="true" />
                             )}
                         </span>
-                    </span>
+                    </Tooltip>
                     <div className="table-cell-primary">{scheduledRestore.name}</div>
                 </div>
             ),
@@ -168,14 +169,15 @@ export default function ScheduledRestoreIndex({ scheduledRestores, filters, opti
                             </div>
                         ) : (
                             lastRun.restoreId && (
-                                <Link
-                                    href={restores.url({ query: { search: lastRun.restoreId } })}
-                                    className="tooltip w-fit"
-                                    data-tip={__('View restore')}
-                                    aria-label={__('View restore')}
-                                >
-                                    <kbd className="kbd cursor-pointer font-mono kbd-xs hover:text-primary">#{lastRun.restoreId.slice(-7)}</kbd>
-                                </Link>
+                                <Tooltip tip={__('View restore')}>
+                                    <Link
+                                        href={restores.url({ query: { search: lastRun.restoreId } })}
+                                        className="inline-block"
+                                        aria-label={__('View restore')}
+                                    >
+                                        <kbd className="kbd cursor-pointer font-mono kbd-xs hover:text-primary">#{lastRun.restoreId.slice(-7)}</kbd>
+                                    </Link>
+                                </Tooltip>
                             )
                         )}
                     </div>

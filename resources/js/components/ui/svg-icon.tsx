@@ -1,4 +1,8 @@
+import type { SVGProps } from 'react';
+
 import { cn } from '@/lib/cn';
+
+import type { IconComponent } from './icon';
 
 /**
  * A trusted SVG from `resources/svg`, imported with `?raw` and inlined so it
@@ -12,4 +16,14 @@ export function SvgIcon({ svg, className }: { svg: string; className?: string })
             dangerouslySetInnerHTML={{ __html: svg }}
         />
     );
+}
+
+/**
+ * An `IconComponent` made from a trusted raw SVG, at module scope, so it can
+ * be passed by reference like a Heroicon (`<Button icon={RestoreIcon} />`).
+ */
+export function svgIcon(svg: string): IconComponent {
+    return function Icon({ className }: SVGProps<SVGSVGElement>) {
+        return <SvgIcon svg={svg} className={className} />;
+    };
 }

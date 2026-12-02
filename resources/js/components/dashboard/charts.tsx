@@ -1,5 +1,5 @@
 import { Chart } from '@/components/chart';
-import { jobStatusLabel } from '@/components/job-status-indicator';
+import { JOB_STATUS_COLORS, jobStatusLabel } from '@/components/job-status-indicator';
 import { Card } from '@/components/ui/card';
 import { __ } from '@/lib/i18n';
 
@@ -17,13 +17,6 @@ export interface VolumeStorage {
     bytes: number;
     size: string;
 }
-
-const STATUS_COLORS: Record<ActivityStatus, string> = {
-    completed: '--color-success',
-    failed: '--color-error',
-    running: '--color-warning',
-    pending: '--color-info',
-};
 
 const VOLUME_COLORS = [
     '--color-primary',
@@ -50,7 +43,7 @@ export function JobsActivityChart({ activity }: { activity: JobsActivity }) {
                     datasets: activity.series.map((series) => ({
                         label: jobStatusLabel(series.status),
                         data: series.counts,
-                        backgroundColor: STATUS_COLORS[series.status],
+                        backgroundColor: JOB_STATUS_COLORS[series.status].variable,
                         borderRadius: 4,
                     })),
                 }}

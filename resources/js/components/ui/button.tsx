@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 
 import type { IconComponent } from './icon';
 import { Spinner } from './spinner';
+import { Tooltip } from './tooltip';
 
 interface CommonProps {
     label?: ReactNode;
@@ -14,6 +15,7 @@ interface CommonProps {
     loading?: boolean;
     /** Hides the label below the `lg` breakpoint. */
     responsive?: boolean;
+    /** A short text shown on hover or keyboard focus; an icon-only button also takes it as its name. */
     tooltip?: string;
     className?: string;
     children?: ReactNode;
@@ -33,9 +35,17 @@ type AsLink = CommonProps & {
 export type ButtonProps = AsButton | AsLink;
 
 export function Button(props: ButtonProps) {
-    const { label, icon: Icon, iconRight: IconRight, loading = false, responsive = false, tooltip, className, children } = props;
+    return (
+        <Tooltip tip={props.tooltip}>
+            <ButtonElement {...props} />
+        </Tooltip>
+    );
+}
 
-    const classes = cn('btn', tooltip && '!inline-flex lg:tooltip', className);
+function ButtonElement(props: ButtonProps) {
+    const { label, icon: Icon, iconRight: IconRight, loading = false, responsive = false, className, children } = props;
+
+    const classes = cn('btn', className);
     const content = (
         <>
             {loading && !IconRight && <Spinner className="h-5 w-5" />}
@@ -55,7 +65,6 @@ export function Button(props: ButtonProps) {
                 <a
                     href={href}
                     className={classes}
-                    data-tip={tooltip}
                     aria-label={props['aria-label'] ?? accessibleName}
                     {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}
                 >
@@ -65,7 +74,7 @@ export function Button(props: ButtonProps) {
         }
 
         return (
-            <Link href={href} className={classes} data-tip={tooltip} aria-label={props['aria-label'] ?? accessibleName}>
+            <Link href={href} className={classes} aria-label={props['aria-label'] ?? accessibleName}>
                 {content}
             </Link>
         );
@@ -77,7 +86,7 @@ export function Button(props: ButtonProps) {
         iconRight: _iconRight,
         loading: _loading,
         responsive: _responsive,
-        tooltip: _tooltip,
+        tooltip,
         className: _className,
         children: _children,
         href: _href,
@@ -87,14 +96,7 @@ export function Button(props: ButtonProps) {
     } = props;
 
     return (
-        <button
-            type={type}
-            className={classes}
-            data-tip={tooltip}
-            disabled={disabled || loading}
-            aria-label={rest['aria-label'] ?? accessibleName ?? tooltip}
-            {...rest}
-        >
+        <button type={type} className={classes} disabled={disabled || loading} aria-label={rest['aria-label'] ?? accessibleName ?? tooltip} {...rest}>
             {content}
         </button>
     );

@@ -84,18 +84,13 @@ export default function RolesConfiguration({ roles, abilityGroups, can }: Props)
                     actions={(role) => (
                         <div className="flex flex-nowrap justify-end gap-1">
                             {role.can.update && (
-                                <Button
-                                    icon={PencilIcon}
-                                    tooltip={__('Edit')}
-                                    className="tooltip-left btn-ghost btn-xs"
-                                    onClick={() => setEditing(role)}
-                                />
+                                <Button icon={PencilIcon} tooltip={__('Edit')} className="btn-ghost btn-xs" onClick={() => setEditing(role)} />
                             )}
                             {role.can.delete && (
                                 <Button
                                     icon={TrashIcon}
                                     tooltip={__('Delete')}
-                                    className="tooltip-left btn-ghost text-error btn-xs"
+                                    className="btn-ghost text-error btn-xs"
                                     onClick={() => setDeleting(role)}
                                 />
                             )}

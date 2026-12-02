@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { props as loaded, shared } from '@tests/fixtures/dashboard/index/default';
 import { props as empty } from '@tests/fixtures/dashboard/index/empty';
@@ -102,8 +102,8 @@ describe('dashboard', () => {
         await user.hover(square);
         expect(screen.getByRole('tooltip')).toHaveTextContent(`Staging | appRestore | Pending${restore.createdAgo} | ${restore.createdAt}`);
 
-        await user.unhover(grid.getByRole('button', { name: 'Staging | app | Restore | Pending' }).parentElement!);
-        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+        await user.unhover(square);
+        await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
 
         await user.click(square);
         expect(request.mock.calls.at(-1)?.[0].url).toContain(`/backup-jobs/${restore.id}`);

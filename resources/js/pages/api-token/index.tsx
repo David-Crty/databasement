@@ -14,6 +14,7 @@ import { Header } from '@/components/ui/header';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { Toggle } from '@/components/ui/toggle';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useFlashedValue } from '@/hooks/use-flashed-value';
 import AppLayout from '@/layouts/app-layout';
 import { __ } from '@/lib/i18n';
@@ -144,12 +145,12 @@ function TokenItem({ token, onRevoke }: { token: ApiTokenRow; onRevoke: () => vo
                 <div className="mt-2">
                     {token.followsUser ? (
                         <div className="flex flex-wrap items-center gap-1">
-                            <span className="tooltip tooltip-right" data-tip={__('Can do whatever its user can, and changes with their role.')}>
+                            <Tooltip tip={__('Can do whatever its user can, and changes with their role.')} placement="right">
                                 <span className="badge gap-1 badge-outline badge-sm whitespace-nowrap">
                                     <UserIcon className="size-3.5" aria-hidden="true" />
                                     {__('Follow user permissions')}
                                 </span>
-                            </span>
+                            </Tooltip>
                             <AbilityBadges abilities={token.abilities} />
                         </div>
                     ) : (

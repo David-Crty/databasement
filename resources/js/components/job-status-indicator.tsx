@@ -10,6 +10,18 @@ export type JobStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancel
 /** A job's status, or what a row shows instead (a snapshot being deleted, a skipped or never-run schedule). */
 export type DisplayStatus = JobStatus | 'deleting' | 'skipped' | 'never';
 
+/**
+ * The colour of each job status: its badge, a filled square, and the daisyUI
+ * variable a chart resolves.
+ */
+export const JOB_STATUS_COLORS: Record<JobStatus, { badge: string; fill: string; variable: string }> = {
+    completed: { badge: 'badge-success', fill: 'bg-success', variable: '--color-success' },
+    failed: { badge: 'badge-error', fill: 'bg-error', variable: '--color-error' },
+    cancelled: { badge: 'badge-neutral', fill: 'bg-neutral', variable: '--color-neutral' },
+    running: { badge: 'badge-warning', fill: 'bg-warning', variable: '--color-warning' },
+    pending: { badge: 'badge-info', fill: 'bg-info', variable: '--color-info' },
+};
+
 interface Look {
     className: string;
     label: string;
@@ -20,13 +32,13 @@ interface Look {
 function look(status: DisplayStatus): Look {
     switch (status) {
         case 'completed':
-            return { className: 'badge-success', label: __('Completed'), icon: CheckCircleIcon };
+            return { className: JOB_STATUS_COLORS.completed.badge, label: __('Completed'), icon: CheckCircleIcon };
         case 'failed':
-            return { className: 'badge-error', label: __('Failed'), icon: XCircleIcon };
+            return { className: JOB_STATUS_COLORS.failed.badge, label: __('Failed'), icon: XCircleIcon };
         case 'cancelled':
-            return { className: 'badge-neutral', label: __('Cancelled'), icon: NoSymbolIcon };
+            return { className: JOB_STATUS_COLORS.cancelled.badge, label: __('Cancelled'), icon: NoSymbolIcon };
         case 'running':
-            return { className: 'badge-warning', label: __('Running'), spinner: true };
+            return { className: JOB_STATUS_COLORS.running.badge, label: __('Running'), spinner: true };
         case 'deleting':
             return { className: 'badge-error', label: __('Deleting'), spinner: true };
         case 'skipped':
@@ -34,7 +46,7 @@ function look(status: DisplayStatus): Look {
         case 'never':
             return { className: 'badge-ghost', label: __('Never run'), icon: ClockIcon };
         default:
-            return { className: 'badge-info', label: __('Pending'), icon: ClockIcon };
+            return { className: JOB_STATUS_COLORS.pending.badge, label: __('Pending'), icon: ClockIcon };
     }
 }
 

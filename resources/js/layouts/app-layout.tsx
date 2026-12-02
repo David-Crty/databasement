@@ -21,7 +21,7 @@ import {
     UserIcon,
     UsersIcon,
 } from '@heroicons/react/24/outline';
-import { Deferred, router, usePage, usePoll } from '@inertiajs/react';
+import { Deferred, Link, router, usePage, usePoll } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import { AppBrand } from '@/components/app-brand';
@@ -237,9 +237,9 @@ function Footer() {
                     <a href="https://david-crty.github.io/databasement/" target="_blank" rel="noopener" className="link link-hover">
                         Documentation
                     </a>
-                    <a href={changelog.url()} className="link link-hover">
+                    <Link href={changelog.url()} className="link link-hover">
                         {__('Changelog')}
-                    </a>
+                    </Link>
                     <a href={`${repositoryUrl}/issues/new`} target="_blank" rel="noopener" className="link link-hover">
                         {__('Report an issue')}
                     </a>
