@@ -71,7 +71,7 @@
             {{-- MAIN MENU --}}
             <x-menu activate-by-route class="flex-1">
                 <x-menu-separator />
-                <x-menu-item title="{{ __('Dashboard') }}" icon="o-home" link="{{ route('dashboard') }}" wire:navigate />
+                <x-menu-item title="{{ __('Dashboard') }}" icon="o-home" link="{{ route('dashboard') }}" no-wire-navigate="true" />
                 <x-menu-item title="{{ __('Database Servers') }}" icon="o-server-stack" link="{{ route('database-servers.index') }}" wire:navigate />
                 <livewire:menu.snapshots-menu-item />
                 <livewire:menu.restores-menu-item />

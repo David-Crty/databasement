@@ -39,6 +39,13 @@ function look(status: DisplayStatus): Look {
 }
 
 /**
+ * The name of a status, as its badge shows it.
+ */
+export function jobStatusLabel(status: DisplayStatus): string {
+    return look(status).label;
+}
+
+/**
  * The badge of a job status, as every job list shows it.
  */
 export function JobStatusIndicator({ status, label, className }: { status: DisplayStatus; label?: string; className?: string }) {

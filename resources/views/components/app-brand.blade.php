@@ -1,4 +1,4 @@
-<a href="{{ url('/') }}" wire:navigate>
+<a href="{{ url('/') }}">
     <!-- Hidden when collapsed -->
     <div {{ $attributes->class(["hidden-when-collapsed"]) }}>
         <div class="flex items-center gap-3 w-fit">

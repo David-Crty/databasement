@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\Auth\InvitationController;
 use App\Http\Controllers\Web\BackupJob\BackupJobCancellationController;
 use App\Http\Controllers\Web\BackupJob\BackupJobController;
 use App\Http\Controllers\Web\Changelog\ChangelogController;
+use App\Http\Controllers\Web\Dashboard\DashboardController;
 use App\Http\Controllers\Web\Organization\CurrentOrganizationController;
 use App\Http\Controllers\Web\Restore\RestorableSnapshotController;
 use App\Http\Controllers\Web\Restore\RestoreController;
@@ -69,7 +70,7 @@ Route::prefix('oauth')->name('oauth.')->group(function () {
 // Main resources - all authenticated users can view index pages
 Route::middleware(['auth'])->group(function () {
     // Dashboard
-    Route::livewire('dashboard', \App\Livewire\Dashboard::class)
+    Route::get('dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
     Route::get('changelog', [ChangelogController::class, 'index'])
         ->name('changelog');

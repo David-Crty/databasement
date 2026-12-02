@@ -21,20 +21,20 @@ test (Vitest) that now own those tests, or says why they were dropped.
 | `tests/Feature/Configuration/CrossOrganizationServersModalTest.php` | 6 |  |  |
 | `tests/Feature/Configuration/NotificationTest.php` | 12 |  |  |
 | `tests/Feature/Configuration/OrganizationTest.php` | 15 |  |  |
-| `tests/Feature/Dashboard/JobStatusGridTest.php` | 5 |  |  |
-| `tests/Feature/Dashboard/JobsActivityChartTest.php` | 2 |  |  |
-| `tests/Feature/Dashboard/LatestJobsTest.php` | 4 |  |  |
-| `tests/Feature/Dashboard/SnapshotsCardTest.php` | 3 |  |  |
-| `tests/Feature/Dashboard/StorageCardTest.php` | 2 |  |  |
-| `tests/Feature/Dashboard/StorageDistributionChartTest.php` | 4 |  |  |
-| `tests/Feature/Dashboard/SuccessRateCardTest.php` | 3 |  |  |
+| `tests/Feature/Dashboard/JobStatusGridTest.php` | 5 | 5 | `tests/Feature/Web/Dashboard/DashboardControllerTest.php` (`jobStatusGrid` props, newest first, restore rows); `tests/js/pages/dashboard/index.test.tsx` (tooltip, logs on click). The logs-modal cases dropped (see below) |
+| `tests/Feature/Dashboard/JobsActivityChartTest.php` | 2 | 5 | `tests/Feature/Web/Dashboard/DashboardControllerTest.php` (`jobsActivity`: 14 labels, four series, per-day counts); `tests/js/pages/dashboard/index.test.tsx`, `tests/js/components/chart.test.tsx` |
+| `tests/Feature/Dashboard/LatestJobsTest.php` | 4 | 5 (partly) | Kept until phase 7: the Livewire `Dashboard\LatestJobs` still serves the database server page. Its dashboard cases are ported to `tests/Feature/Web/Dashboard/DashboardControllerTest.php` (`latestJobs`, `status` filter, rejected status) and `tests/js/pages/dashboard/index.test.tsx`, the server-scoped case to `tests/js/components/latest-jobs.test.tsx` (the query is `DashboardQuery::latestJobs($status, $serverId)`) |
+| `tests/Feature/Dashboard/SnapshotsCardTest.php` | 3 | 5 | `tests/Feature/Web/Dashboard/DashboardControllerTest.php` (`snapshots` counts); `tests/js/pages/dashboard/index.test.tsx` (missing link, all verified, partly verified) |
+| `tests/Feature/Dashboard/StorageCardTest.php` | 2 | 5 | `tests/Feature/Web/Dashboard/DashboardControllerTest.php` (`storage.total`, organization scoping in "every card counts only the current organization") |
+| `tests/Feature/Dashboard/StorageDistributionChartTest.php` | 4 | 5 | `tests/Feature/Web/Dashboard/DashboardControllerTest.php` (`storageDistribution` labels with sizes, empty, organization scoping); `tests/js/components/chart.test.tsx` (byte tooltip) |
+| `tests/Feature/Dashboard/SuccessRateCardTest.php` | 3 | 5 | `tests/Feature/Web/Dashboard/DashboardControllerTest.php` (rate over finished jobs of 30 days, running count, zero without jobs); `tests/js/pages/dashboard/index.test.tsx` |
 | `tests/Feature/DatabaseServer/ConnectionStatusTest.php` | 4 |  |  |
 | `tests/Feature/DatabaseServer/CreateTest.php` | 28 |  |  |
 | `tests/Feature/DatabaseServer/EditTest.php` | 18 |  |  |
 | `tests/Feature/DatabaseServer/IndexTest.php` | 14 |  |  |
 | `tests/Feature/DatabaseServer/ShowTest.php` | 8 |  |  |
 | `tests/Feature/DatabaseServer/SshTunnelTest.php` | 22 |  |  |
-| `tests/Feature/DemoModeTest.php` | 21 | 1, 2, 4 (partly) | Volume tests (4) to `tests/Feature/Web/Volume/VolumeControllerTest.php` (demo describe blocks); settings tests (4) to the demo blocks of `tests/Feature/Web/Settings/*ControllerTest.php`, which also cover the Fortify endpoints now blocked for the demo user; Volume tests (4) to `tests/Feature/Web/Volume/VolumeControllerTest.php` (demo describe blocks); "demo user deleting snapshots from the ui" rewritten in place over HTTP (`snapshots.destroy`, `snapshot-deletions.store`), also in `SnapshotControllerTest` / `SnapshotDeletionControllerTest` |
+| `tests/Feature/DemoModeTest.php` | 21 | 1, 2, 4, 5 (partly) | Volume tests (4) to `tests/Feature/Web/Volume/VolumeControllerTest.php` (demo describe blocks); settings tests (4) to the demo blocks of `tests/Feature/Web/Settings/*ControllerTest.php`, which also cover the Fortify endpoints now blocked for the demo user; Volume tests (4) to `tests/Feature/Web/Volume/VolumeControllerTest.php` (demo describe blocks); "demo user deleting snapshots from the ui" rewritten in place over HTTP (`snapshots.destroy`, `snapshot-deletions.store`), also in `SnapshotControllerTest` / `SnapshotDeletionControllerTest`; the dashboard GET after the demo registration is plain HTTP and stays as is (phase 5) |
 | `tests/Feature/Livewire/ChangelogTest.php` | 3 | 0 | `tests/Feature/Web/Changelog/ChangelogControllerTest.php`, `tests/js/pages/changelog/index.test.tsx` |
 | `tests/Feature/Livewire/DatabaseServer/AdminerModalTest.php` | 1 |  |  |
 | `tests/Feature/Livewire/DatabaseServer/BackupDatabasesModalTest.php` | 7 |  |  |
@@ -45,7 +45,7 @@ test (Vitest) that now own those tests, or says why they were dropped.
 | `tests/Feature/Livewire/ScheduledRestore/IndexTest.php` | 12 | 4 | `tests/Feature/Web/ScheduledRestore/ScheduledRestoreControllerTest.php`, `ScheduledRestoreRunControllerTest.php`; `tests/js/pages/scheduled-restore/index.test.tsx` |
 | `tests/Feature/Livewire/ScheduledRestore/ModalTest.php` | 5 | 4 | `ScheduledRestoreControllerTest.php` (store, update), `tests/Feature/Web/Restore/RestoreTargetControllerTest.php` (existing databases); `tests/js/pages/scheduled-restore/index.test.tsx` (steps, autocomplete) |
 | `tests/Feature/Livewire/Snapshot/IndexTest.php` | 40 | 4 | `tests/Feature/Web/Snapshot/SnapshotControllerTest.php`, `SnapshotCommentControllerTest.php`, `SnapshotLockControllerTest.php`, `SnapshotDeletionControllerTest.php`, `tests/Feature/Web/BackupJob/*`; `tests/js/pages/snapshot/index.test.tsx`, `tests/js/components/job-logs-modal.test.tsx` |
-| `tests/Feature/Livewire/VersionStatusTest.php` | 12 | 0 (partly) | Logic moved to `App\Services\VersionInfo` (still covered here through the Blade footer until phase 8); React side in `tests/js/components/version-status.test.tsx`, shared prop in `tests/Feature/Web/SharedPropsTest.php` |
+| `tests/Feature/Livewire/VersionStatusTest.php` | 12 | 0 (partly) | Logic moved to `App\Services\VersionInfo` (still covered here through the Blade footer until phase 8); React side in `tests/js/components/version-status.test.tsx`, shared prop in `tests/Feature/Web/SharedPropsTest.php`; "component is rendered in the layout" now GETs the database server list (phase 5), the dashboard being Inertia |
 | `tests/Feature/LocaleTest.php` | 8 | 2 | Middleware tests (4) to `tests/Feature/Middleware/SetLocaleTest.php`; the page and the switch to `tests/Feature/Web/Settings/PreferencesControllerTest.php`, `tests/js/pages/settings/preferences.test.tsx` |
 | `tests/Feature/OrganizationSwitcherTest.php` | 3 | 0 | `tests/Feature/Web/Organization/CurrentOrganizationControllerTest.php`, `tests/js/layouts/app-layout.test.tsx` |
 | `tests/Feature/Roles/RoleManagementTest.php` | 7 | 3 (partly) | "editing a user preserves their custom role" to `tests/Feature/Web/User/UserControllerTest.php`; the Roles screen tests stay for phase 6 |
@@ -81,6 +81,10 @@ test (Vitest) that now own those tests, or says why they were dropped.
 | Restore `IndexTest` "another organization restore record cannot be re-run" | Re-run data travels in the row props, so a foreign restore never reaches the page (`RestoreControllerTest` "another organization's restores are not listed"); `restores.store` 404s on foreign ids |
 | ScheduledRestore `IndexTest` "an unrecognized sort column falls back to the default" | Index requests reject an unknown sort column (`ListsRecords`), tested as "an unknown sort column is rejected" |
 | ScheduledRestore `IndexTest` "runNow on a disabled scheduled restore asks for confirmation", `runDisabledNow` | The confirmation is client-side (`tests/js/pages/scheduled-restore/index.test.tsx`); the endpoint runs a disabled one, tested in `ScheduledRestoreRunControllerTest` |
+| `DashboardTest` (2 tests: guests redirected, members see the page) | Not Livewire, moved into `DashboardControllerTest` ("guests are sent to the login page", the happy path) |
+| `JobStatusGridTest`, `LatestJobsTest` (dashboard) "viewLogs sets selectedJobId and opens modal", "closeLogs resets state", "can open and close logs modal" | Modal state is client-side; opening and closing the logs from the grid and the list are in `tests/js/pages/dashboard/index.test.tsx` |
+| `JobStatusGridTest` "logs modal renders only the head and tail of a huge command output" | The logs are read from `backup-jobs/{id}` (`JobLogsResource`); the head and tail rendering is in `tests/js/components/job-logs-modal.test.tsx`, the truncation in `tests/Unit/Services/Backup/OutputBufferTest.php` |
+| `SuccessRateCardTest` "success rate resets to zero when a refresh finds no completed or failed jobs" | A refresh recomputes the prop from scratch (no component state survives a poll); the 30-day window is in `DashboardControllerTest` "the success rate counts only the finished jobs of the last 30 days" |
 | Snapshot `IndexTest` "changing a filter clears the selection", "clear resets all filters" | Client state: the selection is keyed by the applied filters in `pages/snapshot/index.tsx`, and clearing is `useIndexFilters` |
 | Snapshot and Restore `IndexTest` "mount opens logs modal when valid job ID is in URL" (`assertSet('showLogsModal')`) | Now the `linkedJob` prop (edge tests) and the modal opening on it (`tests/js/pages/snapshot/index.test.tsx`) |
 | ScheduledRestore `ModalTest` per-step `nextStep` validation | The form validates once on save and returns to the step of the first error (React test "edits one, going back to the step the server rejects") |
