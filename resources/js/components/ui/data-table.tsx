@@ -2,6 +2,7 @@ import { ChevronDownIcon, ChevronUpDownIcon, ChevronUpIcon } from '@heroicons/re
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
+import { __ } from '@/lib/i18n';
 import type { Paginated, Sort } from '@/types';
 
 import { Pagination } from './pagination';
@@ -26,14 +27,28 @@ interface DataTableProps<T> {
     empty?: ReactNode;
     /** Props reloaded by the pagination links. */
     only?: string[];
+    /** Extra classes of a row (state colours, `group` for hover reveals). */
+    rowClassName?: (row: T) => string | false | undefined;
+    /** A checkbox per row and one for the page: the ticked row keys. */
+    selection?: { selected: string[]; onChange: (selected: string[]) => void };
 }
 
 /**
  * The listing table of index pages: sortable headers, typed cells, empty state
  * and Laravel paginator links.
  */
-export function DataTable<T>({ columns, rows, rowKey, sort, onSort, actions, empty, only }: DataTableProps<T>) {
+export function DataTable<T>({ columns, rows, rowKey, sort, onSort, actions, empty, only, rowClassName, selection }: DataTableProps<T>) {
     const data = Array.isArray(rows) ? rows : rows.data;
+    const pageKeys = data.map((row) => String(rowKey(row)));
+    const pageSelected = pageKeys.length > 0 && pageKeys.every((key) => selection?.selected.includes(key));
+    const toggle = (keys: string[], checked: boolean) => {
+        if (!selection) {
+            return;
+        }
+
+        const rest = selection.selected.filter((key) => !keys.includes(key));
+        selection.onChange(checked ? [...rest, ...keys] : rest);
+    };
 
     return (
         <div>
@@ -41,6 +56,17 @@ export function DataTable<T>({ columns, rows, rowKey, sort, onSort, actions, emp
                 <table className="table">
                     <thead className="text-base-content">
                         <tr>
+                            {selection && (
+                                <th className="w-1">
+                                    <input
+                                        type="checkbox"
+                                        className="checkbox checkbox-sm"
+                                        aria-label={__('Select all')}
+                                        checked={pageSelected}
+                                        onChange={(event) => toggle(pageKeys, event.target.checked)}
+                                    />
+                                </th>
+                            )}
                             {columns.map((column) => (
                                 <th
                                     key={column.key}
@@ -62,7 +88,18 @@ export function DataTable<T>({ columns, rows, rowKey, sort, onSort, actions, emp
                     </thead>
                     <tbody>
                         {data.map((row) => (
-                            <tr key={rowKey(row)} className="hover:bg-base-200">
+                            <tr key={rowKey(row)} className={cn('hover:bg-base-200', rowClassName?.(row))}>
+                                {selection && (
+                                    <td className="w-1">
+                                        <input
+                                            type="checkbox"
+                                            className="checkbox checkbox-sm"
+                                            aria-label={__('Select')}
+                                            checked={selection.selected.includes(String(rowKey(row)))}
+                                            onChange={(event) => toggle([String(rowKey(row))], event.target.checked)}
+                                        />
+                                    </td>
+                                )}
                                 {columns.map((column) => (
                                     <td key={column.key}>{column.render(row)}</td>
                                 ))}

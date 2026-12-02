@@ -11,6 +11,9 @@ const INERTIA_PATHS = [
     '/tokens',
     '/users',
     '/settings',
+    '/restores',
+    '/scheduled-restores',
+    '/snapshots',
     '/volumes',
 ];
 

@@ -115,14 +115,14 @@
             <div class="flex flex-col items-center justify-center text-sm leading-tight text-center">
                 <a href="{{ route('snapshots.index', ['serverFilter' => $server->id]) }}"
                    class="flex items-center gap-1 hover:text-info transition-colors tooltip @if ($server->snapshots_count === 0) pointer-events-none opacity-50 cursor-not-allowed @endif"
-                   data-tip="{{ __('View snapshots') }}" wire:navigate>
+                   data-tip="{{ __('View snapshots') }}">
                     <x-icon name="o-archive-box" class="w-4 h-4" />
                     <span>{{ $server->snapshots_count }}</span>
                 </a>
 
                 <a href="{{ route('restores.index', ['targetServerFilter' => $server->id]) }}"
                    class="flex items-center gap-1 hover:text-success transition-colors tooltip @if ($server->restores_count === 0) pointer-events-none opacity-50 cursor-not-allowed @endif"
-                   data-tip="{{ __('View restores') }}" wire:navigate>
+                   data-tip="{{ __('View restores') }}">
                     <x-icon name="o-arrow-uturn-left" class="w-4 h-4" />
                     <span>{{ $server->restores_count }}</span>
                 </a>

@@ -19,6 +19,8 @@ reference: copy it before inventing anything.
 |---|---|
 | Index page (search, sort, pagination, delete with confirmation) | `pages/volume/index.tsx`, `VolumeController@index`, `ListVolumesRequest` |
 | Create and edit form, type-dependent sub-forms, JSON "test" action | `components/volume/volume-form.tsx`, `components/volume/connectors/*` |
+| Index page with select filters, polling, bulk selection, inline edit | `pages/snapshot/index.tsx` (`FilteredIndexHeader`, `usePoll`, `DataTable` `selection`) |
+| Self-contained modal reading JSON endpoints | `components/job-logs-modal.tsx`, `components/restore/restore-wizard.tsx` |
 | Edge tests | `tests/Feature/Web/Volume/*` |
 | Page tests | `tests/js/pages/volume/*` |
 
@@ -97,12 +99,28 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   passed by reference (`icon={TrashIcon}`). No name-to-icon registry. Brand/devicon SVGs:
   `import svg from '../../svg/devicons/x.svg?raw'` + `<SvgIcon svg={svg} />`.
 - **Index pages**: `useIndexFilters(filters, ['rows-prop'])` gives `values`, `set`, `sort`,
-  `toggleSort`, `clear`; feed `DataTable` with `sort`/`onSort` and `only`.
+  `toggleSort`, `clear`; feed `DataTable` with `sort`/`onSort` and `only`. Several select filters:
+  `FilteredIndexHeader` (inline from `lg`, folded behind "Filters" on a phone). `DataTable` also takes
+  `rowClassName` and `selection` (row checkboxes); `Pagination` takes `onPage` for a list read as JSON.
+- **Polling**: `usePoll(ms, { only: ['rows-prop'] })`; stop it (`stop()`/`start()`) while the user edits
+  in place. The edge test asserts `reloadOnly([...])`, and every other prop of the page is a closure.
+- **Job widgets** (`components/`): `JobStatusIndicator` / `JobStatusCell` (`DisplayStatus`),
+  `ViewLogsButton` + `JobLogsModal jobId onClose` (reads `backup-jobs/{id}`, refreshes while in
+  progress), `CancelJobButton jobId restoreTarget` (confirm, then `backup-jobs/{id}/cancellation`).
+  Rows carry `job: { id, status, runningFor, duration, can.cancel }` (`JobStatusResource`).
+- **Restore wizard**: `<RestoreWizard request={…} onClose />` with `{ mode: 'server', targetServerId }`,
+  `{ mode: 'snapshot', snapshotId }` or `{ mode: 'new', rerun? }`. It reads `restorable-snapshots`,
+  `restore-targets/{server}` and `restore-ownership-statements`, and posts `restores.store`, whose
+  `back()` reloads the host page. `RestoreDestination` is the destination step it shares with the
+  scheduled restore form. `RestoreIcon` wraps the Bootstrap SVG as an `IconComponent`.
+- **Database type logos**: `DatabaseTypeIcon type` (`DatabaseTypeValue`).
 - **Forms**: `useForm` + `form.submit(wayfinderRoute(), { onError: surfaceValidationErrors })` for
   forms with nested or dynamic state; Inertia `<Form>` is fine for flat ones. Errors are
   `form.errors['config.bucket']`. Inputs get `error` and set `aria-invalid`.
 - **JSON calls**: `useJsonAction(Controller.store())` → `run(payload, { onSuccess, onError })`; for a
-  per-row endpoint, `useJsonAction()` and `run(payload, { route: show(row.id) })`.
+  per-row endpoint, `useJsonAction()` and `run(payload, { route: show(row.id) })`. A GET sends the
+  payload as the query string. `run` rejects on a non-422 error: `.catch()` it. Guard against a stale
+  answer (a counter, or key the component by the record) when calls can overlap.
 - **Values shown once** (new token, invitation link): the controller `Inertia::flash('apiToken', …)`
   (the key typed in `types/inertia.d.ts`), the page `const [value, dismiss] = useFlashedValue('apiToken')`
   and a modal open while `value !== null`. It survives the sidebar poll; tests pass `flash` to `renderPage`.

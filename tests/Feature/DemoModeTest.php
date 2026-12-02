@@ -5,7 +5,6 @@ use App\Http\Middleware\DemoModeMiddleware;
 use App\Livewire\DatabaseServer\Create as DatabaseServerCreate;
 use App\Livewire\DatabaseServer\Edit as DatabaseServerEdit;
 use App\Livewire\DatabaseServer\Index as DatabaseServerIndex;
-use App\Livewire\Snapshot\Index as SnapshotIndex;
 use App\Models\DatabaseServer;
 use App\Models\Snapshot;
 use App\Models\User;
@@ -74,13 +73,11 @@ test('demo user deleting snapshots from the ui leaves them in place', function (
     $snapshot = Snapshot::factory()->withFile()->create();
     $other = Snapshot::factory()->withFile()->create();
 
-    Livewire::actingAs($this->demoUser)
-        ->test(SnapshotIndex::class)
-        ->call('confirmDeleteSnapshot', $snapshot->id)
-        ->call('deleteSnapshot')
-        ->set('selected', [$other->id])
-        ->call('bulkDeleteSnapshots')
-        ->assertSet('showDeleteModal', false);
+    $this->actingAs($this->demoUser)
+        ->delete(route('snapshots.destroy', $snapshot))
+        ->assertInertiaFlash('toast.type', 'warning');
+    $this->post(route('snapshot-deletions.store'), ['ids' => [$other->id]])
+        ->assertInertiaFlash('toast.type', 'warning');
 
     expect($snapshot->fresh())->not->toBeNull()->deleting->toBeFalse()
         ->and($other->fresh())->not->toBeNull()->deleting->toBeFalse();

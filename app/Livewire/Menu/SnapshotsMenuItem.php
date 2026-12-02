@@ -30,7 +30,7 @@ class SnapshotsMenuItem extends Component
                 title="{{ __('Snapshots') }}"
                 icon="o-archive-box"
                 link="{{ route('snapshots.index') }}"
-                wire:navigate
+                no-wire-navigate="true"
                 :active="$isActive"
                 :badge="$this->activeSnapshotsCount > 0 ? $this->activeSnapshotsCount : null"
                 badge-classes="badge-warning badge-soft"

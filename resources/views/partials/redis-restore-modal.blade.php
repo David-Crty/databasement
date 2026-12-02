@@ -23,7 +23,7 @@
 
         @if ($serverId)
             <a href="{{ route('snapshots.index', ['serverFilter' => $serverId]) }}"
-               class="btn btn-sm btn-outline gap-2" wire:navigate>
+               class="btn btn-sm btn-outline gap-2">
                 <x-icon name="o-arrow-down-tray" class="w-4 h-4" />
                 {{ __('View Backup Snapshots') }}
             </a>

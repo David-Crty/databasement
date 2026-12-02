@@ -12,6 +12,8 @@ interface RunOptions<TResult> {
  * The one way to call a JSON endpoint (a session route returning JSON, not a
  * page): test a connection, load a list, generate a key. The payload is given
  * per call; a 422 fills `errors` and calls `onError` instead of throwing.
+ * A call can target another route of the same endpoint (`route`), for one
+ * whose URL holds the record it reads.
  */
 export function useJsonAction<TPayload extends FormDataType<TPayload>, TResult>(route?: UrlMethodPair) {
     const http = useHttp<TPayload, TResult>({} as TPayload);

@@ -201,12 +201,11 @@ This means agent mode requires zero database configuration.
 
 ### Application Structure
 
-**Inertia pages** (ported): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Ported so far: Changelog, Volumes. See "Frontend (Inertia + React)".
+**Inertia pages** (ported): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Ported so far: Changelog, Volumes, Snapshots, Restores, Scheduled restores (with the shared job widgets and the restore wizard, `resources/js/components/restore/restore-wizard.tsx`). See "Frontend (Inertia + React)".
 
 **Livewire Components** (not ported yet): Class-based components for the other interactive pages
 - `app/Livewire/DatabaseServer/*` - CRUD operations for database servers with connection testing
-- `app/Livewire/DatabaseServer/RestoreModal.php` - 3-step restore wizard (select source, snapshot, destination)
-- `app/Livewire/Snapshot/Index.php` - List and manage backup snapshots
+- `app/Livewire/Restore/Modal.php` - the Livewire restore wizard, kept only for the database server pages until they are ported (the Inertia pages use the React `RestoreWizard`)
 
 **Settings and auth pages** (Inertia + React): `resources/js/pages/settings/*` (profile with account deletion, password, preferences, two-factor) and `resources/js/pages/auth/*` (login, register, password reset and confirmation, two-factor challenge, invitation), in `AuthLayout` for guests.
 - Fortify renders the auth pages (`FortifyServiceProvider::configureViews()` returns `Inertia::render('auth/…')`, keeping its guards) and owns their endpoints, as well as the profile, password and two-factor endpoints the settings pages post to (`App\Actions\Fortify\UpdateUserProfileInformation`/`UpdateUserPassword`, toasts from `App\Http\Responses\*Response`). Our controllers (`App\Http\Controllers\Web\Settings\*`, `Web\Auth\InvitationController`) only render the pages, delete the account, save the locale and accept invitations.
