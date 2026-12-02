@@ -10,6 +10,7 @@ const INERTIA_PATHS = [
     '/changelog',
     '/tokens',
     '/users',
+    '/settings',
     '/volumes',
 ];
 

@@ -18,14 +18,23 @@ class DemoModeMiddleware
     public const DEMO_ROLE = 'demo';
 
     /**
-     * Routes that demo users are not allowed to access.
+     * Routes that demo users are not allowed to access: the account settings
+     * pages and the endpoints behind them, so the shared demo account keeps
+     * its credentials.
      *
      * @var array<string>
      */
     protected array $restrictedRoutesForDemo = [
         'profile.edit',
+        'profile.destroy',
+        'user-profile-information.update',
         'user-password.edit',
+        'user-password.update',
         'two-factor.show',
+        'two-factor.enable',
+        'two-factor.confirm',
+        'two-factor.disable',
+        'two-factor.regenerate-recovery-codes',
     ];
 
     /**

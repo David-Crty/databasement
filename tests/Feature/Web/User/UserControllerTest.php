@@ -6,7 +6,6 @@ use App\Actions\Role\SyncUserAbilitiesAction;
 use App\Actions\User\CreateUserAction;
 use App\Actions\User\UpdateUserAction;
 use App\Enums\Ability;
-use App\Models\OAuthIdentity;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\CurrentOrganization;
@@ -16,14 +15,6 @@ use Inertia\Testing\AssertableInertia as Assert;
 function userManager(): User
 {
     return User::factory()->withAbilities([Ability::ManageUsers->value])->create();
-}
-
-function oauthUser(array $attributes = []): User
-{
-    $user = User::factory()->create($attributes);
-    OAuthIdentity::create(['user_id' => $user->id, 'provider' => 'oidc', 'provider_user_id' => 'oauth-1', 'email' => $user->email]);
-
-    return $user;
 }
 
 describe('index', function () {

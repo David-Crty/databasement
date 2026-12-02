@@ -382,6 +382,24 @@ dataset('retention policies', [
 ]);
 
 /**
+ * A user who signs in through an OAuth provider and has no password.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function oauthUser(array $attributes = []): \App\Models\User
+{
+    $user = \App\Models\User::factory()->create(['password' => null, ...$attributes]);
+    \App\Models\OAuthIdentity::create([
+        'user_id' => $user->id,
+        'provider' => 'github',
+        'provider_user_id' => 'gh-123',
+        'email' => $user->email,
+    ]);
+
+    return $user;
+}
+
+/**
  * Export the props of an Inertia page response as a typed fixture for the
  * React test of that page (`tests/js/fixtures/<component>/<variant>.ts`).
  *

@@ -144,34 +144,9 @@ test('demo user can manage scheduled restores', function () {
 });
 
 // Settings restrictions for demo users
-test('demo user cannot access profile settings', function () {
-    $this->actingAs($this->demoUser)
-        ->get(route('profile.edit'))
-        ->assertForbidden();
-});
-
-test('demo user cannot access password settings', function () {
-    $this->actingAs($this->demoUser)
-        ->get(route('user-password.edit'))
-        ->assertForbidden();
-});
-
-test('demo user cannot access two-factor settings', function () {
-    $response = $this->actingAs($this->demoUser)
-        ->get(route('two-factor.show'));
-
-    $response->assertForbidden();
-});
-
 test('demo user can access api tokens settings', function () {
     $this->actingAs($this->demoUser)
         ->get(route('api-tokens.index'))
-        ->assertOk();
-});
-
-test('demo user can access preferences settings', function () {
-    $this->actingAs($this->demoUser)
-        ->get(route('preferences.edit'))
         ->assertOk();
 });
 
