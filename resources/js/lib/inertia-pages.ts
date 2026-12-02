@@ -8,6 +8,7 @@
 const INERTIA_PATHS = [
     '/agents',
     '/changelog',
+    '/database-servers/create',
     '/tokens',
     '/users',
     '/settings',
@@ -17,8 +18,14 @@ const INERTIA_PATHS = [
     '/volumes',
 ];
 
+// Pages under a prefix whose other pages are still Livewire.
+// prettier-ignore
+const INERTIA_PATTERNS = [
+    /^\/database-servers\/[^/]+\/edit$/,
+];
+
 export function isInertiaPage(href: string): boolean {
     const path = new URL(href, 'http://localhost').pathname;
 
-    return INERTIA_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+    return INERTIA_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)) || INERTIA_PATTERNS.some((pattern) => pattern.test(path));
 }

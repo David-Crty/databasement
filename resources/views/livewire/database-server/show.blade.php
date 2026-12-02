@@ -4,7 +4,7 @@
         use App\Enums\DatabaseType;
         use App\Enums\NotificationChannelSelection;
         use App\Enums\NotificationTrigger;
-        use App\Livewire\DatabaseServer\BackupForm;
+        use App\Support\BackupSummary;
 
         $sshConfig = $server->sshConfig;
         $agent = $server->agent;
@@ -122,7 +122,7 @@
                     @endcan
                     @can('viewForm', $server)
                         <x-button :label="__('Edit')" icon="o-pencil" link="{{ route('database-servers.edit', $server) }}"
-                                  class="btn-primary btn-sm" wire:navigate />
+                                  class="btn-primary btn-sm" />
                     @endcan
                     @can('delete', $server)
                         <x-button icon="o-trash" wire:click="confirmDelete"
@@ -237,7 +237,7 @@
                             @can('viewForm', $server)
                                 <x-button :label="__('Add a backup configuration')" icon="o-plus"
                                           link="{{ route('database-servers.edit', $server) }}"
-                                          class="btn-primary btn-sm" wire:navigate />
+                                          class="btn-primary btn-sm" />
                             @endcan
                         </div>
                     @else
@@ -245,12 +245,12 @@
                             @foreach($server->backups as $backup)
                                 @php
                                     $entry = $backup->toArray();
-                                    $summaryWhat = BackupForm::selectionSummary($entry, $server->database_type);
+                                    $summaryWhat = BackupSummary::selectionSummary($entry, $server->database_type);
                                     $summaryWhere = $backup->volumes->pluck('name')->implode(', ') ?: null;
                                     $summaryWhen = $backup->backupSchedule
                                         ? \App\Support\Formatters::cronTranslation($backup->backupSchedule->expression).' ('.$backup->backupSchedule->name.')'
                                         : null;
-                                    $summaryKeep = BackupForm::retentionSummary($entry);
+                                    $summaryKeep = BackupSummary::retentionSummary($entry);
 
                                     $mode = $backup->database_selection_mode;
                                     $isSqliteServer = $server->database_type === DatabaseType::SQLITE;

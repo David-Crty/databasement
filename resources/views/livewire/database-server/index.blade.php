@@ -5,7 +5,7 @@
                 @include('livewire.database-server._filters', ['variant' => 'desktop'])
             </div>
             @can('viewForm', App\Models\DatabaseServer::class)
-                <x-button :label="__('Add Server')" :link="route('database-servers.create')" icon="o-plus" class="btn-primary btn-sm" wire:navigate />
+                <x-button :label="__('Add Server')" :link="route('database-servers.create')" icon="o-plus" class="btn-primary btn-sm" />
             @endcan
         </x-slot:actions>
     </x-header>
@@ -23,7 +23,7 @@
                         {{ __('No database servers found matching your filters.') }}
                     @else
                         {{ __('No database servers yet.') }}
-                        <a href="{{ route('database-servers.create') }}" class="link link-primary" wire:navigate>
+                        <a href="{{ route('database-servers.create') }}" class="link link-primary">
                             {{ __('Create your first one.') }}
                         </a>
                     @endif
@@ -177,7 +177,7 @@
                     @endif
                     @if($canEdit)
                         <x-menu-item :title="__('Edit')" icon="o-pencil"
-                                     link="{{ route('database-servers.edit', $server) }}" wire:navigate />
+                                     link="{{ route('database-servers.edit', $server) }}" />
                     @endif
                     @if($canToggleBackups)
                         <x-menu-item

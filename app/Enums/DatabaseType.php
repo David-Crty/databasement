@@ -64,6 +64,16 @@ enum DatabaseType: string
     }
 
     /**
+     * Whether the server can list its databases, so a backup configuration
+     * picks all of them, a selection or a pattern. Not for the types
+     * identified by path, and not for Redis, which is backed up whole.
+     */
+    public function discoversDatabases(): bool
+    {
+        return ! $this->identifiesDatabasesByPath() && $this !== self::REDIS;
+    }
+
+    /**
      * Whether the dump client can leave out individual tables:
      * `mariadb-dump --ignore-table` and `pg_dump --exclude-table-and-children`.
      */

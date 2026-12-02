@@ -17,12 +17,13 @@ All database types implement `DatabaseInterface` and are resolved via `DatabaseP
 - `app/Services/Backup/Databases/{Type}Database.php` - Create handler implementing `DatabaseInterface` (`setConfig`, `dump`, `restore`, `prepareForRestore`, `listDatabases`, `testConnection`)
 - `app/Services/Backup/Databases/DatabaseProvider.php` - Add case to `make()` and config handling in `makeForServer()`
 - `app/Services/Backup/BackupJobFactory.php` - Add snapshot creation logic if different from default (e.g., instance-level types like Redis/SQLite)
-- `app/Livewire/DatabaseServer/Connection/ConnectionRules.php` - Wire the enum case in `for()`: reuse `ClientServerConnectionRules` for host/port/credential types, or add a `{Type}ConnectionRules` subclass for type-specific rules, extra_config, dump-preview config, or field defaults
-- `app/Livewire/DatabaseServer/Form.php` - Shared form behavior only (type helpers, UI behavior); per-type validation lives in the connection rules classes
+- `app/Support/DatabaseConnection/ConnectionRules.php` - Wire the enum case in `for()`: reuse `ClientServerConnectionRules` for host/port/credential types, or add a `{Type}ConnectionRules` subclass. A subclass owns the type's knowledge, read from a plain `ConnectionInput`: validation `rules()` (the web form and the REST API `SaveDatabaseServerRequest` both use them, so the type's own fields such as `ssl_enabled` belong here), `testConnectionRules()`, the `extraConfig()` of a connection test, `dumpPreviewConfig()` (plus `probesServerVersion()` when the preview depends on the server version), the field `defaults()` the form fills in and `optionalCredentials()`. These reach the form through `App\Http\Resources\Web\DatabaseServer\DatabaseTypeResource`, so the React form never restates them.
+- `app/Enums/DatabaseType.php` - Besides the case, `identifiesDatabasesByPath()`, `discoversDatabases()` and `supportsExcludedTables()` decide which backup configuration fields the form shows and validates (`app/Http/Requests/Web/DatabaseServer/Concerns/ValidatesBackupConfigurations.php`)
 
 **UI:**
-- `resources/views/livewire/database-server/connection/{type}.blade.php` - Connection fields partial, resolved by convention from the `DatabaseType` value; `@include` the shared `_client-server-fields` partial and add type-specific fields
-- `resources/views/livewire/database-server/_form.blade.php` - Only for changes outside the connection section (dump config, section gating)
+- `resources/js/components/database-server/connections/{type}.tsx` - The type's connection fields, a component taking `ConnectionProps`. Start from `<ClientServerConnection {...props} />` (host, port, credentials) and add the type's own fields, or map the type straight to `ClientServerConnection` when it needs nothing more
+- `resources/js/components/database-server/connections/index.ts` - Add the component to `CONNECTIONS`, and `resources/js/components/database-type-icon.tsx` - add the type to `DatabaseTypeValue` and its logo. TypeScript fails until both maps have the new type; `tests/Feature/Support/ConnectionRulesTest.php` checks the `CONNECTIONS` entry
+- `resources/js/components/database-server/dump-config.tsx` - Only when the type has dump options of its own (as PostgreSQL's format)
 - `resources/views/livewire/database-server/restore-modal.blade.php` - If restore behavior differs
 
 **Infrastructure:**

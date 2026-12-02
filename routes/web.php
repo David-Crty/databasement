@@ -7,6 +7,12 @@ use App\Http\Controllers\Web\Auth\InvitationController;
 use App\Http\Controllers\Web\BackupJob\BackupJobCancellationController;
 use App\Http\Controllers\Web\BackupJob\BackupJobController;
 use App\Http\Controllers\Web\Changelog\ChangelogController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseDiscoveryController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseServerConnectionTestController;
+use App\Http\Controllers\Web\DatabaseServer\DatabaseServerController;
+use App\Http\Controllers\Web\DatabaseServer\DumpCommandPreviewController;
+use App\Http\Controllers\Web\DatabaseServer\SshConnectionTestController;
+use App\Http\Controllers\Web\DatabaseServer\SshKeyController;
 use App\Http\Controllers\Web\Organization\CurrentOrganizationController;
 use App\Http\Controllers\Web\Restore\RestorableSnapshotController;
 use App\Http\Controllers\Web\Restore\RestoreController;
@@ -136,12 +142,28 @@ Route::any('/adminer', \App\Http\Controllers\Web\AdminerController::class)
 // Action routes - authorization handled by Policies in components
 Route::middleware(['auth'])->group(function () {
     // Database Servers
-    Route::livewire('database-servers/create', \App\Livewire\DatabaseServer\Create::class)
+    Route::get('database-servers/create', [DatabaseServerController::class, 'create'])
         ->name('database-servers.create');
+    Route::post('database-servers', [DatabaseServerController::class, 'store'])
+        ->middleware('demo.readonly')
+        ->name('database-servers.store');
     Route::livewire('database-servers/{server}', \App\Livewire\DatabaseServer\Show::class)
         ->name('database-servers.show');
-    Route::livewire('database-servers/{server}/edit', \App\Livewire\DatabaseServer\Edit::class)
+    Route::get('database-servers/{server}/edit', [DatabaseServerController::class, 'edit'])
         ->name('database-servers.edit');
+    Route::put('database-servers/{server}', [DatabaseServerController::class, 'update'])
+        ->middleware('demo.readonly')
+        ->name('database-servers.update');
+    Route::post('database-server-connection-tests', [DatabaseServerConnectionTestController::class, 'store'])
+        ->name('database-server-connection-tests.store');
+    Route::post('database-discoveries', [DatabaseDiscoveryController::class, 'store'])
+        ->name('database-discoveries.store');
+    Route::post('ssh-connection-tests', [SshConnectionTestController::class, 'store'])
+        ->name('ssh-connection-tests.store');
+    Route::post('ssh-keys', [SshKeyController::class, 'store'])
+        ->name('ssh-keys.store');
+    Route::post('dump-command-previews', [DumpCommandPreviewController::class, 'store'])
+        ->name('dump-command-previews.store');
 
     // Volumes
     Route::get('volumes/create', [VolumeController::class, 'create'])
