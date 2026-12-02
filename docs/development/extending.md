@@ -24,7 +24,7 @@ All database types implement `DatabaseInterface` and are resolved via `DatabaseP
 - `resources/js/components/database-server/connections/{type}.tsx` - The type's connection fields, a component taking `ConnectionProps`. Start from `<ClientServerConnection {...props} />` (host, port, credentials) and add the type's own fields, or map the type straight to `ClientServerConnection` when it needs nothing more
 - `resources/js/components/database-server/connections/index.ts` - Add the component to `CONNECTIONS`, and `resources/js/components/database-type-icon.tsx` - add the type to `DatabaseTypeValue` and its logo. TypeScript fails until both maps have the new type; `tests/Feature/Support/ConnectionRulesTest.php` checks the `CONNECTIONS` entry
 - `resources/js/components/database-server/dump-config.tsx` - Only when the type has dump options of its own (as PostgreSQL's format)
-- `resources/views/livewire/database-server/restore-modal.blade.php` - If restore behavior differs
+- `resources/js/components/restore/*` - If restore behavior differs (the wizard and its destination step)
 
 **Infrastructure:**
 - `docker/php/Dockerfile` - Add extensions and CLI tools
@@ -55,7 +55,7 @@ The volume system uses dynamic class resolution based on the type value. Use exi
 ### Files to Update
 
 **Core:**
-- `app/Enums/VolumeType.php` - Add enum case, update `label()`, `description()`, `docsAnchor()`, `icon()`, `sensitiveFields()`, and the `configSummary()` match. These `match ($this)` expressions have no `default` arm, so a missing case raises an `UnhandledMatchError` at runtime (and PHPStan flags it) — a useful checklist.
+- `app/Enums/VolumeType.php` - Add enum case, update `label()`, `description()`, `docsAnchor()`, `sensitiveFields()`, and the `configSummary()` match. These `match ($this)` expressions have no `default` arm, so a missing case raises an `UnhandledMatchError` at runtime (and PHPStan flags it) — a useful checklist.
 - `app/Support/VolumeConnectors/{Type}Config.php` - Create class extending `BaseConfig`, which has two static methods to implement: `defaultConfig()` (the initial config array, sent to the form as the type's defaults) and `rules(string $prefix)` (validation, keyed `{$prefix}.{field}`, using `required_if:type,{value}` for required fields). The web form requests and the REST API both validate through `VolumeType::configRules()`, which nests them under `config`.
 - `resources/js/components/volume/connectors/{type}.tsx` - The type's fields, a component taking `ConnectorProps`. Bind inputs with `textField(props, 'field')` / `checkboxField(props, 'field')` (pass `{ credential: true }` for a field in `credentialFields()`, so it stays editable on a locked volume), and use `<PasswordInput>` with `placeholder={props.editing ? __('Leave blank to keep current') : ''}` for sensitive fields.
 - `resources/js/components/volume/volume-form.tsx` - Add the component to `CONNECTORS`, and `resources/js/components/volume-type-icon.tsx` - add the type to `VolumeTypeValue` and `VOLUME_TYPE_ICONS`. TypeScript fails until both maps have the new type.
@@ -93,7 +93,7 @@ Channels are installation-wide `NotificationChannel` records whose `type` is a `
 ### Files to Update
 
 **Core:**
-- `app/Enums/NotificationChannelType.php` - Add the case and its `label()`, `icon()`, `configRules()` (one `config.<field>` entry per stored field, a sensitive one `required`: editing relaxes it once stored), `sensitiveFields()` (encrypted at rest, never sent back to the form), `routeValue()` and `configSummary()` (shown in the channel list, never a sensitive field). `routeValue()` must be non-empty for a usable config: `sendToChannel()` skips the channel when it is not. The type picker is built from the enum, so there is nothing else to register.
+- `app/Enums/NotificationChannelType.php` - Add the case and its `label()`, `configRules()` (one `config.<field>` entry per stored field, a sensitive one `required`: editing relaxes it once stored), `sensitiveFields()` (encrypted at rest, never sent back to the form), `routeValue()` and `configSummary()` (shown in the channel list, never a sensitive field). `routeValue()` must be non-empty for a usable config: `sendToChannel()` skips the channel when it is not. The type picker is built from the enum, so there is nothing else to register.
 - `app/Notifications/NotificationMessage.php` - Add `to{Channel}()` rendering method (success/failure differences key off `$this->type` and `$this->hasError()`). Escape every value with `e()` when the target renders HTML, as `toTelegram()` does.
 - `app/Notifications/Concerns/HasChannelRouting.php` - Add `to{Channel}()` delegation method, add an entry to `CHANNEL_MAP` keyed by the type's `routeKey()`
 

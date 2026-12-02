@@ -21,7 +21,7 @@ export default defineConfig({
             exclude: ['resources/js/actions/**', 'resources/js/routes/**', 'resources/js/wayfinder/**', 'resources/js/types/**', 'resources/js/app.tsx'],
             reporter: ['text-summary', 'lcov'],
             // Set from the first ported domain; only ever raise these.
-            thresholds: { statements: 79, branches: 75, functions: 76, lines: 79 },
+            thresholds: { statements: 87, branches: 87, functions: 82, lines: 87 },
             reportsDirectory: 'coverage/js',
         },
     },

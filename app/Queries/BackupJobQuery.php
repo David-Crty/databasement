@@ -60,7 +60,7 @@ class BackupJobQuery
     }
 
     /**
-     * Build query from manual parameters (for Livewire).
+     * Build query from manual parameters (for the web index pages).
      *
      * @param  array<string>  $statusFilter
      * @return Builder<BackupJob>

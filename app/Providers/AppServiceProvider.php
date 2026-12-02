@@ -37,7 +37,6 @@ use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
 use Illuminate\Routing\Route;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -132,14 +131,6 @@ class AppServiceProvider extends ServiceProvider
         $this->registerBouncer();
         $this->configureApiRateLimiting();
         $this->renderErrorsWithInertia();
-
-        // Mary UI 2.9's <x-tab> references <x-mary-badge> internally, but its
-        // service provider only registers the `mary-` internal alias for a fixed
-        // subset of components (button/icon/modal/…) and omits badge. Because
-        // Blade resolves component tags at compile time, that unregistered alias
-        // breaks compilation of every <x-tab> when no component prefix is set (as
-        // here). Register the missing alias ourselves. Remove once Mary ships it.
-        Blade::component('mary-badge', \Mary\View\Components\Badge::class);
 
         Gate::policy(ScheduledRestore::class, RestorePolicy::class);
         Gate::policy(\Silber\Bouncer\Database\Role::class, RolePolicy::class);
@@ -361,7 +352,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Page errors render the React error page, and an expired CSRF token on an
      * Inertia visit sends the user back with a toast instead of a dead end.
-     * API, Livewire and JSON requests keep Laravel's responses, and so do
+     * API and JSON requests keep Laravel's responses, and so do
      * server errors in debug mode, where the stack trace is the point.
      */
     private function renderErrorsWithInertia(): void
@@ -371,7 +362,7 @@ class AppServiceProvider extends ServiceProvider
             $status = $response->statusCode();
             $isInertia = $request->header('X-Inertia') !== null;
 
-            if ($request->is('api/*') || $request->hasHeader('X-Livewire') || ($request->expectsJson() && ! $isInertia)) {
+            if ($request->is('api/*') || ($request->expectsJson() && ! $isInertia)) {
                 return null;
             }
 

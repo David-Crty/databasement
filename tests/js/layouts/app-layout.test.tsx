@@ -11,7 +11,7 @@ const render = (overrides: Partial<SharedProps> = {}) =>
 const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
 
 describe('app layout', () => {
-    it('links pages still served by Livewire with a full page load, and Inertia pages with a visit', () => {
+    it('marks the current page and links the others', () => {
         render();
 
         expect(nav().getByRole('link', { name: 'Changelog' })).toHaveAttribute('aria-current', 'page');

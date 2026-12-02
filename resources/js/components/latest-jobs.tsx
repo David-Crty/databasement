@@ -105,10 +105,12 @@ function LatestJobRow({ job, linkServer, onViewLogs }: { job: LatestJob; linkSer
                         {icon('hidden h-4 w-4 shrink-0 sm:block')}
                         {job.server &&
                             (linkServer ? (
-                                // The server page is still a Livewire page: a full page load.
-                                <a href={showServer.url(job.server.id)} className="truncate text-sm font-medium hover:text-primary hover:underline">
+                                <Link
+                                    href={showServer.url(job.server.id)}
+                                    className="truncate text-sm font-medium hover:text-primary hover:underline"
+                                >
                                     {job.server.name}
-                                </a>
+                                </Link>
                             ) : (
                                 <span className="truncate text-sm font-medium">{job.server.name}</span>
                             ))}

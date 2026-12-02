@@ -1,11 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/livewire-starter-kit",
+    "name": "david-crty/databasement",
     "type": "project",
-    "description": "The official Laravel starter kit for Livewire.",
+    "description": "Back up and restore database servers, self-hosted.",
     "keywords": [
         "laravel",
-        "framework"
+        "backup",
+        "database"
     ],
     "license": "MIT",
     "repositories": [
@@ -38,9 +39,6 @@
         "ext-mongodb": "*",
         "ext-pdo": "*",
         "azure-oss/storage-blob-flysystem": "^2.2",
-        "blade-ui-kit/blade-icons": "^1.8",
-        "codeat3/blade-devicons": "^1.8",
-        "davidhsianturi/blade-bootstrap-icons": "^2.2",
         "dedoc/scramble": "^0.13.8",
         "inertiajs/inertia-laravel": "^3.8",
         "jerodev/flysystem-v3-smb-adapter": "^1.2",
@@ -59,12 +57,10 @@
         "league/flysystem-aws-s3-v3": "^3.0",
         "league/flysystem-ftp": "^3.31",
         "league/flysystem-sftp-v3": "^3.31",
-        "livewire/livewire": "^4.0",
         "lorisleiva/cron-translator": "^0.5.0",
         "lorisleiva/laravel-actions": "^2.12",
         "masbug/flysystem-google-drive-ext": "^2.0",
         "mongodb/mongodb": "^2.2",
-        "robsontenorio/mary": "^2.4",
         "silber/bouncer": "^1.0",
         "spatie/laravel-query-builder": "^7.2",
         "vrana/adminer-compiled": "6.2.0",
@@ -138,7 +134,9 @@
             "php-http/discovery": true
         },
         "audit": {
-            "ignore": ["PKSA-365x-2zjk-pt47"]
+            "ignore": [
+                "PKSA-365x-2zjk-pt47"
+            ]
         }
     },
     "minimum-stability": "stable",

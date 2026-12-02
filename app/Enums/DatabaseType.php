@@ -32,19 +32,6 @@ enum DatabaseType: string
         };
     }
 
-    public function icon(): string
-    {
-        return match ($this) {
-            self::MYSQL => 'devicon.mysql',
-            self::POSTGRESQL => 'devicon.postgresql',
-            self::SQLITE => 'devicon.sqlite',
-            self::REDIS => 'devicon.redis',
-            self::MONGODB => 'devicon.mongodb',
-            self::MSSQL => 'devicon.microsoftsqlserver',
-            self::FIREBIRD => 'devicon.firebird',
-        };
-    }
-
     /**
      * Whether this type identifies databases by file path rather than by name.
      * SQLite stores everything in a local file; Firebird is networked but each

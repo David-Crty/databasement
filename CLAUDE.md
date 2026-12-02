@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Laravel application for managing database server backups. Its web UI is being migrated from Livewire + Mary UI to **Inertia 3 + React 19 + TypeScript** styled with daisyUI 5 / Tailwind 4 (see "Frontend (Inertia + React)" below and `docs/development/inertia-migration.md`): ported pages are React, the others are still Livewire with Mary UI (robsontenorio/mary). The application allows users to register database servers (MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, Redis/Valkey), test connections, and manage backup configurations. See Boost's Foundational Context below for exact package versions.
+This is a Laravel application for managing database server backups. Its web UI is **Inertia 3 + React 19 + TypeScript**, styled with daisyUI 5 / Tailwind 4 (see "Frontend (Inertia + React)" below). The application allows users to register database servers (MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, Redis/Valkey), test connections, and manage backup configurations. See Boost's Foundational Context below for exact package versions.
 
 ## Development Commands
 
@@ -51,7 +51,7 @@ Tests run in parallel by default using Pest's parallel testing feature. The full
 
 Pest 5's TIA replays cached results and re-runs only the tests affected by the working tree, turning the ~110s suite into a ~2s replay. It is **opt-in only** — it is deliberately absent from `make test`, the pre-commit hook, and CI.
 
-**Never treat a green `make test-tia` as proof the suite passes.** On this codebase the recorded graph carries test edges for only 177 of 291 `app/` files, and `app/Livewire` is almost entirely missing (2 of 70 files have edges). Removing an `authorize()` call from a Livewire component produced `1487 passed` under TIA while the full suite failed on it. Use it for fast inner-loop feedback, then always confirm with `make test` before committing.
+**Never treat a green `make test-tia` as proof the suite passes.** On this codebase the recorded graph carries test edges for only 177 of 291 `app/` files, and the web edge was almost entirely missing when this was measured (2 of its 70 files had edges). Removing an `authorize()` call from a component produced `1487 passed` under TIA while the full suite failed on it. Use it for fast inner-loop feedback, then always confirm with `make test` before committing.
 
 Two gotchas if you touch these targets:
 - `php artisan test` rejects `--tia` (Collision does not forward the option), so the TIA targets call `vendor/bin/pest` directly.
@@ -59,7 +59,7 @@ Two gotchas if you touch these targets:
 
 #### One-off snippets (`--agent`)
 
-`pestphp/pest-plugin-agent` runs a snippet inside the full test environment (factories, `RefreshDatabase`, HTTP/Livewire assertions) without creating a test file. Prefer this over `tinker` when you need to verify behaviour that depends on the testing config:
+`pestphp/pest-plugin-agent` runs a snippet inside the full test environment (factories, `RefreshDatabase`, HTTP and Inertia assertions) without creating a test file. Prefer this over `tinker` when you need to verify behaviour that depends on the testing config:
 
 ```bash
 docker compose exec --user application -T app vendor/bin/pest \
@@ -80,7 +80,7 @@ A failing run adds a `failures` array with the file, line, and message for each 
 
 ### Test Strategy
 - Focus on testing business logic and behaviors
-- Do not test framework internals or trust that Laravel/Livewire works correctly
+- Do not test framework internals or trust that Laravel/Inertia/React works correctly
 - Keep tests minimal and focused - one test per behavior when possible
 
 #### Where does a test go?
@@ -201,7 +201,7 @@ This means agent mode requires zero database configuration.
 
 ### Application Structure
 
-**Inertia pages** (ported): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Ported so far: Changelog, Volumes, Snapshots, Restores, Scheduled restores (with the shared job widgets and the restore wizard, `resources/js/components/restore/restore-wizard.tsx`), Dashboard (deferred cards from `App\Queries\DashboardQuery`, charts through `resources/js/components/chart.tsx`), the database server list and page (`DatabaseServerController@index/show/destroy`, plus noun controllers for backup now, the backup-databases modal, the Adminer session, the backup switch and the per-row connection status). See "Frontend (Inertia + React)".
+**Pages** (Inertia + React): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Notable pieces: the shared job widgets and the restore wizard (`resources/js/components/restore/restore-wizard.tsx`), the dashboard's deferred cards (`App\Queries\DashboardQuery`) and charts (`resources/js/components/chart.tsx`), the database server list and page (`DatabaseServerController@index/show/destroy`, plus noun controllers for backup now, the backup-databases modal, the Adminer session, the backup switch and the per-row connection status). See "Frontend (Inertia + React)".
 
 **Database server form** (Inertia + React): `DatabaseServerController@create/store/edit/update` and `resources/js/components/database-server/server-form.tsx`, one `useForm` shared by a component per section (agent, connection with `connections/<type>.tsx`, SSH tunnel, dump options, backup configuration cards, notifications). The per-type knowledge stays in PHP (`App\Support\DatabaseConnection\*ConnectionRules`, also used by the REST API) and reaches the form as the `types` prop. Its live calls are JSON endpoints posting the unsaved connection (`connectionPayload()`): connection and SSH tests, database discovery, SSH key generation, dump command preview (`Web\DatabaseServer\*Controller`, requests using `Concerns\ReadsUnsavedConnection`).
 
@@ -229,15 +229,15 @@ Both take their tries, timeout and backoff from the `backup.job_tries` / `backup
 
 ### Key Patterns
 
-1. **Livewire Architecture**: The app uses class-based Livewire components for the main pages not yet ported. Settings and authentication pages are Inertia + React (see above). All full-page Livewire components use `Route::livewire()` routing.
+1. **Inertia Architecture**: Every page is a React component rendered by an Inertia controller; there is no Blade UI besides the root template (`resources/views/app.blade.php`) and mail.
 
-2. **Mary UI Components**: All UI components use Mary UI (built on daisyUI), without a prefix (`<x-button>`, `<x-input>`, `<x-card>`). See "Working with Mary UI Components" below. Dark mode follows system preference (`prefers-color-scheme`).
+2. **UI kit**: Own thin React components over daisyUI classes in `resources/js/components/ui` (button, input, select, modal, data table, ...). See "Frontend (Inertia + React)" below. Dark mode follows system preference (`prefers-color-scheme`) unless a theme is picked in Preferences.
 
 3. **Database Connection Testing**: `DatabaseProvider::testConnectionForServer()` orchestrates connection tests (including SSH tunnels and SFTP for remote SQLite), delegating to the appropriate `DatabaseInterface` handler. Each handler implements its own `testConnection()` method.
 
 4. **Authentication**: Laravel Fortify handles auth with optional two-factor authentication. All main routes require `auth` and `verified` middleware.
 
-5. **Form Validation**: Livewire components use `#[Validate]` attributes or inline validation in methods. Ported pages validate in their `App\Http\Requests\Web\*` form requests.
+5. **Form Validation**: Every web endpoint validates in its `App\Http\Requests\Web\*` form request; shared rule sets live in neutral classes (`App\Support\VolumeConnectors`, `App\Support\DatabaseConnection`) used by the REST API too.
 
 6. **ULID Primary Keys**: Database models use ULIDs instead of auto-incrementing integers for better distributed system support.
 
@@ -253,7 +253,7 @@ Both take their tries, timeout and backoff from the `backup.job_tries` / `backup
 
 ### Actions
 
-An operation that more than one edge performs (Livewire, REST API, MCP, console/scheduler, agent API, queue jobs) lives in one action class, `App\Actions\<Domain>\<Verb><Subject>Action`.
+An operation that more than one edge performs (web pages, REST API, MCP, console/scheduler, agent API, queue jobs) lives in one action class, `App\Actions\<Domain>\<Verb><Subject>Action`.
 
 **When to use one:** a business operation, meaning it changes state, enforces a domain rule (and throws when it is broken), and has one outcome you can name with a verb. Rule of thumb: an action decides and records; an engine does the work.
 
@@ -266,7 +266,7 @@ An operation that more than one edge performs (Livewire, REST API, MCP, console/
 
 **Rules** (`tests/Unit/ArchitectureTest.php` enforces the shape):
 - Only `use AsFake, AsObject;` from `lorisleiva/laravel-actions` (never `AsAction`/`AsController`/`AsJob`/`AsCommand`/`AsListener`), not `final`, one public `handle()`. Call it everywhere as `X::run(...)`, never injected or resolved with `app()`.
-- Verbs: `Create`, `Update`, `Delete`, `Sync`, `Assign`, `Trigger`, `Dispatch`, `Run`, `Record`, `Complete`, `Fail`, `Finish`, `Apply`, `Verify`, `Merge`. No vague verbs (`Handle`, `Process`, `Save`, `Get`, `Check`) and no edge words (`Api`, `Livewire`, `Mcp`, `Job`, …).
+- Verbs: `Create`, `Update`, `Delete`, `Sync`, `Assign`, `Trigger`, `Dispatch`, `Run`, `Record`, `Complete`, `Fail`, `Finish`, `Apply`, `Verify`, `Merge`. No vague verbs (`Handle`, `Process`, `Save`, `Get`, `Check`) and no edge words (`Api`, `Web`, `Mcp`, `Job`, …).
 - Edges validate input, authorize, resolve the current organization and user, and translate the result (toasts, HTTP status, MCP text). Actions take an `Organization` and a `?int $triggeredByUserId` explicitly and return models, scalars or `readonly *Result` DTOs, never UI strings. They throw a `ValidationException` for input the user can fix, or a domain exception in `App\Exceptions\<Domain>\` for a state conflict.
 - Wrap multi-row writes in `DB::transaction()`, keep storage deletions outside it, and defer new side effects with `DB::afterCommit()`.
 - Never rename or move an `App\Jobs\*` class: queued payloads reference it. A job's `handle()` just calls the action.
@@ -278,8 +278,7 @@ An operation that more than one edge performs (Livewire, REST API, MCP, console/
 Routes are defined in `routes/web.php`:
 - Public: `/` (welcome page)
 - Authenticated: `/dashboard`, `/database-servers/*`, `/volumes/*`, `/snapshots`, `/settings/*`
-- Ported pages use controller routes with an explicit `use` per controller and array syntax (`Route::get('volumes', [VolumeController::class, 'index'])->name('volumes.index')`); new mutation routes are named `resource.method`
-- Pages not ported yet use `Route::livewire()` (e.g., `Route::livewire('dashboard', \App\Livewire\Dashboard::class)`)
+- Controller routes with an explicit `use` per controller and array syntax (`Route::get('volumes', [VolumeController::class, 'index'])->name('volumes.index')`); mutation routes are named `resource.method`
 
 ## Development Workflow
 
@@ -357,14 +356,14 @@ Authorization is built on [silber/bouncer](https://github.com/JosephSilber/bounc
 - **Direct user abilities**: the user form (`resources/js/components/user/user-form.tsx`, saved through `UserController` and `CreateUserAction` / `UpdateUserAction`) can grant abilities to a user *on top of* their role, per-org, via `SyncUserAbilitiesAction` (stored as user-scoped rows in `permissions`; read with `User::directAbilitiesIn($org)`). These are additive — effective abilities = role abilities + direct abilities. Setting them requires the `manage-users` ability (the requests' `abilities()` accessor in `App\Http\Requests\Web\User\Concerns\SavesUser` returns null without it, so the actions leave them untouched; the page's `can.manageAbilities` shows the toggle grid). This is deliberate: a `manage-users` holder can already reach every catalogue ability by assigning the Admin role, so granting direct abilities — including to themselves — adds no privilege beyond that. Granting `super_admin` stays separately gated (only a super admin's request passes the flag; the checkbox shows on `can.superAdmin`), and the accepted self-escalation is documented in `docs/user-guide/permissions.md` and locked by a test in `tests/Feature/Web/User/UserControllerTest.php`. The toggle grid is the shared React `AbilityToggles` (`resources/js/components/ability-toggles.tsx`, groups from `AbilityResource::groups()`); the Roles screen uses it too.
 - **Role helpers on `User`**: `roleNameIn($org)` / `roleNamesIn($org)` (role names assigned in an org), `isAdmin()` (super admin or org `admin`), `isDemo()` (demo mode is enabled **and** the email is `User::DEMO_EMAIL` — not a role). There is no `roleIn()`/`canOperate()` — check the specific ability instead.
 - **Demo mode**: when `app.demo_mode` is on, `DemoModeMiddleware` lazily creates the demo user (`User::DEMO_EMAIL`, a fixed const) and a custom (not built-in) **`demo`** role granting operate-restores, delete-snapshots and download-snapshots, and assigns that role to the user. `User::isDemo()` keys off demo-mode + that email, independent of roles. The demo user is read-only on config (the `demo.readonly` route middleware, `BlockDemoWrites`, answers their saves with a `demo_notice`) but **can run backups/restores** because those policies grant `$user->isDemo() || $user->can(...)` (`DatabaseServerPolicy@backup/@restore`, `RestorePolicy@create/update/delete/run`). Its snapshot deletes are a no-op, decided at the edges: the Snapshots page shows a demo toast, and the API answers with the count it would have deleted without calling `DispatchSnapshotDeletionAction`. It's also blocked from profile/password/2FA settings by the middleware.
-- **Testing authorization (by ability, never role)**: roles are runtime-editable, so permission tests **actor and name by ability, never role**. Three `UserFactory` actors, all on a no-grant `viewer` baseline + per-org direct abilities: `withAbilities([X])` proves X is *sufficient* (happy path); `withAllAbilitiesExcept(X)` proves X is *necessary* (deny case — holds every other ability and is still forbidden, far stronger than an empty grant); `withAbilities([])` is the zero-ability actor for pure-view tests (viewing needs no ability). Cover each guarded boundary (Livewire / HTTP / API) with an allow + deny pair **named for the ability** — e.g. `manage-volumes allows …` / `without manage-volumes, … is forbidden` — never `org admin can …`. Don't gate permission tests on `->viewer()` / `->create(['role' => …])`; role/super-admin helpers remain only for super-admin-scoped screens (organizations/auth/roles, `isAdmin`/`isSuperAdmin`), demo behaviour (`isDemo`), and the role→ability seed guardrail `RoleAbilityMatrixTest`. A test that 422s on validation before `authorize()` needs no specific actor.
+- **Testing authorization (by ability, never role)**: roles are runtime-editable, so permission tests **actor and name by ability, never role**. Three `UserFactory` actors, all on a no-grant `viewer` baseline + per-org direct abilities: `withAbilities([X])` proves X is *sufficient* (happy path); `withAllAbilitiesExcept(X)` proves X is *necessary* (deny case — holds every other ability and is still forbidden, far stronger than an empty grant); `withAbilities([])` is the zero-ability actor for pure-view tests (viewing needs no ability). Cover each guarded boundary (web / API / MCP) with an allow + deny pair **named for the ability** — e.g. `manage-volumes allows …` / `without manage-volumes, … is forbidden` — never `org admin can …`. Don't gate permission tests on `->viewer()` / `->create(['role' => …])`; role/super-admin helpers remain only for super-admin-scoped screens (organizations/auth/roles, `isAdmin`/`isSuperAdmin`), demo behaviour (`isDemo`), and the role→ability seed guardrail `RoleAbilityMatrixTest`. A test that 422s on validation before `authorize()` needs no specific actor.
 - **ULID gotcha**: `users.id` is a BIGINT, but the Bouncer *scope* is an `Organization` ULID, so the `scope` columns in the published Bouncer migration are `string(26)` (see `database/migrations/*_create_bouncer_tables.php`). The column carries the org id on `assigned_roles` and stays null on the global roles/abilities rows; `roles.name` is uniquely indexed (global). The user/role entity morphs stay BIGINT.
-- **Important**: do **not** register a custom `App\Models\Role` extending Bouncer's model — it breaks Livewire v4 component hydration. Use Bouncer's `Role` directly; PHPStan column/property errors for it (including `built_in`) are ignored via `phpstan.neon`.
+- **Important**: do **not** register a custom `App\Models\Role` extending Bouncer's model: Bouncer's `Role` is used directly everywhere (policies, actions, Web resources); PHPStan column/property errors for it (including `built_in`) are ignored via `phpstan.neon`.
 - **Extension points (not yet implemented)**: resource-scoped abilities (`->to('manage', $backup)`) — the object morph columns are already widened to string for this.
 
 ### Frontend (Inertia + React)
 
-The `inertia-frontend` skill is the reference (where things live, kit, hooks, forms, tests, and the checklist for porting a Livewire domain). The rules that apply everywhere:
+The `inertia-frontend` skill is the reference (where things live, kit, hooks, forms, tests). The rules that apply everywhere:
 
 - **Controllers** (`App\Http\Controllers\Web\<Domain>`) expose only resource methods or `__invoke`, resolve a form request, call one action or query, and return `Inertia::render('<domain>/<method>', …)` or a redirect with a toast (`App\Http\Toast::success(__('…'))`). A non-CRUD verb is its own noun controller (`VolumeConnectionTestController@store`). `tests/Unit/ArchitectureTest.php` enforces the shape.
 - **Form requests** (`App\Http\Requests\Web\<Domain>\(List|Show|Create|Update|Delete)…Request`) authorize through the existing policies and validate every input, index query parameters included (`ListsRecords`).
@@ -372,24 +371,7 @@ The `inertia-frontend` skill is the reference (where things live, kit, hooks, fo
 - **Pages** are named after the controller method (`VolumeController@index` → `volume/index`, enforced by `inertia.testing.ensure_pages_exist`) and export their `Props` type. Routes come from Wayfinder (`@/routes/…`, `@/actions/…`), never string URLs.
 - **Translations**: `__()` / `trans_choice()` from `@/lib/i18n` with a literal key, never at module scope; the string exporter scans TSX. Keep moved keys byte for byte.
 - **Tests**: edge tests in `tests/Feature/Web/<Domain>/<Controller>Test.php` (the happy path calls `exportPageFixture()`), React tests in `tests/js/` rendered from those fixtures. No browser tests.
-- **Coexistence** until the last Livewire page is gone: `resources/js/lib/inertia-pages.ts` lists the Inertia paths (the React sidebar links others with a full page load), the Blade sidebar links ported pages without `wire:navigate`, and `LeaveInertiaForLivewirePages` turns an Inertia visit's redirect to a Livewire page into a full page load.
 - **Demo mode** writes are blocked by the `demo.readonly` route middleware (`BlockDemoWrites`), which answers with `back()` and the demo notice toast.
-
-### Working with Livewire Components (pages not ported yet)
-
-- Public properties are automatically bound to views
-- Use `#[Validate]` attributes or Form objects for validation
-- Call `$this->validate()` before processing data
-- Feedback messages use `App\Traits\Toast` (`$this->success(...)`, `$this->error(...)`), never `Mary\Traits\Toast`, whose public helpers become client-callable actions. See the `mary-ui` skill.
-- Return `$this->redirect()` with `navigate: true` for SPA-like navigation
-- Blade files contain only view markup; all PHP logic is in component classes
-
-### Working with Mary UI Components
-
-The `mary-ui` skill is the reference (props per installed version, patterns, gotchas). The rules that apply to every view:
-
-- Translated attributes use `:attr` bindings (`:label="__('Host')"`), never `label="{{ __('Host') }}"`, which double-encodes (see "Avoiding HTML Encoding Artifacts" below).
-- Every `<x-button>` / `<x-menu-item>` whose `wire:click` calls a method takes the bare `spinner` prop; a `$set('x', …)` / `$toggle('x')` click takes `spinner="x"` instead. The skill covers submit buttons and the other cases.
 
 ### Resource Index Pages
 
@@ -417,7 +399,7 @@ The API key is read from `.env.local` in the main checkout (gitignored, one `ANT
 
 #### Strings the exporter cannot see
 
-`#[Title('...')]` attributes cannot hold a `__()` call, so the layouts translate `$title` at render time and the title strings are listed in `lang/persistent-strings.json`. Anything else built dynamically belongs in that file too.
+The exporter scans `__()` / `trans_choice()` calls with a literal key in PHP and TSX. A string built at runtime (a key in a variable) is invisible to it: list it in `lang/persistent-strings.json`, or better, write the literal call where it is used.
 
 Deliberately **not** translated: API, CLI and MCP responses, backup/restore job-log lines, and enum `label()` values (see `docs/development/extending.md`).
 
@@ -431,27 +413,7 @@ All `__('...')` keys not present in a JSON file fall back to the key itself (Eng
 
 #### Avoiding HTML Encoding Artifacts
 
-Blade's `{{ }}` runs `htmlspecialchars()`, which encodes certain ASCII characters into HTML entities. This causes two types of issues:
-
-**In translation values** — use Unicode equivalents instead of these ASCII characters:
-
-| ASCII | Encoded as | Use instead | Example |
-|-------|-----------|-------------|---------|
-| `'` (U+0027) | `&#039;` | `'` (U+2019, right single quotation mark) | French: `l'application` |
-| `"` (U+0022) | `&quot;` | `«»` (U+00AB/U+00BB) or `""` (U+201C/U+201D) | French: `« auto »`, German: `„Wert"` |
-| `&` (U+0026) | `&amp;` | Rephrase to avoid, or use `et`/`und`/`y`/etc. | |
-
-This mostly affects languages that use apostrophes heavily (French, Italian, Catalan, Irish) and languages with special quotation mark conventions (German, French, Polish, etc.).
-
-**In Blade component attributes** — use `:attr` binding (dynamic syntax) instead of `{{ }}` interpolation when passing translated strings to component attributes. The `{{ }}` syntax double-encodes special characters because the component escapes the value again when rendering:
-
-```blade
-{{-- Bad: double-encodes & ' " in translated values --}}
-<x-header title="{{ __('Appearance & Language') }}" />
-
-{{-- Good: passes raw PHP value, component handles escaping once --}}
-<x-header :title="__('Appearance & Language')" />
-```
+React renders translated text as text, so `'`, `"` and `&` in a translation display as typed. Blade still renders the mail templates, and its `{{ }}` encodes those characters, so in translation values prefer the typographic forms anyway: `'` (U+2019) over `'`, `«»` or `""` over `"`, and a rephrasing over `&`. This mostly affects French, Italian and German.
 
 #### Technical Terms — Do Not Over-Translate
 
@@ -656,14 +618,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 # Laravel Wayfinder
 
 Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `@/actions/` (controllers) or `@/routes/` (named routes).
-
-=== livewire/core rules ===
-
-# Livewire
-
-- Livewire allows you to build dynamic, reactive interfaces in PHP without writing JavaScript.
-- You can use Alpine.js for client-side interactions instead of JavaScript frameworks.
-- Keep state server-side so the UI reflects it. Validate and authorize in actions as you would in HTTP requests.
 
 === pint/core rules ===
 

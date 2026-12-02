@@ -20,7 +20,7 @@ export function Pagination({ meta, only, onPage }: { meta: Paginated<unknown>['m
     const visit = { preserveState: true, preserveScroll: true, only, onPage };
 
     return (
-        <div className="mary-table-pagination">
+        <div className="table-pagination">
             <div className="mb-4 border-t-[length:var(--border)] border-t-base-content/5" />
             <nav aria-label={__('Pagination Navigation')} className="flex items-center justify-between px-2">
                 <div className="flex flex-1 justify-between sm:hidden">

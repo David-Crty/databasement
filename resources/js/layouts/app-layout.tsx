@@ -35,7 +35,6 @@ import { Toaster } from '@/components/ui/toaster';
 import { useSidebarCollapsed } from '@/hooks/use-sidebar-collapsed';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
-import { isInertiaPage } from '@/lib/inertia-pages';
 import { changelog, dashboard, logout } from '@/routes';
 import { index as agents } from '@/routes/agents';
 import { index as apiTokens } from '@/routes/api-tokens';
@@ -73,7 +72,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     };
 
     const item = (href: string, title: string, icon: typeof HomeIcon, extra: Partial<Parameters<typeof MenuItem>[0]> = {}) => (
-        <MenuItem title={title} icon={icon} href={href} external={!isInertiaPage(href)} active={isActive(href)} {...extra} />
+        <MenuItem title={title} icon={icon} href={href} active={isActive(href)} {...extra} />
     );
 
     const nav = props.nav;
@@ -118,8 +117,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             className={cn(
                                 'flex h-screen flex-col overflow-x-hidden overflow-y-auto bg-base-100 !transition-all !duration-100 ease-out lg:bg-inherit',
                                 collapsed
-                                    ? 'w-[62px] [&_.display-when-collapsed]:!block [&_.hidden-when-collapsed]:!hidden [&_.mary-hideable]:!hidden [&>*_summary::after]:!hidden'
-                                    : 'w-[270px] [&_.display-when-collapsed]:!hidden [&_.hidden-when-collapsed]:!block [&_.mary-hideable]:!block [&>*_summary::after]:!block',
+                                    ? 'w-[62px] [&_.display-when-collapsed]:!block [&_.hidden-when-collapsed]:!hidden [&_.sidebar-hideable]:!hidden [&>*_summary::after]:!hidden'
+                                    : 'w-[270px] [&_.display-when-collapsed]:!hidden [&_.hidden-when-collapsed]:!block [&_.sidebar-hideable]:!block [&>*_summary::after]:!block',
                             )}
                         >
                             <div className="flex-1">
@@ -180,7 +179,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                                         onClick={() => router.post(logout.url())}
                                                     >
                                                         <PowerIcon className="h-5 w-5" aria-hidden="true" />
-                                                        <span className="mary-hideable">{__('Logout')}</span>
+                                                        <span className="sidebar-hideable">{__('Logout')}</span>
                                                     </button>
                                                 </li>
                                             </MenuSub>

@@ -10,7 +10,7 @@ export interface FieldProps {
 
 /**
  * The fieldset around a form control: legend, required mark, error and hint,
- * as Mary UI renders them.
+ * as the daisyUI `fieldset` lays them out.
  */
 export function Field({ label, hint, error, required, className, children }: FieldProps & { children: ReactNode }) {
     return (

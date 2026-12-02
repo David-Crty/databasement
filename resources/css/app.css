@@ -6,9 +6,6 @@
 }
 
 @source '../views';
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../vendor/robsontenorio/mary/src/View/Components/**/*.php';
-@source '../../vendor/masmerise/livewire-toaster/resources/views/*.blade.php';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -20,20 +17,10 @@
     }
 }
 
-/* Mary UI's pagination wrapper uses overflow-y-auto, which causes a brief
-   scrollbar flash during Livewire's DOM morph on page changes. */
-.mary-table-pagination > div:last-child {
-    overflow-y: visible;
-}
-
 /* daisyUI's bare .modal-box uses max-height: 100vh with no margin, which on
    mobile clips the close button and action row under the browser chrome. Use
    dvh + a 2rem buffer (1rem each side, ~matching the horizontal margin from
-   w-11/12) so spacing is symmetric. Remove once mary/pull/1091 lands. */
+   w-11/12) so spacing is symmetric. */
 .modal-box {
     max-height: calc(100dvh - 2rem);
-}
-
-[x-cloak] {
-    display: none !important;
 }

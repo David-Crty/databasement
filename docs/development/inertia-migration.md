@@ -1,6 +1,6 @@
 # Migrating the web UI from Livewire to Inertia + React
 
-Status: plan, not started. Written 2026-12-02 against `main` at `02bce013` (v1.11.0).
+Status: **done** on the `inertia` branch (all phases, 2026-12-02); the parity ledger was deleted in the last phase, as planned (see its history in git). Written 2026-12-02 against `main` at `02bce013` (v1.11.0).
 
 This document is the brief for the sessions that will execute the migration. It
 fixes the decisions, the target architecture, the testing strategy and the order

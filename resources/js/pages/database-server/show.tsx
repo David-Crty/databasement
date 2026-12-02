@@ -165,10 +165,7 @@ export default function DatabaseServerShow({ server, stats, notifications, conne
                                     onClick={() => actions.restore(target)}
                                 />
                             )}
-                            {/* The form is still a Livewire page: a full page load. */}
-                            {can.update && (
-                                <Button label={__('Edit')} icon={PencilIcon} href={edit.url(server.id)} external className="btn-primary btn-sm" />
-                            )}
+                            {can.update && <Button label={__('Edit')} icon={PencilIcon} href={edit.url(server.id)} className="btn-primary btn-sm" />}
                             {can.delete && (
                                 <Button
                                     icon={TrashIcon}
@@ -400,7 +397,6 @@ function BackupConfigurations({ server, canUpdate }: { server: ServerDetails; ca
                                 label={__('Add a backup configuration')}
                                 icon={PlusIcon}
                                 href={edit.url(server.id)}
-                                external
                                 className="btn-primary btn-sm"
                             />
                         )}

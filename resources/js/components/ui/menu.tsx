@@ -49,7 +49,7 @@ export function MenuItem({
     trailing,
     className,
 }: MenuItemProps) {
-    const classes = cn('my-0.5 px-4 py-1.5 whitespace-nowrap hover:text-inherit', active && 'mary-active-menu bg-base-300', className);
+    const classes = cn('my-0.5 px-4 py-1.5 whitespace-nowrap hover:text-inherit', active && 'current-menu-item bg-base-300', className);
     const content = (
         <>
             {Icon && (
@@ -57,7 +57,7 @@ export function MenuItem({
                     <Icon className={cn('mb-0.5 inline h-5 w-5 shrink-0', iconClassName)} aria-hidden="true" />
                 </span>
             )}
-            <span className="mary-hideable truncate whitespace-nowrap">
+            <span className="sidebar-hideable truncate whitespace-nowrap">
                 {title}
                 {badge !== undefined && badge !== null && <span className={cn('ms-1 badge badge-sm', badgeClassName)}>{badge}</span>}
             </span>
@@ -119,9 +119,9 @@ export function MenuSub({ title, icon: Icon, active = false, onToggle, children 
                     }}
                 >
                     {Icon && <Icon className="my-0.5 inline-flex h-5 w-5 shrink-0" aria-hidden="true" />}
-                    <span className="mary-hideable truncate whitespace-nowrap">{title}</span>
+                    <span className="sidebar-hideable truncate whitespace-nowrap">{title}</span>
                 </summary>
-                <ul className="mary-hideable">{children}</ul>
+                <ul className="sidebar-hideable">{children}</ul>
             </details>
         </li>
     );

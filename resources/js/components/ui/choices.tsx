@@ -20,7 +20,7 @@ interface ChoicesProps extends FieldProps {
 }
 
 /**
- * A searchable multiple select, as Mary's `choices-offline`: the picked
+ * A searchable multiple select: the picked
  * options as removable badges, and a filtered list under the search input.
  */
 export function Choices({ label, hint, error, required, className, options, value, onChange, placeholder, icon: Icon, append }: ChoicesProps) {

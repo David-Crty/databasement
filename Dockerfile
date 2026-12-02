@@ -6,7 +6,6 @@ USER 1000
 COPY --chown=1000:1000 . /app
 
 RUN composer install --dev --no-interaction --no-progress --no-suggest --optimize-autoloader
-RUN php artisan vendor:publish --force --tag=livewire:assets
 # The Vite build below has no PHP, so the typed route helpers are generated here.
 RUN php artisan wayfinder:generate --with-form --skip-database
 

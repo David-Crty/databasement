@@ -36,20 +36,6 @@ enum NotificationChannelType: string
         };
     }
 
-    public function icon(): string
-    {
-        return match ($this) {
-            self::Email => 'o-envelope',
-            self::Slack => 'o-chat-bubble-left-right',
-            self::Discord, self::DiscordWebhook => 'o-chat-bubble-oval-left',
-            self::Telegram => 'o-paper-airplane',
-            self::Pushover => 'o-device-phone-mobile',
-            self::Gotify => 'o-bell',
-            self::PushPlus => 'o-bell-alert',
-            self::Webhook => 'o-globe-alt',
-        };
-    }
-
     /**
      * Fields that should be encrypted when storing in the database.
      *

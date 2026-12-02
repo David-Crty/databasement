@@ -220,8 +220,7 @@ export default function DatabaseServerIndex({ servers, filters, options, notific
                 hasFilters={hasFilters}
                 onClear={clear}
             >
-                {/* The form is still a Livewire page: a full page load. */}
-                {can.create && <Button label={__('Add Server')} href={create.url()} external icon={PlusIcon} className="btn-primary btn-sm" />}
+                {can.create && <Button label={__('Add Server')} href={create.url()} icon={PlusIcon} className="btn-primary btn-sm" />}
             </FilteredIndexHeader>
 
             <Card shadow>
@@ -282,8 +281,7 @@ function RowActions({ server, actions }: { server: ServerRow; actions: ReturnTyp
                 )}
 
                 {(can.update || can.toggleBackups) && <MenuSeparator />}
-                {/* The form is still a Livewire page: a full page load. */}
-                {can.update && <MenuItem title={__('Edit')} icon={PencilIcon} href={edit.url(server.id)} external />}
+                {can.update && <MenuItem title={__('Edit')} icon={PencilIcon} href={edit.url(server.id)} />}
                 {can.toggleBackups && (
                     <MenuItem
                         title={server.backupsEnabled ? __('Disable Backup') : __('Enable Backup')}

@@ -21,7 +21,7 @@ export default function DatabaseServerCreate(props: Props) {
                 subtitle={__('Add a new database server to manage backups')}
                 separator
                 className="mb-6"
-                actions={<Button label={__('Back')} href={index.url()} external icon={ArrowLeftIcon} className="btn-ghost" />}
+                actions={<Button label={__('Back')} href={index.url()} icon={ArrowLeftIcon} className="btn-ghost" />}
             />
             <ServerForm options={props} action={store()} submitLabel={__('Create Database Server')} />
         </>

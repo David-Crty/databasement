@@ -19,7 +19,7 @@ interface TabsProps<V extends string> {
 }
 
 /**
- * daisyUI bordered tabs, as Mary's `<x-tabs>` renders them; only the selected
+ * daisyUI bordered tabs, with the daisyUI `tabs-border` classes; only the selected
  * panel is mounted.
  */
 export function Tabs<V extends string>({ tabs, value, onChange, labelClassName, className }: TabsProps<V>) {

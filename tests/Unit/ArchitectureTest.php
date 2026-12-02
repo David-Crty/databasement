@@ -39,11 +39,9 @@ arch('actions are not final, so they can be mocked')
 arch('actions do not depend on an edge or on request context')
     ->expect('App\Actions')
     ->not->toUse([
-        'App\Livewire',
         'App\Http',
         'App\Mcp',
         'App\Console',
-        'Livewire',
         'Inertia',
         'Laravel\Mcp',
         'Illuminate\Http\Request',
@@ -59,10 +57,11 @@ arch('actions do not depend on an edge or on request context')
 
 // Not an arch() rule: resolving App\Services' dependencies loads the Azure SDK,
 // whose PHP 8.4 deprecations would be reported on every run.
-test('only edges depend on Livewire', function () {
-    $offenders = collect(['Actions', 'Services', 'Jobs', 'Mcp', 'Console', 'Models', 'Http'])
-        ->flatMap(fn (string $directory) => (new Filesystem)->allFiles(dirname(__DIR__, 2)."/app/{$directory}"))
-        ->filter(fn (SplFileInfo $file) => preg_match('/\\\\?App\\\\Livewire\\\\/', $file->getContents()) === 1)
+test('nothing depends on Livewire or Mary UI any more', function () {
+    $offenders = collect(['app', 'routes', 'config', 'resources/views', 'tests'])
+        ->flatMap(fn (string $directory) => (new Filesystem)->allFiles(dirname(__DIR__, 2)."/{$directory}"))
+        ->reject(fn (SplFileInfo $file) => $file->getRealPath() === __FILE__)
+        ->filter(fn (SplFileInfo $file) => preg_match('/\\\\?(Livewire|Mary)\\\\|<livewire:|wire:(model|click|navigate)|<x-mary-/', $file->getContents()) === 1)
         ->map(fn (SplFileInfo $file) => $file->getRelativePathname())
         ->values();
 

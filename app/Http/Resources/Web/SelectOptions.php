@@ -4,7 +4,7 @@ namespace App\Http\Resources\Web;
 
 /**
  * The `{value, label}` options of the kit's Select, from the `{id, name}`
- * lists the models and enums build for Mary UI (`toSelectOptions()`).
+ * lists the models and enums build (`toSelectOptions()`).
  */
 class SelectOptions
 {

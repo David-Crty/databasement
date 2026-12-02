@@ -61,19 +61,6 @@ enum VolumeType: string
         };
     }
 
-    public function icon(): string
-    {
-        return match ($this) {
-            self::LOCAL => 'o-folder',
-            self::S3 => 'o-cloud',
-            self::SFTP => 'o-lock-closed',
-            self::FTP => 'o-arrow-up-tray',
-            self::AZURE => 'o-server-stack',
-            self::SMB => 'o-server',
-            self::GDRIVE => 'o-cloud-arrow-up',
-        };
-    }
-
     /**
      * Get the config connector class for this volume type.
      *

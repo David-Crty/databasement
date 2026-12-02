@@ -33,7 +33,7 @@ export function showToast(toast: Toast): void {
 
 /**
  * One toast at a time, at the bottom, with a progress bar that pauses on hover,
- * as Mary UI's toaster did.
+ * like the toaster the app always had.
  */
 export function Toaster() {
     const [toast, setToast] = useState<(Toast & { key: number }) | null>(null);

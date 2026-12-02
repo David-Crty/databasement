@@ -24,7 +24,7 @@ export default function DatabaseServerEdit({ server, returnUrl, ...options }: Pr
                 subtitle={__('Update your database server configuration')}
                 separator
                 className="mb-6"
-                actions={<Button label={__('Back')} href={returnUrl} external icon={ArrowLeftIcon} className="btn-ghost" />}
+                actions={<Button label={__('Back')} href={returnUrl} icon={ArrowLeftIcon} className="btn-ghost" />}
             />
             <ServerForm
                 options={options}

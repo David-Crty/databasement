@@ -97,10 +97,10 @@ test-sequential: ## Run all tests sequentially (for debugging)
 #
 # DELIBERATELY NOT wired into `make test`, the pre-commit hook, or CI. On this
 # codebase the recorded graph only carries test edges for 177 of 291 app/ files;
-# app/Livewire is almost entirely missing (2 of 70 files have edges), so edits
-# there replay green instead of running the tests that cover them. Verified by
-# deleting an authorize() call from a Livewire component: TIA reported 1487
-# passed while the full suite failed. Treat TIA output as a hint, never a gate.
+# the web edge was almost entirely missing when this was measured (2 of its 70
+# files had edges), so edits there replay green instead of running
+# the tests that cover them. Verified by deleting an authorize() call from a
+# component: TIA reported 1487 passed while the full suite failed. Treat TIA output as a hint, never a gate.
 #
 # `php artisan test` rejects --tia (Collision does not forward the option), so
 # these targets invoke vendor/bin/pest directly.

@@ -12,7 +12,7 @@ export function OutdatedAgentsPopover({ agents, serverVersion }: { agents: Outda
     const title = trans_choice(':count agent needs an update|:count agents need an update', agents.length);
 
     return (
-        <span className="mary-hideable absolute top-1/2 right-3 -translate-y-1/2">
+        <span className="sidebar-hideable absolute top-1/2 right-3 -translate-y-1/2">
             <Popover
                 trigger={<ExclamationTriangleIcon className="h-4 w-4 text-warning" aria-hidden="true" />}
                 label={title}

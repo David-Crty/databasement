@@ -1,19 +1,17 @@
 ---
 name: inertia-frontend
 description: >-
-  This repo's Inertia 3 + React 19 + TypeScript web UI (daisyUI 5 / Tailwind 4, no Mary UI). Use
+  This repo's Inertia 3 + React 19 + TypeScript web UI (daisyUI 5 / Tailwind 4). Use
   whenever writing or changing a page, a web controller, a web form request or a Web resource,
   anything under resources/js, or a test under tests/Feature/Web or tests/js. Covers where things
   live, the kit components, the hooks (useIndexFilters, useJsonAction), forms and validation
-  feedback, permissions as props, toasts, translations, fixtures and the testing rules. Also the
-  playbook for porting a Livewire page during the migration (docs/development/inertia-migration.md).
+  feedback, permissions as props, toasts, translations, fixtures and the testing rules, and the
+  checklist for adding a page.
 ---
 
 # Inertia + React in Databasement
 
-The plan and its decisions are in `docs/development/inertia-migration.md`; the parity record of
-ported tests is `docs/development/inertia-migration-ledger.md`. The Volumes domain is the complete
-reference: copy it before inventing anything.
+The Volumes domain is the complete, small reference: copy it before inventing anything.
 
 | Piece | Reference |
 |---|---|
@@ -92,17 +90,15 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   focus details), `Tabs` (`tabs: {value, label, icon, content}[]`), `Collapse` (`<details>`, opened by
   `surfaceValidationErrors`, `onToggle`), `Menu*`, `Dropdown` (a row's actions menu: icon button + `MenuItem`s, portalled so a
   table does not clip it), `Choices` (searchable multiple choice, `append` for joined buttons), `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
-  modelled on the Mary component it replaces (same daisyUI classes); read the Mary source in
-  `vendor/robsontenorio/mary/src/View/Components/` for the markup.
+  from daisyUI's own classes and markup (https://daisyui.com/components/), typed and accessible.
 - **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,
   `ConnectionTest`, `CopyButton`, `CopyInput` (read-only value + copy, `multiline` for commands,
   `copiedToast`), `VolumeTypeBadge`, `AbilityBadges` / `AbilityToggles` (fed by
   `AbilityResource::badges()` / `::groups()`), `AgentStatusIndicator`, `UserStatusBadge`,
   `InputOtp` (one box per digit, paste fills all), `AuthHeading`, `CardHeading` (card title, docs link,
   actions), `JobStatusIndicator`, `DatabaseTypeIcon`, `useCronDescription` (a cron expression in words
-  while typed), … The 33 Blade components in
-  `resources/views/components` map to React components of the same name.
-- **Icons**: `@heroicons/react/24/outline` (Mary `o-`) or `/24/solid` (`s-`), imported per icon and
+  while typed), … Look in `resources/js/components` before writing one.
+- **Icons**: `@heroicons/react/24/outline` (the default) or `/24/solid`, imported per icon and
   passed by reference (`icon={TrashIcon}`). No name-to-icon registry. Brand/devicon SVGs:
   `import svg from '../../svg/devicons/x.svg?raw'` + `<SvgIcon svg={svg} />`.
 - **Index pages**: `useIndexFilters(filters, ['rows-prop'])` gives `values`, `set`, `sort`,
@@ -111,7 +107,7 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `rowClassName`, `selection` (row checkboxes), `tableClassName` and per column `cellClassName` (responsive hiding); `Pagination` takes `onPage` for a list read as JSON.
 - **Polling**: `usePoll(ms, { only: ['rows-prop'] })`; stop it (`stop()`/`start()`) while the user edits
   in place. The edge test asserts `reloadOnly([...])`, and every other prop of the page is a closure.
-- **Deferred cards** (expensive props off the first paint, Livewire's `#[Lazy]`): the controller wraps
+- **Deferred cards** (expensive props off the first paint): the controller wraps
   them in `Inertia::defer(fn () => …, 'group')` (one group per row of cards that load together),
   the page types them optional (`snapshots?: SnapshotStats`) and renders each in
   `<Deferred data="snapshots" fallback={<LazyPlaceholder type="stats" />}>{props.snapshots && …}</Deferred>`
@@ -154,12 +150,8 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 - **Routes**: Wayfinder only (`import { edit } from '@/routes/volumes'`, `edit.url(id)`;
   `import { store } from '@/actions/App/Http/Controllers/Web/…'`), never a string URL.
   `make wayfinder` regenerates them (gitignored).
-- **Coexistence**: until every page is ported, `lib/inertia-pages.ts` lists the Inertia paths; the
-  sidebar links anything else with a full page load. When a domain is ported, add its paths there (`INERTIA_EXACT_PATHS` for a path whose sub-pages are still Livewire)
-  and drop `wire:navigate` from its links in `resources/views/layouts/app.blade.php`. A `<Link>`
-  (or `Button href`) to a page still on Livewire breaks: use `external`. A server redirect from an
-  Inertia visit to a Livewire page is turned into a full page load by
-  `LeaveInertiaForLivewirePages`, so controllers just `to_route(...)`.
+- **Non-Inertia destinations** (snapshot downloads, Adminer, API docs, OAuth redirects, external sites)
+  are plain links: `Button` with `external` or `newTab`, never `<Link>`.
 
 ## Translations
 
@@ -188,14 +180,13 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `sentJson()` from `@tests/fake-http`. jsdom has no CSS: assert roles, text, attributes.
 - `make lint-js types-js test-js` (also in `make pre-commit` and the hook).
 
-## Porting a Livewire domain (checklist)
+## Adding a page (checklist)
 
-1. Read the Livewire classes, views and tests of the domain, and the matching rows of the ledger.
-2. Controller(s), requests, Web resources; routes keep URL and name.
-3. Pages and components; reuse the kit, extract on the second use.
-4. Edge tests replace the Livewire tests (move, don't duplicate); React tests from fixtures.
-5. Delete the Livewire classes, Blade views and Livewire tests of the domain.
-6. Add the paths to `lib/inertia-pages.ts`; drop `wire:navigate` on their Blade links.
-7. Fill the ledger rows; `make check-translation` shows no removed key; correct the Livewire
-   statements of `CLAUDE.md` about this domain.
-8. Look at the page in a browser (light and dark, narrow viewport, French).
+1. A noun controller with resource methods, one form request per endpoint, Web resources for the props.
+2. The route keeps the `resource.method` naming; `make wayfinder`.
+3. The page in `resources/js/pages/<domain>/<method>.tsx` exporting `Props`; reuse the kit, extract on
+   the second use.
+4. The edge test (with `exportPageFixture` on the happy path) and the React test from the fixture.
+5. `make check-translation`: new keys are expected, a removed one is a lost translation. Run
+   `make update-translation` for the new ones.
+6. Look at the page in a browser (light and dark, narrow viewport, French).

@@ -186,7 +186,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('api-tokens.destroy');
 });
 
-// Snapshot download - dedicated route to avoid Livewire OOM on large files
+// Snapshot download - a plain route that streams the file
 Route::middleware(['auth'])->group(function () {
     Route::get('snapshots/{snapshot}/download', \App\Http\Controllers\Web\SnapshotDownloadController::class)
         ->name('snapshots.download');

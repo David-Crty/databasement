@@ -4,16 +4,17 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
 
-// PHP runs in Docker while npm runs on the host, so Wayfinder generation goes
-// through the container: the Makefile passes its own artisan command (which
-// also handles worktrees). The Docker image and the CI front-end job get the
+// Wayfinder generation shells out to artisan. In development PHP runs in
+// Docker while npm runs on the host, so the Makefile passes the container's
+// artisan command (worktree-aware) as PHP_ARTISAN; a native install uses its
+// own `php artisan`. The Docker image and the CI front-end job get the
 // generated files from a PHP stage and set SKIP_WAYFINDER.
-const artisan = process.env.PHP_ARTISAN ?? 'docker compose exec --user application -T app php artisan';
+const artisan = process.env.PHP_ARTISAN ?? 'php artisan';
 
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/app.tsx', 'resources/css/adminer.css'],
+            input: ['resources/css/app.css', 'resources/js/app.tsx', 'resources/css/adminer.css'],
             refresh: true,
         }),
         react(),

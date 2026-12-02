@@ -18,14 +18,13 @@
         "mcp-development",
         "socialite-development",
         "wayfinder-development",
-        "livewire-development",
         "ai-sdk-development",
         "pest-testing",
+        "inertia-react-development",
         "tailwindcss-development",
         "pest-plugin-agent",
         "changelog",
         "inertia-frontend",
-        "mary-ui",
         "release-issues",
         "worktree-development"
     ]

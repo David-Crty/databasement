@@ -221,7 +221,7 @@ export function ServerForm({ options, action, submitLabel, server, returnUrl = '
             {showConfigurations && <NotificationsSection {...section} step={data.backups_enabled ? 4 : 3} channels={options.notificationChannels} />}
 
             <div className="flex flex-col-reverse items-center justify-end gap-3 pt-4 sm:flex-row">
-                <Button className="w-full btn-ghost sm:w-auto" href={index.url()} external label={__('Cancel')} />
+                <Button className="w-full btn-ghost sm:w-auto" href={index.url()} label={__('Cancel')} />
                 <Button type="submit" className="w-full btn-primary sm:w-auto" icon={CheckIcon} loading={form.processing} label={submitLabel} />
             </div>
         </form>
