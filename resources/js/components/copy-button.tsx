@@ -9,13 +9,23 @@ import { __ } from '@/lib/i18n';
 /**
  * Copies `text` and confirms with a toast. Uses copy-to-clipboard rather than
  * the Clipboard API, which needs a secure context and many installs are on
- * plain HTTP.
+ * plain HTTP. `iconOnly` shows the label as a tooltip.
  */
-export function CopyButton({ text, label = __('Copy'), className }: { text: string; label?: string; className?: string }) {
+export function CopyButton({
+    text,
+    label = __('Copy'),
+    iconOnly = false,
+    className,
+}: {
+    text: string;
+    label?: string;
+    iconOnly?: boolean;
+    className?: string;
+}) {
     return (
         <Button
             icon={ClipboardDocumentIcon}
-            label={label}
+            {...(iconOnly ? { tooltip: label, 'aria-label': label } : { label })}
             className={cn('btn-ghost btn-xs', className)}
             onClick={() => {
                 copy(text);
