@@ -375,7 +375,7 @@ The `inertia-frontend` skill is the reference (where things live, kit, hooks, fo
 - **Pages** are named after the controller method (`VolumeController@index` → `volume/index`, enforced by `inertia.testing.ensure_pages_exist`) and export their `Props` type. Routes come from Wayfinder (`@/routes/…`, `@/actions/…`), never string URLs.
 - **Translations**: `__()` / `trans_choice()` from `@/lib/i18n` with a literal key, never at module scope; the string exporter scans TSX. Keep moved keys byte for byte.
 - **Tests**: edge tests in `tests/Feature/Web/<Domain>/<Controller>Test.php` (the happy path calls `exportPageFixture()`), React tests in `tests/js/` rendered from those fixtures. No browser tests.
-- **Coexistence** until the last Livewire page is gone: `resources/js/lib/inertia-pages.ts` lists the Inertia paths (the React sidebar links others with a full page load), and the Blade sidebar links ported pages without `wire:navigate`.
+- **Coexistence** until the last Livewire page is gone: `resources/js/lib/inertia-pages.ts` lists the Inertia paths (the React sidebar links others with a full page load), the Blade sidebar links ported pages without `wire:navigate`, and `LeaveInertiaForLivewirePages` turns an Inertia visit's redirect to a Livewire page into a full page load.
 - **Demo mode** writes are blocked by the `demo.readonly` route middleware (`BlockDemoWrites`), which answers with `back()` and the demo notice toast.
 
 ### Working with Livewire Components (pages not ported yet)

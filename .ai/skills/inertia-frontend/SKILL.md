@@ -103,7 +103,9 @@ Only page components go under `resources/js/pages`: the page resolver globs that
 - **Coexistence**: until every page is ported, `lib/inertia-pages.ts` lists the Inertia paths; the
   sidebar links anything else with a full page load. When a domain is ported, add its paths there
   and drop `wire:navigate` from its links in `resources/views/layouts/app.blade.php`. A `<Link>`
-  (or `Button href`) to a page still on Livewire breaks: use `external`.
+  (or `Button href`) to a page still on Livewire breaks: use `external`. A server redirect from an
+  Inertia visit to a Livewire page is turned into a full page load by
+  `LeaveInertiaForLivewirePages`, so controllers just `to_route(...)`.
 
 ## Translations
 

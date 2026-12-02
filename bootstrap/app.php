@@ -87,6 +87,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\ScopeBouncer::class,
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
+            \App\Http\Middleware\LeaveInertiaForLivewirePages::class,
         ]);
         $middleware->api(prepend: [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
