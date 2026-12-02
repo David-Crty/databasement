@@ -54,10 +54,10 @@ The volume system uses dynamic class resolution based on the type value. Use exi
 ### Files to Update
 
 **Core:**
-- `app/Enums/VolumeType.php` - Add enum case, update `label()`, `icon()`, `sensitiveFields()`, and the `configSummary()` match. All four `match ($this)` expressions have no `default` arm, so a missing case raises an `UnhandledMatchError` at runtime (and PHPStan flags it) — a useful checklist.
-- `app/Livewire/Volume/Connectors/{Type}Config.php` - Create class extending `BaseConfig`. `BaseConfig` is a thin abstract with only two static methods to implement: `defaultConfig()` (the initial config array) and `rules(string $prefix)` (validation, keyed `{$prefix}.{field}`, using `required_if:type,{value}` for required fields).
-- `app/Livewire/Volume/Form.php` - Add a `public array ${type}Config = [];` property. **Required** — the constructor seeds every type's config from `defaultConfig()` by looping over `VolumeType::cases()`, but Livewire only binds a property that is explicitly declared. Class resolution is dynamic; the property declaration is not.
-- `resources/views/livewire/volume/connectors/{type}-config.blade.php` - Create the form view. Resolved by convention from `{$form->type}-config` in `_form.blade.php` (there is no `viewName()`). Available vars: `$configPrefix`, `$readonly`, `$isEditing`. Use `<x-password>` with `:placeholder="$isEditing ? __('Leave blank to keep current') : ''"` for sensitive fields.
+- `app/Enums/VolumeType.php` - Add enum case, update `label()`, `description()`, `docsAnchor()`, `icon()`, `sensitiveFields()`, and the `configSummary()` match. These `match ($this)` expressions have no `default` arm, so a missing case raises an `UnhandledMatchError` at runtime (and PHPStan flags it) — a useful checklist.
+- `app/Support/VolumeConnectors/{Type}Config.php` - Create class extending `BaseConfig`, which has two static methods to implement: `defaultConfig()` (the initial config array, sent to the form as the type's defaults) and `rules(string $prefix)` (validation, keyed `{$prefix}.{field}`, using `required_if:type,{value}` for required fields). The web form requests and the REST API both validate through `VolumeType::configRules()`, which nests them under `config`.
+- `resources/js/components/volume/connectors/{type}.tsx` - The type's fields, a component taking `ConnectorProps`. Bind inputs with `textField(props, 'field')` / `checkboxField(props, 'field')` (pass `{ credential: true }` for a field in `credentialFields()`, so it stays editable on a locked volume), and use `<PasswordInput>` with `placeholder={props.editing ? __('Leave blank to keep current') : ''}` for sensitive fields.
+- `resources/js/components/volume/volume-form.tsx` - Add the component to `CONNECTORS`, and `resources/js/components/volume-type-icon.tsx` - add the type to `VolumeTypeValue` and `VOLUME_TYPE_ICONS`. TypeScript fails until both maps have the new type.
 - `app/Services/Backup/Filesystems/{Type}Filesystem.php` - Create class implementing `FilesystemInterface` (`handles(?string $type)` + `get(array $config)` returning a Flysystem `Filesystem`). Support both `root` (config/backup.php) and `prefix` (Volume DB) keys for the path prefix.
 - `app/Providers/AppServiceProvider.php` - Register the filesystem via `$provider->add(new {Type}Filesystem)` in the `FilesystemProvider` singleton.
 
@@ -66,9 +66,9 @@ The volume system uses dynamic class resolution based on the type value. Use exi
 
 **Tests & i18n:**
 - `database/factories/VolumeFactory.php` - Add a factory state method for the new type.
-- `tests/Feature/Volume/VolumeTest.php` - Add an entry to the `volume types` dataset (create/edit coverage).
+- `tests/Feature/Web/Volume/VolumeControllerTest.php` - Add an entry to the `volume types` dataset (create/edit coverage).
 - `tests/Feature/Services/VolumeConnectionTesterTest.php` - Add to the `remote volume types` dataset for remote types (the filesystem is mocked, so no live connection).
-- `lang/*.json` - Run `make update-translation` to pick up every new `__()` string in the connector view (see the Localization section in `CLAUDE.md`). Enum `label()` values are intentionally **not** translated.
+- `lang/*.json` - Run `make update-translation` to pick up every new `__()` string in the connector component (see the Localization section in `CLAUDE.md`). Enum `label()` values are intentionally **not** translated.
 
 **Optional:**
 - `composer.json` - Add the Flysystem adapter package if needed (`docker compose exec --user application -T app composer require league/flysystem-{adapter}`).
@@ -76,10 +76,10 @@ The volume system uses dynamic class resolution based on the type value. Use exi
 
 ### Architecture Notes
 
-- **Dynamic Resolution**: `VolumeType::configPropertyName()` returns `{type}Config` and `configClass()` resolves `{Type}Config` from the enum value via `ucfirst()` — no explicit class mappings needed. The one non-dynamic piece is the matching public property on `Volume\Form` (above).
+- **Dynamic Resolution**: `configClass()` resolves `{Type}Config` from the enum value via `ucfirst()` — no explicit class mappings needed on the PHP side.
 - **Sensitive Fields**: Fields in `sensitiveFields()` are automatically encrypted in the database, masked before browser serialization, and made optional on edit (blank = keep existing). Azure's `account_key` is an example.
 - **Connection Testing**: Works automatically via `FilesystemProvider`/`VolumeConnectionTester` (writes, reads back, deletes a temp file) once the filesystem implements `FilesystemInterface`.
-- **BaseConfig**: A minimal abstract declaring only `defaultConfig()` and `rules()`. It does not handle mounting or rendering; those live in `Volume\Form` and `_form.blade.php`.
+- **BaseConfig**: A minimal abstract declaring only `defaultConfig()` and `rules()`. Rendering lives in the React connector component; the form keeps one config per type while the user switches and sends only the chosen one.
 
 ---
 

@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Models\Snapshot;
 use App\Models\SnapshotFile;
 use App\Models\Volume;
 use App\Support\Formatters;
@@ -38,7 +39,8 @@ class VolumeQuery
     }
 
     /**
-     * Build query from manual parameters (for Livewire).
+     * The volumes index: search, sort and each volume's used storage and the
+     * number of snapshots that would be deleted with it.
      *
      * @return Builder<Volume>
      */
@@ -58,6 +60,13 @@ class VolumeQuery
                     ->fileExists()
                     ->join('snapshots', 'snapshot_files.snapshot_id', '=', 'snapshots.id');
             }], 'snapshots.file_size')
+            // Snapshots whose only copy lives on the volume: deleting the
+            // volume deletes them, snapshots with another copy survive.
+            ->addSelect(['exclusive_snapshots_count' => Snapshot::query()
+                ->selectRaw('count(*)')
+                ->whereHas('files', fn (Builder $files) => $files->whereColumn('snapshot_files.volume_id', 'volumes.id'))
+                ->whereDoesntHave('files', fn (Builder $files) => $files->whereColumn('snapshot_files.volume_id', '!=', 'volumes.id')),
+            ])
             ->when($search, function (Builder $query) use ($search) {
                 self::applySearch($query, $search);
             })

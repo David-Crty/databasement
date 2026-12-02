@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\Ability;
+use App\Http\Toast;
 use App\Models\ScheduledRestore;
 use App\Models\User;
 use App\Policies\RestorePolicy;
@@ -41,6 +42,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 use Laravel\Sanctum\PersonalAccessToken;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -127,6 +130,7 @@ class AppServiceProvider extends ServiceProvider
         $this->validateOAuthConfiguration();
         $this->registerBouncer();
         $this->configureApiRateLimiting();
+        $this->renderErrorsWithInertia();
 
         // Mary UI 2.9's <x-tab> references <x-mary-badge> internally, but its
         // service provider only registers the `mary-` internal alias for a fixed
@@ -350,5 +354,36 @@ class AppServiceProvider extends ServiceProvider
                 );
             }
         }
+    }
+
+    /**
+     * Page errors render the React error page, and an expired CSRF token on an
+     * Inertia visit sends the user back with a toast instead of a dead end.
+     * API, Livewire and JSON requests keep Laravel's responses, and so do
+     * server errors in debug mode, where the stack trace is the point.
+     */
+    private function renderErrorsWithInertia(): void
+    {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {
+            $request = $response->request;
+            $status = $response->statusCode();
+            $isInertia = $request->header('X-Inertia') !== null;
+
+            if ($request->is('api/*') || $request->hasHeader('X-Livewire') || ($request->expectsJson() && ! $isInertia)) {
+                return null;
+            }
+
+            if ($status === 419 && $isInertia) {
+                Toast::warning(__('The page expired, please try again.'));
+
+                return back();
+            }
+
+            if (! in_array($status, [403, 404, 500, 503], true) || ($status >= 500 && config('app.debug'))) {
+                return null;
+            }
+
+            return $response->render('error', ['status' => $status])->withSharedData();
+        });
     }
 }

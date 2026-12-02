@@ -6,13 +6,9 @@ use App\Livewire\DatabaseServer\Create as DatabaseServerCreate;
 use App\Livewire\DatabaseServer\Edit as DatabaseServerEdit;
 use App\Livewire\DatabaseServer\Index as DatabaseServerIndex;
 use App\Livewire\Snapshot\Index as SnapshotIndex;
-use App\Livewire\Volume\Create as VolumeCreate;
-use App\Livewire\Volume\Edit as VolumeEdit;
-use App\Livewire\Volume\Index as VolumeIndex;
 use App\Models\DatabaseServer;
 use App\Models\Snapshot;
 use App\Models\User;
-use App\Models\Volume;
 use Livewire\Livewire;
 use Silber\Bouncer\Database\Role;
 
@@ -73,48 +69,6 @@ test('demo user cannot delete database server', function () {
         ->assertForbidden();
 });
 
-// Volume restrictions
-test('demo user can view create volume page but cannot save', function () {
-    $this->actingAs($this->demoUser)
-        ->get(route('volumes.create'))
-        ->assertOk();
-
-    Livewire::actingAs($this->demoUser)
-        ->test(VolumeCreate::class)
-        ->set('form.name', 'Test Volume')
-        ->set('form.type', 'local')
-        ->set('form.path', '/tmp/backups')
-        ->call('save')
-        ->assertRedirect(route('volumes.index'))
-        ->assertSessionHas('demo_notice');
-});
-
-test('demo user can view edit volume page but cannot save', function () {
-    $volume = Volume::factory()->create();
-
-    // Demo user can view the edit page
-    $this->actingAs($this->demoUser)
-        ->get(route('volumes.edit', $volume))
-        ->assertOk();
-
-    // But attempting to save redirects with a demo notice
-    Livewire::actingAs($this->demoUser)
-        ->test(VolumeEdit::class, ['volume' => $volume])
-        ->set('form.name', 'Updated Volume')
-        ->call('save')
-        ->assertRedirect(route('volumes.index'))
-        ->assertSessionHas('demo_notice');
-});
-
-test('demo user cannot delete volume', function () {
-    $volume = Volume::factory()->create();
-
-    Livewire::actingAs($this->demoUser)
-        ->test(VolumeIndex::class)
-        ->call('confirmDelete', $volume->id)
-        ->assertForbidden();
-});
-
 // Snapshot deletion is a no-op for the demo user, whatever its role grants
 test('demo user deleting snapshots from the ui leaves them in place', function () {
     $snapshot = Snapshot::factory()->withFile()->create();
@@ -152,14 +106,6 @@ test('demo user can view database servers', function () {
     Livewire::actingAs($this->demoUser)
         ->test(DatabaseServerIndex::class)
         ->assertSee('Test Server');
-});
-
-test('demo user can view volumes', function () {
-    Volume::factory()->create(['name' => 'Test Volume']);
-
-    Livewire::actingAs($this->demoUser)
-        ->test(VolumeIndex::class)
-        ->assertSee('Test Volume');
 });
 
 test('demo user can trigger backup', function () {

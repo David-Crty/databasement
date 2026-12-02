@@ -1,0 +1,142 @@
+---
+name: inertia-frontend
+description: >-
+  This repo's Inertia 3 + React 19 + TypeScript web UI (daisyUI 5 / Tailwind 4, no Mary UI). Use
+  whenever writing or changing a page, a web controller, a web form request or a Web resource,
+  anything under resources/js, or a test under tests/Feature/Web or tests/js. Covers where things
+  live, the kit components, the hooks (useIndexFilters, useJsonAction), forms and validation
+  feedback, permissions as props, toasts, translations, fixtures and the testing rules. Also the
+  playbook for porting a Livewire page during the migration (docs/development/inertia-migration.md).
+---
+
+# Inertia + React in Databasement
+
+The plan and its decisions are in `docs/development/inertia-migration.md`; the parity record of
+ported tests is `docs/development/inertia-migration-ledger.md`. The Volumes domain is the complete
+reference: copy it before inventing anything.
+
+| Piece | Reference |
+|---|---|
+| Index page (search, sort, pagination, delete with confirmation) | `pages/volume/index.tsx`, `VolumeController@index`, `ListVolumesRequest` |
+| Create and edit form, type-dependent sub-forms, JSON "test" action | `components/volume/volume-form.tsx`, `components/volume/connectors/*` |
+| Edge tests | `tests/Feature/Web/Volume/*` |
+| Page tests | `tests/js/pages/volume/*` |
+
+## Where things live
+
+```
+app/Http/Controllers/Web/<Domain>/<Noun>Controller.php   resource methods or __invoke only
+app/Http/Requests/Web/<Domain>/(List|Show|Create|Update|Delete)<Noun>Request.php
+app/Http/Resources/Web/<Domain>/*Resource.php            extend WebResource (never the API resources)
+resources/js/pages/<domain>/<method>.tsx                  one per controller read method
+resources/js/components/ui/                               the kit (daisyUI classes, no domain knowledge)
+resources/js/components/<domain>/                         domain components used by one domain's pages
+resources/js/components/*.tsx                             app components shared by 2+ domains
+resources/js/hooks/, resources/js/lib/, resources/js/types/
+tests/Feature/Web/<Domain>/<Controller>Test.php           edge tests, one file per controller
+tests/js/pages/<domain>/*.test.tsx                        page tests (never under resources/js/pages)
+```
+
+Only page components go under `resources/js/pages`: the page resolver globs that directory.
+
+## Backend edge
+
+- **Controller**: resolve the form request, call one action or query, return a response. Reads
+  `Inertia::render('<domain>/<method>', [...])`; mutations `X::run(...)`, `Toast::success(__('…'))`
+  (`App\Http\Toast`), then `to_route(...)` or `back()`. No `abort`, no validation, no query building:
+  `tests/Unit/ArchitectureTest.php` enforces it.
+- **Non-CRUD verbs are noun controllers**: test a connection = `VolumeConnectionTestController@store`.
+- **Form requests**: `authorize()` delegates to the policy (`$this->user()->can('update', $this->volume())`);
+  `rules()` covers every input; typed accessors interpret it (`$request->name()`, `$request->config()`).
+  The create and edit pages share `Show<Noun>FormRequest`. Index pages `use ListsRecords`
+  (search, `sort` allow-list, `direction`, `page`; add filters through `filterValues()`).
+- **Props**: shaped by `App\Http\Resources\Web\*` classes extending `WebResource` (no `data`
+  wrapper). Paginated: `XResource::collection($paginator->withQueryString())` gives `{data, links,
+  meta}`; a plain list: `XResource::list($items)`. Every prop that costs a query is a closure.
+- **Permissions are booleans computed on the server**: page `can` (`can.create`) and per row
+  `can` (`can.update`, `can.delete`). The client never derives a permission. Every mutation
+  re-authorizes in its request. Shared navigation permissions live under `auth.can`, so a page's
+  `can` never shadows them.
+- **Display strings come from PHP** (`Formatters::humanDate`, `humanFileSize`,
+  `diffForHumans()`), so dates and sizes have one implementation.
+- **Secrets never go in props.** Edit forms blank them (`maskSensitiveFields`); a blank value keeps
+  the stored one. Values shown once travel as flash data.
+- **Demo mode**: put `->middleware('demo.readonly')` (`BlockDemoWrites`) on store/update routes the
+  demo user may open but not save.
+- **JSON endpoints** (a widget that needs server data without navigating): a session route
+  returning `response()->json(...)`, same controller and request rules. Validation fails with 422.
+- **Routes**: keep the existing URL and name; new mutations are `resource.method`
+  (`volumes.store`). An explicit `use` per controller in `routes/web.php`.
+- **Organization isolation**: route model binding runs after `SetCurrentOrganization`, so a foreign
+  `{volume}` is a 404. An id in the body (`volume_id`) is resolved with `Model::findOrFail()` inside
+  the request (the global scope applies). Test both.
+
+## Front end
+
+- **Pages** export `interface Props` (the fixture is checked against it) and set
+  `Page.layout = AppLayout`. Title with `<Head title={__('…')} />`.
+- **Kit** (`components/ui`): `Button` (`href` = Inertia `<Link>`; `external`/`newTab` = plain `<a>`),
+  `Input`, `PasswordInput`, `Checkbox`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal`
+  (native `<dialog>`), `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`,
+  `Menu*`, `Toaster`/`showToast`, `SvgIcon`, `Spinner`. Build a kit component when a page needs it,
+  modelled on the Mary component it replaces (same daisyUI classes); read the Mary source in
+  `vendor/robsontenorio/mary/src/View/Components/` for the markup.
+- **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,
+  `ConnectionTest`, `CopyButton`, `VolumeTypeBadge`, … The 33 Blade components in
+  `resources/views/components` map to React components of the same name.
+- **Icons**: `@heroicons/react/24/outline` (Mary `o-`) or `/24/solid` (`s-`), imported per icon and
+  passed by reference (`icon={TrashIcon}`). No name-to-icon registry. Brand/devicon SVGs:
+  `import svg from '../../svg/devicons/x.svg?raw'` + `<SvgIcon svg={svg} />`.
+- **Index pages**: `useIndexFilters(filters, ['rows-prop'])` gives `values`, `set`, `sort`,
+  `toggleSort`, `clear`; feed `DataTable` with `sort`/`onSort` and `only`.
+- **Forms**: `useForm` + `form.submit(wayfinderRoute(), { onError: surfaceValidationErrors })` for
+  forms with nested or dynamic state; Inertia `<Form>` is fine for flat ones. Errors are
+  `form.errors['config.bucket']`. Inputs get `error` and set `aria-invalid`.
+- **JSON calls**: `useJsonAction(Controller.store())` → `run(payload, { onSuccess, onError })`.
+- **Confirmations**: local state (`const [deleting, setDeleting] = useState<Row | null>(null)`) and
+  `ConfirmModal` / `DeleteConfirmationModal`; the visit uses the Wayfinder route of that row.
+- **Routes**: Wayfinder only (`import { edit } from '@/routes/volumes'`, `edit.url(id)`;
+  `import { store } from '@/actions/App/Http/Controllers/Web/…'`), never a string URL.
+  `make wayfinder` regenerates them (gitignored).
+- **Coexistence**: until every page is ported, `lib/inertia-pages.ts` lists the Inertia paths; the
+  sidebar links anything else with a full page load. When a domain is ported, add its paths there
+  and drop `wire:navigate` from its links in `resources/views/layouts/app.blade.php`. A `<Link>`
+  (or `Button href`) to a page still on Livewire breaks: use `external`.
+
+## Translations
+
+- `__('Exact English text', { name })` and `trans_choice('one|many', count)` from `@/lib/i18n`,
+  same semantics as Laravel. Keep every key **byte for byte** when moving it from Blade.
+- **The key must be a literal at the call site** (the exporter scans TSX). Never `__(variable)`,
+  and never call `__()` at module scope (translations load after modules): build option lists inside
+  a function or component.
+- Run `make check-translation` after deleting Blade: `git diff lang/en.json | grep '^-  '` must be
+  empty (a removed key is a lost translation).
+
+## Tests
+
+- **Edge test** (`tests/Feature/Web/<Domain>/<Controller>Test.php`): allow and deny pair per
+  ability (actors `withAbilities([...])` / `withAllAbilitiesExcept(...)`), organization isolation,
+  demo mode, `X::shouldRun()->withArgs(...)`, props with `assertInertia`, flash with
+  `assertInertiaFlash('toast.type', 'success')`, `assertSessionHasErrors` for page forms and
+  `assertJsonValidationErrors` for JSON endpoints, `reloadOnly` / `loadDeferredProps`.
+- **Fixtures**: the unmocked happy path of each page calls `exportPageFixture($response, 'variant')`.
+  `make fixtures` writes `tests/js/fixtures/<component>/<variant>.ts` (`satisfies Props`), so `tsc`
+  fails when PHP and TypeScript disagree.
+- **Page test** (`tests/js/pages/...`): `renderPage(Page, { props, shared, url })` from
+  `@tests/render-page` renders the page in its layout from a fixture, and returns `user` and the
+  `visit` spy (`router.visit`). Assert by role and label. JSON calls: `fakeHttp()` /
+  `sentJson()` from `@tests/fake-http`. jsdom has no CSS: assert roles, text, attributes.
+- `make lint-js types-js test-js` (also in `make pre-commit` and the hook).
+
+## Porting a Livewire domain (checklist)
+
+1. Read the Livewire classes, views and tests of the domain, and the matching rows of the ledger.
+2. Controller(s), requests, Web resources; routes keep URL and name.
+3. Pages and components; reuse the kit, extract on the second use.
+4. Edge tests replace the Livewire tests (move, don't duplicate); React tests from fixtures.
+5. Delete the Livewire classes, Blade views and Livewire tests of the domain.
+6. Add the paths to `lib/inertia-pages.ts`; drop `wire:navigate` on their Blade links.
+7. Fill the ledger rows; `make check-translation` shows no removed key; correct the Livewire
+   statements of `CLAUDE.md` about this domain.
+8. Look at the page in a browser (light and dark, narrow viewport, French).

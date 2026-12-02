@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Web\Changelog\ChangelogController;
+use App\Http\Controllers\Web\Organization\CurrentOrganizationController;
+use App\Http\Controllers\Web\Volume\VolumeConnectionTestController;
+use App\Http\Controllers\Web\Volume\VolumeController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -42,13 +46,15 @@ Route::middleware(['auth'])->group(function () {
     // Dashboard
     Route::livewire('dashboard', \App\Livewire\Dashboard::class)
         ->name('dashboard');
-    Route::livewire('changelog', \App\Livewire\Changelog::class)
+    Route::get('changelog', [ChangelogController::class, 'index'])
         ->name('changelog');
+    Route::put('current-organization', [CurrentOrganizationController::class, 'update'])
+        ->name('current-organization.update');
 
     // Index pages - viewable by all roles
     Route::livewire('database-servers', \App\Livewire\DatabaseServer\Index::class)
         ->name('database-servers.index');
-    Route::livewire('volumes', \App\Livewire\Volume\Index::class)
+    Route::get('volumes', [VolumeController::class, 'index'])
         ->name('volumes.index');
     Route::livewire('snapshots', \App\Livewire\Snapshot\Index::class)
         ->name('snapshots.index');
@@ -109,10 +115,20 @@ Route::middleware(['auth'])->group(function () {
         ->name('database-servers.edit');
 
     // Volumes
-    Route::livewire('volumes/create', \App\Livewire\Volume\Create::class)
+    Route::get('volumes/create', [VolumeController::class, 'create'])
         ->name('volumes.create');
-    Route::livewire('volumes/{volume}/edit', \App\Livewire\Volume\Edit::class)
+    Route::post('volumes', [VolumeController::class, 'store'])
+        ->middleware('demo.readonly')
+        ->name('volumes.store');
+    Route::get('volumes/{volume}/edit', [VolumeController::class, 'edit'])
         ->name('volumes.edit');
+    Route::put('volumes/{volume}', [VolumeController::class, 'update'])
+        ->middleware('demo.readonly')
+        ->name('volumes.update');
+    Route::delete('volumes/{volume}', [VolumeController::class, 'destroy'])
+        ->name('volumes.destroy');
+    Route::post('volume-connection-tests', [VolumeConnectionTestController::class, 'store'])
+        ->name('volume-connection-tests.store');
 
     // Agents
     Route::livewire('agents/create', \App\Livewire\Agent\Create::class)

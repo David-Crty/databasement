@@ -2,10 +2,11 @@
 
 use App\Livewire\VersionStatus;
 use App\Models\User;
+use App\Services\VersionInfo;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
-use Tests\Support\VersionStatusWithoutGit;
+use Tests\Support\VersionInfoWithoutGit;
 
 beforeEach(function () {
     config(['app.version' => null, 'app.commit_hash' => null]);
@@ -61,8 +62,10 @@ test('update available: shows pill and warning alert in modal', function () {
 test('no version or commit hash: shows plain link', function () {
     Http::fake(['api.github.com/*' => Http::response(['tag_name' => 'v1.2.0'])]);
 
+    app()->instance(VersionInfo::class, new VersionInfoWithoutGit);
+
     Livewire::actingAs(User::factory()->create())
-        ->test(VersionStatusWithoutGit::class)
+        ->test(VersionStatus::class)
         ->assertSet('appVersion', null)
         ->assertSet('appCommitHash', null)
         ->assertSee(__('How to update?'));

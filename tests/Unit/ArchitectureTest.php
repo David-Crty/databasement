@@ -44,6 +44,7 @@ arch('actions do not depend on an edge or on request context')
         'App\Mcp',
         'App\Console',
         'Livewire',
+        'Inertia',
         'Laravel\Mcp',
         'Illuminate\Http\Request',
         'Illuminate\Support\Facades\Auth',
@@ -63,6 +64,36 @@ test('only edges depend on Livewire', function () {
         ->flatMap(fn (string $directory) => (new Filesystem)->allFiles(dirname(__DIR__, 2)."/app/{$directory}"))
         ->filter(fn (SplFileInfo $file) => preg_match('/\\\\?App\\\\Livewire\\\\/', $file->getContents()) === 1)
         ->map(fn (SplFileInfo $file) => $file->getRelativePathname())
+        ->values();
+
+    expect($offenders)->toBeEmpty();
+});
+
+arch('web controllers expose only resource methods or __invoke')
+    ->expect('App\Http\Controllers\Web')
+    ->classes()
+    ->not->toHavePublicMethodsBesides(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy', '__invoke', 'callAction', 'middleware', 'getMiddleware'])
+    ->ignoring([
+        // Pre-Inertia controllers outside the page edge (probes, OAuth, Adminer, downloads).
+        'App\Http\Controllers\Web\HealthCheckController',
+        'App\Http\Controllers\Web\OAuthController',
+    ]);
+
+arch('web controllers leave validation and authorization to form requests')
+    ->expect('App\Http\Controllers\Web')
+    ->not->toUse(['abort', 'abort_if', 'abort_unless', 'validator', 'Illuminate\Support\Facades\Validator', 'Illuminate\Validation\ValidationException'])
+    ->ignoring([
+        'App\Http\Controllers\Web\HealthCheckController',
+        'App\Http\Controllers\Web\OAuthController',
+        'App\Http\Controllers\Web\AdminerController',
+        'App\Http\Controllers\Web\SnapshotDownloadController',
+    ]);
+
+test('web form requests are named after their endpoint', function () {
+    $offenders = collect((new Filesystem)->allFiles(dirname(__DIR__, 2).'/app/Http/Requests/Web'))
+        ->reject(fn (SplFileInfo $file) => str_contains($file->getRelativePath(), 'Concerns'))
+        ->map(fn (SplFileInfo $file) => $file->getFilenameWithoutExtension())
+        ->reject(fn (string $class) => preg_match('/^(List|Show|Create|Update|Delete)[A-Za-z]+Request$/', $class) === 1)
         ->values();
 
     expect($offenders)->toBeEmpty();

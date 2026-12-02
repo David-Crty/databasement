@@ -21,6 +21,7 @@
     }
 
     applyTheme();
+@if ($livewire ?? true)
 
     // Re-apply theme instantly when Livewire's DOM morph removes/changes data-theme
     new MutationObserver(function () {
@@ -30,4 +31,5 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     document.addEventListener('livewire:navigated', applyTheme);
+@endif
 </script>

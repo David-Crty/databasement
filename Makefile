@@ -1,4 +1,4 @@
-.PHONY: help install start update-translation check-translation test test-sequential test-mysql test-postgres test-filter test-filter-mysql test-filter-postgres test-coverage test-coverage-filter test-tia test-tia-baseline backup-test lint-check lint-fix lint migrate migrate-fresh migrate-fresh-seed db-seed setup clean import-db docs docs-build release
+.PHONY: wayfinder fixtures lint-js lint-js-fix types-js test-js help install start update-translation check-translation test test-sequential test-mysql test-postgres test-filter test-filter-mysql test-filter-postgres test-coverage test-coverage-filter test-tia test-tia-baseline backup-test lint-check lint-fix lint migrate migrate-fresh migrate-fresh-seed db-seed setup clean import-db docs docs-build release
 
 # Colors for output
 GREEN  := $(shell printf '\033[0;32m')
@@ -126,15 +126,41 @@ ide-helper: ## Regenerate _ide_helper_models.php (gitignored; consumed by PHPSta
 phpstan: ## Run PHPStan static analysis
 	$(PHP_EXEC) vendor/bin/phpstan analyse --memory-limit=1G
 
-pre-commit: lint-fix ide-helper phpstan test ## Run all pre-commit checks (lint, ide-helper, phpstan, tests)
+pre-commit: lint-fix ide-helper phpstan test lint-js types-js test-js ## Run all pre-commit checks (PHP and front end)
 
-##@ Assets
+##@ Front end
+
+# npm runs on the host and PHP in the container, so the Vite Wayfinder plugin
+# is given the container's artisan command (worktree-aware via PHP_EXEC).
+VITE_ENV := PHP_ARTISAN="$(PHP_ARTISAN)"
 
 build: ## Build production assets
-	$(NPM_EXEC) run build
+	$(VITE_ENV) $(NPM_EXEC) run build
 
 dev-assets: ## Start Vite dev server only
-	$(NPM_EXEC) run dev
+	$(VITE_ENV) $(NPM_EXEC) run dev
+
+wayfinder: ## Generate the typed route helpers (resources/js/actions, routes, wayfinder; gitignored)
+	$(PHP_ARTISAN) wayfinder:generate --with-form
+
+# The edge tests of the web controllers export each page's real props as typed
+# fixtures for the React tests (see exportPageFixture() in tests/Pest.php).
+fixtures: ## Generate the React page fixtures (tests/js/fixtures; gitignored)
+	rm -rf tests/js/fixtures
+	$(DOCKER_COMPOSE) exec --user application -T $(AGENT_ENV) -e EXPORT_PAGE_FIXTURES=1 -w $(PHP_WORKDIR) $(PHP_SERVICE) \
+		php artisan test --parallel tests/Feature/Web
+
+lint-js: ## ESLint and the Prettier check
+	$(NPM_EXEC) run lint
+
+lint-js-fix: ## Fix what ESLint and Prettier can
+	$(NPM_EXEC) run format
+
+types-js: wayfinder fixtures ## TypeScript check of the app and its tests (fixtures included)
+	$(NPM_EXEC) run types
+
+test-js: wayfinder fixtures ## Vitest with coverage (coverage/js)
+	$(NPM_EXEC) run test:coverage
 
 ##@ Documentation
 

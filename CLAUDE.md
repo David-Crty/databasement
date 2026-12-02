@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Laravel application for managing database server backups. It uses Livewire for reactive components and Mary UI (robsontenorio/mary, built on daisyUI and Tailwind CSS). The application allows users to register database servers (MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, Redis/Valkey), test connections, and manage backup configurations. See Boost's Foundational Context below for exact package versions.
+This is a Laravel application for managing database server backups. Its web UI is being migrated from Livewire + Mary UI to **Inertia 3 + React 19 + TypeScript** styled with daisyUI 5 / Tailwind 4 (see "Frontend (Inertia + React)" below and `docs/development/inertia-migration.md`): ported pages are React, the others are still Livewire with Mary UI (robsontenorio/mary). The application allows users to register database servers (MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, Redis/Valkey), test connections, and manage backup configurations. See Boost's Foundational Context below for exact package versions.
 
 ## Development Commands
 
@@ -144,10 +144,16 @@ make db-seed                # Run database seeders
 
 ### Asset Building
 ```bash
-npm run build           # Build production assets with Vite
-npm run dev             # Start Vite dev server for hot module replacement
-make build              # Alternative: build via Makefile
+make build              # Build production assets with Vite (Wayfinder generation goes through the container)
+make dev-assets         # Vite dev server
+make wayfinder          # Regenerate the typed route helpers (resources/js/actions, routes, wayfinder; gitignored)
+make fixtures           # Regenerate the React page fixtures from the web edge tests (tests/js/fixtures; gitignored)
+make lint-js            # ESLint + Prettier check (make lint-js-fix to fix)
+make types-js           # tsc on the app and its tests
+make test-js            # Vitest with coverage
 ```
+
+npm runs on the host. Use the `make` targets rather than bare `npm run build`: the Wayfinder Vite plugin shells out to `php artisan`, which only exists in the container, and the Makefile passes it the container's artisan command.
 
 ### Docker Services
 ```bash
@@ -195,10 +201,11 @@ This means agent mode requires zero database configuration.
 
 ### Application Structure
 
-**Livewire Components**: Class-based components for all interactive pages
+**Inertia pages** (ported): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Ported so far: Changelog, Volumes. See "Frontend (Inertia + React)".
+
+**Livewire Components** (not ported yet): Class-based components for the other interactive pages
 - `app/Livewire/DatabaseServer/*` - CRUD operations for database servers with connection testing
 - `app/Livewire/DatabaseServer/RestoreModal.php` - 3-step restore wizard (select source, snapshot, destination)
-- `app/Livewire/Volume/*` - CRUD operations for storage volumes
 - `app/Livewire/Snapshot/Index.php` - List and manage backup snapshots
 - `app/Livewire/Settings/*` - User settings pages (Profile, Password, TwoFactor, Appearance, DeleteUserForm)
 
@@ -274,7 +281,8 @@ An operation that more than one edge performs (Livewire, REST API, MCP, console/
 Routes are defined in `routes/web.php`:
 - Public: `/` (welcome page)
 - Authenticated: `/dashboard`, `/database-servers/*`, `/volumes/*`, `/snapshots`, `/settings/*`
-- All routes use `Route::livewire()` for full-page Livewire components (e.g., `Route::livewire('database-servers', \App\Livewire\DatabaseServer\Index::class)`)
+- Ported pages use controller routes with an explicit `use` per controller and array syntax (`Route::get('volumes', [VolumeController::class, 'index'])->name('volumes.index')`); new mutation routes are named `resource.method`
+- Pages not ported yet use `Route::livewire()` (e.g., `Route::livewire('database-servers', \App\Livewire\DatabaseServer\Index::class)`)
 
 ## Development Workflow
 
@@ -284,6 +292,7 @@ Pre-commit hook automatically runs:
 1. `make lint-fix` - Auto-format code with Laravel Pint
 2. `make phpstan` - Run static analysis
 3. `make test` - Run all tests in parallel
+4. `make lint-js`, `make types-js`, `make test-js` - ESLint/Prettier, TypeScript, Vitest (the last two regenerate Wayfinder and the fixtures first)
 
 Ensure tests pass and code is formatted before committing.
 
@@ -356,7 +365,20 @@ Authorization is built on [silber/bouncer](https://github.com/JosephSilber/bounc
 - **Important**: do **not** register a custom `App\Models\Role` extending Bouncer's model — it breaks Livewire v4 component hydration. Use Bouncer's `Role` directly; PHPStan column/property errors for it (including `built_in`) are ignored via `phpstan.neon`.
 - **Extension points (not yet implemented)**: resource-scoped abilities (`->to('manage', $backup)`) — the object morph columns are already widened to string for this.
 
-### Working with Livewire Components
+### Frontend (Inertia + React)
+
+The `inertia-frontend` skill is the reference (where things live, kit, hooks, forms, tests, and the checklist for porting a Livewire domain). The rules that apply everywhere:
+
+- **Controllers** (`App\Http\Controllers\Web\<Domain>`) expose only resource methods or `__invoke`, resolve a form request, call one action or query, and return `Inertia::render('<domain>/<method>', …)` or a redirect with a toast (`App\Http\Toast::success(__('…'))`). A non-CRUD verb is its own noun controller (`VolumeConnectionTestController@store`). `tests/Unit/ArchitectureTest.php` enforces the shape.
+- **Form requests** (`App\Http\Requests\Web\<Domain>\(List|Show|Create|Update|Delete)…Request`) authorize through the existing policies and validate every input, index query parameters included (`ListsRecords`).
+- **Props** come from `App\Http\Resources\Web\*` classes extending `WebResource`, never the API resources and never models. Permissions are booleans computed by policies (`can.create`, per row `can.update`); expensive props are closures; secrets never go in props. Shared navigation permissions are under `auth.can`.
+- **Pages** are named after the controller method (`VolumeController@index` → `volume/index`, enforced by `inertia.testing.ensure_pages_exist`) and export their `Props` type. Routes come from Wayfinder (`@/routes/…`, `@/actions/…`), never string URLs.
+- **Translations**: `__()` / `trans_choice()` from `@/lib/i18n` with a literal key, never at module scope; the string exporter scans TSX. Keep moved keys byte for byte.
+- **Tests**: edge tests in `tests/Feature/Web/<Domain>/<Controller>Test.php` (the happy path calls `exportPageFixture()`), React tests in `tests/js/` rendered from those fixtures. No browser tests.
+- **Coexistence** until the last Livewire page is gone: `resources/js/lib/inertia-pages.ts` lists the Inertia paths (the React sidebar links others with a full page load), and the Blade sidebar links ported pages without `wire:navigate`.
+- **Demo mode** writes are blocked by the `demo.readonly` route middleware (`BlockDemoWrites`), which answers with `back()` and the demo notice toast.
+
+### Working with Livewire Components (pages not ported yet)
 
 - Public properties are automatically bound to views
 - Use `#[Validate]` attributes or Form objects for validation
@@ -374,11 +396,7 @@ The `mary-ui` skill is the reference (props per installed version, patterns, got
 
 ### Resource Index Pages
 
-For new index pages (listing resources with tables, search, filters), follow the existing patterns in:
-- `app/Livewire/DatabaseServer/Index.php` + `resources/views/livewire/database-server/index.blade.php`
-- `app/Livewire/Snapshot/Index.php` + `resources/views/livewire/snapshot/index.blade.php`
-
-Use Mary UI's `<x-table>` component with `@scope` directives for cell rendering.
+New index pages are Inertia pages following `VolumeController@index` + `resources/js/pages/volume/index.tsx`: a `List…Request` using `ListsRecords`, a paginated Web resource collection, `useIndexFilters` and the `DataTable` kit component with typed column render functions.
 
 ### Localization
 
@@ -583,6 +601,29 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Test the changed behavior and its important failure modes, but do not add tests beyond them.
 - Read the `testing-best-practices` skill before writing tests.
 
+=== inertia-laravel/core rules ===
+
+# Inertia
+
+- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
+- Components live in `resources/js/pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
+- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
+- IMPORTANT: Activate `inertia-react-development` when working with Inertia client-side patterns.
+
+# Inertia v3
+
+- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
+- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
+- Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
+- When using deferred props, add an empty state with a pulsing or animated skeleton.
+- Axios has been removed. Use the built-in XHR client with interceptors, or install Axios separately if needed.
+- `Inertia::lazy()` / `LazyProp` has been removed. Use `Inertia::optional()` instead.
+- Prop types (`Inertia::optional()`, `Inertia::defer()`, `Inertia::merge()`) work inside nested arrays with dot-notation paths.
+- SSR works automatically in Vite dev mode with `@inertiajs/vite` - no separate Node.js server needed during development.
+- Event renames: `invalid` is now `httpException`, `exception` is now `networkError`.
+- `router.cancel()` replaced by `router.cancelAll()`.
+- The `future` configuration namespace has been removed - all v2 future options are now always enabled.
+
 === laravel/core rules ===
 
 # Do Things the Laravel Way
@@ -612,6 +653,12 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 ## Vite Error
 
 - If you receive an "Illuminate\Foundation\ViteException: Unable to locate file in Vite manifest" error, you can run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+
+=== wayfinder/core rules ===
+
+# Laravel Wayfinder
+
+Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `@/actions/` (controllers) or `@/routes/` (named routes).
 
 === livewire/core rules ===
 
@@ -643,6 +690,12 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Rerun a test after each change to it.
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 - After the feature tests pass, ask the user to run the complete suite with `php artisan test --compact`.
+
+=== inertia-react/core rules ===
+
+# Inertia + React
+
+- IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
 
 === pestphp/pest-plugin-agent/core rules ===
 

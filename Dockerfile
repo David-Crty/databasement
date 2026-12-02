@@ -7,6 +7,8 @@ COPY --chown=1000:1000 . /app
 
 RUN composer install --dev --no-interaction --no-progress --no-suggest --optimize-autoloader
 RUN php artisan vendor:publish --force --tag=livewire:assets
+# The Vite build below has no PHP, so the typed route helpers are generated here.
+RUN php artisan wayfinder:generate --with-form --skip-database
 
 
 FROM node:22-slim AS frontend-build
@@ -16,7 +18,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
 COPY --from=backend-build /app /app
-RUN npm run build
+RUN SKIP_WAYFINDER=1 npm run build
 
 
 ARG BASE_IMAGE=davidcrty/databasement-php:latest

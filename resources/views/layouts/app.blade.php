@@ -36,11 +36,34 @@
             {{-- ORG SWITCHER --}}
             @if($user = auth()->user())
                 @php
-                    $showSwitcher = $user->isSuperAdmin() || $user->organizations()->count() > 1;
+                    $organizations = $user->isSuperAdmin()
+                        ? \App\Models\Organization::orderByDesc('is_default')->orderBy('name')->get(['id', 'name'])
+                        : $user->organizations()->orderByDesc('organizations.is_default')->orderBy('organizations.name')->get(['organizations.id', 'organizations.name']);
+                    $currentOrgId = app(\App\Services\CurrentOrganization::class)->id();
                 @endphp
-                @if($showSwitcher)
+                @if($user->isSuperAdmin() || $organizations->count() > 1)
                     <div class="px-4 pt-3">
-                        <livewire:organization-switcher />
+                        <form method="POST" action="{{ route('current-organization.update') }}" class="hidden-when-collapsed">
+                            @csrf
+                            @method('PUT')
+                            <label class="select select-sm w-full">
+                                <x-icon name="o-building-office" class="w-4 h-4 opacity-60" />
+                                <select name="organization_id" onchange="this.form.submit()" aria-label="{{ $organizations->firstWhere('id', $currentOrgId)?->name }}">
+                                    @foreach($organizations as $organization)
+                                        <option value="{{ $organization->id }}" @selected($organization->id === $currentOrgId)>{{ $organization->name }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        </form>
+                        <div class="display-when-collapsed hidden">
+                            <x-button
+                                icon="o-building-office"
+                                class="btn-ghost btn-sm btn-square"
+                                :tooltip-right="$organizations->firstWhere('id', $currentOrgId)?->name"
+                                x-data
+                                @click="$dispatch('menu-sub-clicked')"
+                            />
+                        </div>
                     </div>
                 @endif
             @endif
@@ -52,14 +75,14 @@
                 <x-menu-item title="{{ __('Database Servers') }}" icon="o-server-stack" link="{{ route('database-servers.index') }}" wire:navigate />
                 <livewire:menu.snapshots-menu-item />
                 <livewire:menu.restores-menu-item />
-                <x-menu-item title="{{ __('Volumes') }}" icon="o-circle-stack" link="{{ route('volumes.index') }}" wire:navigate />
+                <x-menu-item title="{{ __('Volumes') }}" icon="o-circle-stack" link="{{ route('volumes.index') }}" no-wire-navigate="true" />
                 @can('viewAny', \App\Models\User::class)
                     <x-menu-item title="{{ __('Users') }}" icon="o-users" link="{{ route('users.index') }}" wire:navigate />
                 @endcan
                 <livewire:menu.agents-menu-item />
                 <x-menu-separator />
                 <x-menu-item :title="__('Configuration')" icon="o-cog-6-tooth" :link="route('configuration.application')" wire:navigate />
-                <x-menu-item :title="__('Changelog')" icon="o-newspaper" :link="route('changelog')" wire:navigate />
+                <x-menu-item :title="__('Changelog')" icon="o-newspaper" :link="route('changelog')" no-wire-navigate="true" />
                 <x-menu-item title="{{ __('API Docs') }}" no-wire-navigate="true" icon="o-document-text" link="{{ route('scramble.docs.ui') }}" />
                 <x-menu-item title="{{ __('API Tokens') }}" icon="o-key" link="{{ route('api-tokens.index') }}" wire:navigate />
             </x-menu>
@@ -122,7 +145,7 @@
                     <a href="https://david-crty.github.io/databasement/" target="_blank" rel="noopener" class="link link-hover">
                         Documentation
                     </a>
-                    <a href="{{ route('changelog') }}" wire:navigate class="link link-hover">
+                    <a href="{{ route('changelog') }}" class="link link-hover">
                         {{ __('Changelog') }}
                     </a>
                     <a href="{{ $githubRepo }}/issues/new" target="_blank" rel="noopener" class="link link-hover">
