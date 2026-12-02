@@ -11,7 +11,7 @@
 
             @if($missingSnapshots > 0)
                 <a href="{{ route('snapshots.index', ['flagFilter' => 'missing']) }}"
-                   class="badge badge-warning badge-sm gap-1 py-2.5 hover:brightness-95 transition-all" wire:navigate>
+                   class="badge badge-warning badge-sm gap-1 py-2.5 hover:brightness-95 transition-all">
                     <x-icon name="o-exclamation-triangle" class="w-3.5 h-3.5"/>
                     {{ $missingSnapshots }} {{ __('missing') }}
                     <x-icon name="o-chevron-right" class="w-3 h-3 opacity-60"/>

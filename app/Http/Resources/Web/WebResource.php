@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Web;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -30,5 +31,21 @@ abstract class WebResource extends JsonResource
     public static function list(iterable $items): array
     {
         return array_values(static::collection(collect($items))->resolve());
+    }
+
+    /**
+     * A related record that may be gone at runtime (deleted, or outside the
+     * current organization's scope), whatever the relation's PHPDoc says.
+     *
+     * @template TRelated of Model
+     *
+     * @param  class-string<TRelated>  $class
+     * @return TRelated|null
+     */
+    protected function relatedOrNull(string $relation, string $class): ?Model
+    {
+        $related = $this->resource instanceof Model ? $this->resource->getRelationValue($relation) : null;
+
+        return $related instanceof $class ? $related : null;
     }
 }

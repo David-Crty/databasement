@@ -6,9 +6,10 @@ import type { Paginated } from '@/types';
 
 /**
  * Laravel paginator links, kept in step with the page's filters by the
- * server (`withQueryString()`). Visits preserve state and scroll.
+ * server (`withQueryString()`). Visits preserve state and scroll. A list
+ * loaded as JSON (not a page prop) pages through `onPage` instead.
  */
-export function Pagination({ meta, only }: { meta: Paginated<unknown>['meta']; only?: string[] }) {
+export function Pagination({ meta, only, onPage }: { meta: Paginated<unknown>['meta']; only?: string[]; onPage?: (page: number) => void }) {
     if (meta.last_page <= 1) {
         return null;
     }
@@ -16,7 +17,7 @@ export function Pagination({ meta, only }: { meta: Paginated<unknown>['meta']; o
     const [previous, ...rest] = meta.links;
     const next = rest.pop();
     const pages = rest;
-    const visit = { preserveState: true, preserveScroll: true, only };
+    const visit = { preserveState: true, preserveScroll: true, only, onPage };
 
     return (
         <div className="mary-table-pagination">
@@ -80,10 +81,11 @@ function PageLink({
     url: string | null;
     label: React.ReactNode;
     ariaLabel?: string;
-    visit: { preserveState: boolean; preserveScroll: boolean; only?: string[] };
+    visit: { preserveState: boolean; preserveScroll: boolean; only?: string[]; onPage?: (page: number) => void };
     join?: boolean;
 }) {
     const className = join ? 'btn join-item btn-sm' : 'btn btn-sm';
+    const { onPage, ...linkOptions } = visit;
 
     if (!url) {
         return (
@@ -93,8 +95,18 @@ function PageLink({
         );
     }
 
+    if (onPage) {
+        const page = Number(new URL(url, 'http://localhost').searchParams.get('page') ?? 1);
+
+        return (
+            <button type="button" className={className} aria-label={ariaLabel} onClick={() => onPage(page)}>
+                {label}
+            </button>
+        );
+    }
+
     return (
-        <Link href={url} className={className} aria-label={ariaLabel} {...visit}>
+        <Link href={url} className={className} aria-label={ariaLabel} {...linkOptions}>
             {label}
         </Link>
     );

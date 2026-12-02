@@ -70,9 +70,8 @@ test('another organization snapshot cannot be deleted from the snapshot list', f
     $user = User::factory()->withAbilities([Ability::DeleteSnapshots->value])->create();
     $foreign = foreignSnapshot();
 
-    Livewire::actingAs($user)
-        ->test(App\Livewire\Snapshot\Index::class)
-        ->call('confirmDeleteSnapshot', $foreign->id)
+    $this->actingAs($user)
+        ->delete(route('snapshots.destroy', $foreign))
         ->assertNotFound();
 
     expect(Snapshot::withoutGlobalScopes()->whereKey($foreign->id)->exists())->toBeTrue();

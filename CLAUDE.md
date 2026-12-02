@@ -201,12 +201,11 @@ This means agent mode requires zero database configuration.
 
 ### Application Structure
 
-**Inertia pages** (ported): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Ported so far: Changelog, Volumes. See "Frontend (Inertia + React)".
+**Inertia pages** (ported): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Ported so far: Changelog, Volumes, Snapshots, Restores, Scheduled restores (with the shared job widgets and the restore wizard, `resources/js/components/restore/restore-wizard.tsx`). See "Frontend (Inertia + React)".
 
 **Livewire Components** (not ported yet): Class-based components for the other interactive pages
 - `app/Livewire/DatabaseServer/*` - CRUD operations for database servers with connection testing
-- `app/Livewire/DatabaseServer/RestoreModal.php` - 3-step restore wizard (select source, snapshot, destination)
-- `app/Livewire/Snapshot/Index.php` - List and manage backup snapshots
+- `app/Livewire/Restore/Modal.php` - the Livewire restore wizard, kept only for the database server pages until they are ported (the Inertia pages use the React `RestoreWizard`)
 - `app/Livewire/Settings/*` - User settings pages (Profile, Password, TwoFactor, Appearance, DeleteUserForm)
 
 **Authentication Views**: Plain Blade templates for auth flows (in `resources/views/livewire/auth/`)

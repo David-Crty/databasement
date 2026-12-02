@@ -20,6 +20,14 @@ trait ListsRecords
     }
 
     /**
+     * @return 'asc'|'desc'
+     */
+    protected function defaultSortDirection(): string
+    {
+        return 'desc';
+    }
+
+    /**
      * @return array<string, mixed>
      */
     protected function listRules(): array
@@ -47,7 +55,7 @@ trait ListsRecords
      */
     public function sortDirection(): string
     {
-        return $this->validated('direction') === 'asc' ? 'asc' : 'desc';
+        return $this->validated('direction', $this->defaultSortDirection()) === 'asc' ? 'asc' : 'desc';
     }
 
     /**

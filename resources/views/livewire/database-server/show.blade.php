@@ -136,7 +136,7 @@
 
     {{-- ── Stat strip ── --}}
     <div class="stats stats-vertical lg:stats-horizontal bg-base-100 shadow-sm border border-base-200 w-full mb-6">
-        <a href="{{ route('snapshots.index', ['serverFilter' => $server->id]) }}" wire:navigate
+        <a href="{{ route('snapshots.index', ['serverFilter' => $server->id]) }}"
            class="stat group cursor-pointer transition-colors hover:bg-base-200">
             <div class="stat-figure text-info transition-transform group-hover:scale-110">
                 <x-icon name="o-archive-box" class="w-8 h-8" />
@@ -156,7 +156,7 @@
             </div>
         </a>
 
-        <a href="{{ route('restores.index', ['targetServerFilter' => $server->id]) }}" wire:navigate
+        <a href="{{ route('restores.index', ['targetServerFilter' => $server->id]) }}"
            class="stat group cursor-pointer transition-colors hover:bg-base-200">
             <div class="stat-figure text-warning transition-transform group-hover:scale-110">
                 <x-icon name="o-arrow-uturn-left" class="w-8 h-8" />

@@ -1,7 +1,19 @@
 <?php
 
+use App\Http\Controllers\Web\BackupJob\BackupJobCancellationController;
+use App\Http\Controllers\Web\BackupJob\BackupJobController;
 use App\Http\Controllers\Web\Changelog\ChangelogController;
 use App\Http\Controllers\Web\Organization\CurrentOrganizationController;
+use App\Http\Controllers\Web\Restore\RestorableSnapshotController;
+use App\Http\Controllers\Web\Restore\RestoreController;
+use App\Http\Controllers\Web\Restore\RestoreOwnershipStatementController;
+use App\Http\Controllers\Web\Restore\RestoreTargetController;
+use App\Http\Controllers\Web\ScheduledRestore\ScheduledRestoreController;
+use App\Http\Controllers\Web\ScheduledRestore\ScheduledRestoreRunController;
+use App\Http\Controllers\Web\Snapshot\SnapshotCommentController;
+use App\Http\Controllers\Web\Snapshot\SnapshotController;
+use App\Http\Controllers\Web\Snapshot\SnapshotDeletionController;
+use App\Http\Controllers\Web\Snapshot\SnapshotLockController;
 use App\Http\Controllers\Web\Volume\VolumeConnectionTestController;
 use App\Http\Controllers\Web\Volume\VolumeController;
 use App\Models\User;
@@ -56,11 +68,11 @@ Route::middleware(['auth'])->group(function () {
         ->name('database-servers.index');
     Route::get('volumes', [VolumeController::class, 'index'])
         ->name('volumes.index');
-    Route::livewire('snapshots', \App\Livewire\Snapshot\Index::class)
+    Route::get('snapshots', [SnapshotController::class, 'index'])
         ->name('snapshots.index');
-    Route::livewire('restores', \App\Livewire\Restore\Index::class)
+    Route::get('restores', [RestoreController::class, 'index'])
         ->name('restores.index');
-    Route::livewire('scheduled-restores', \App\Livewire\ScheduledRestore\Index::class)
+    Route::get('scheduled-restores', [ScheduledRestoreController::class, 'index'])
         ->name('scheduled-restores.index');
     Route::redirect('jobs', 'snapshots');
 
@@ -129,6 +141,44 @@ Route::middleware(['auth'])->group(function () {
         ->name('volumes.destroy');
     Route::post('volume-connection-tests', [VolumeConnectionTestController::class, 'store'])
         ->name('volume-connection-tests.store');
+
+    // Snapshots, restores and their jobs
+    Route::delete('snapshots/{snapshot}', [SnapshotController::class, 'destroy'])
+        ->name('snapshots.destroy');
+    Route::put('snapshots/{snapshot}/comment', [SnapshotCommentController::class, 'update'])
+        ->name('snapshots.comment.update');
+    Route::post('snapshots/{snapshot}/lock', [SnapshotLockController::class, 'store'])
+        ->name('snapshots.lock.store');
+    Route::delete('snapshots/{snapshot}/lock', [SnapshotLockController::class, 'destroy'])
+        ->name('snapshots.lock.destroy');
+    Route::get('snapshot-deletions/create', [SnapshotDeletionController::class, 'create'])
+        ->name('snapshot-deletions.create');
+    Route::post('snapshot-deletions', [SnapshotDeletionController::class, 'store'])
+        ->name('snapshot-deletions.store');
+    Route::get('backup-jobs/{backupJob}', [BackupJobController::class, 'show'])
+        ->name('backup-jobs.show');
+    Route::post('backup-jobs/{backupJob}/cancellation', [BackupJobCancellationController::class, 'store'])
+        ->name('backup-jobs.cancellation.store');
+    Route::post('restores', [RestoreController::class, 'store'])
+        ->name('restores.store');
+    Route::delete('restores/{restore}', [RestoreController::class, 'destroy'])
+        ->name('restores.destroy');
+    Route::get('restorable-snapshots', [RestorableSnapshotController::class, 'index'])
+        ->name('restorable-snapshots.index');
+    Route::get('restorable-snapshots/{snapshot}', [RestorableSnapshotController::class, 'show'])
+        ->name('restorable-snapshots.show');
+    Route::get('restore-targets/{databaseServer}', [RestoreTargetController::class, 'show'])
+        ->name('restore-targets.show');
+    Route::get('restore-ownership-statements', [RestoreOwnershipStatementController::class, 'index'])
+        ->name('restore-ownership-statements.index');
+    Route::post('scheduled-restores', [ScheduledRestoreController::class, 'store'])
+        ->name('scheduled-restores.store');
+    Route::put('scheduled-restores/{scheduledRestore}', [ScheduledRestoreController::class, 'update'])
+        ->name('scheduled-restores.update');
+    Route::delete('scheduled-restores/{scheduledRestore}', [ScheduledRestoreController::class, 'destroy'])
+        ->name('scheduled-restores.destroy');
+    Route::post('scheduled-restores/{scheduledRestore}/runs', [ScheduledRestoreRunController::class, 'store'])
+        ->name('scheduled-restores.runs.store');
 
     // Agents
     Route::livewire('agents/create', \App\Livewire\Agent\Create::class)

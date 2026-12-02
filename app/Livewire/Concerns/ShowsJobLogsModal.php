@@ -8,8 +8,8 @@ use Livewire\Attributes\Locked;
 
 /**
  * The "view logs" modal for a widget embedded in another page, such as the
- * dashboard. Unlike {@see HandlesJobLogsModal} it has no `?job=` deep link,
- * so the id is locked and the job is read through the current organization.
+ * dashboard. It has no `?job=` deep link, so the id is locked and the job is
+ * read through the current organization.
  */
 trait ShowsJobLogsModal
 {

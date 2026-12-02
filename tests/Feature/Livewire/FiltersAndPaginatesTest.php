@@ -19,9 +19,6 @@ test('changing a filter returns to the first page', function (string $component,
         ->set($filter, 'anything')
         ->assertSet('paginators.page', 1);
 })->with([
-    'restores' => [App\Livewire\Restore\Index::class, 'statusFilter'],
-    'scheduled restores' => [App\Livewire\ScheduledRestore\Index::class, 'sourceServerFilter'],
-    'snapshots' => [App\Livewire\Snapshot\Index::class, 'serverFilter'],
     'database servers' => [App\Livewire\DatabaseServer\Index::class, 'search'],
     'agents' => [App\Livewire\Agent\Index::class, 'search'],
     'users' => [App\Livewire\User\Index::class, 'roleFilter'],
@@ -36,18 +33,12 @@ test('changing non-filter state leaves the current page alone', function () {
 });
 
 test('clear resets every filter and returns to the first page', function () {
-    Livewire::test(App\Livewire\Restore\Index::class)
+    Livewire::test(App\Livewire\DatabaseServer\Index::class)
         ->set('search', 'x')
-        ->set('statusFilter', 'completed')
-        ->set('sourceServerFilter', 'a')
-        ->set('targetServerFilter', 'b')
         ->set('dbTypeFilter', 'mysql')
         ->set('paginators.page', 3)
         ->call('clear')
         ->assertSet('search', '')
-        ->assertSet('statusFilter', '')
-        ->assertSet('sourceServerFilter', '')
-        ->assertSet('targetServerFilter', '')
         ->assertSet('dbTypeFilter', '')
         ->assertSet('paginators.page', 1);
 });

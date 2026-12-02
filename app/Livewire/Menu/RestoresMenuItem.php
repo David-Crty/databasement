@@ -31,7 +31,7 @@ class RestoresMenuItem extends Component
                     title="{{ __('History') }}"
                     icon="o-clock"
                     link="{{ route('restores.index') }}"
-                    wire:navigate
+                    no-wire-navigate="true"
                     :badge="$this->activeRestoresCount > 0 ? $this->activeRestoresCount : null"
                     badge-classes="badge-warning badge-soft"
                 />
@@ -39,7 +39,7 @@ class RestoresMenuItem extends Component
                     title="{{ __('Scheduled') }}"
                     icon="o-calendar"
                     link="{{ route('scheduled-restores.index') }}"
-                    wire:navigate
+                    no-wire-navigate="true"
                 />
             </x-menu-sub>
         </div>
