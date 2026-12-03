@@ -34,3 +34,24 @@
 .modal-box {
     max-height: calc(100dvh - 2rem);
 }
+
+/* Fade the dialog's opacity, never its backdrop-blur radius, which is slow to
+   animate. The opacity must finish within daisyUI's 0.3s top-layer exit. */
+.modal {
+    transition:
+        overlay 0.3s allow-discrete,
+        visibility 0.3s allow-discrete,
+        background-color 0.3s ease-out,
+        opacity 0.25s ease-out;
+}
+
+.modal:not([open]) {
+    opacity: 0;
+}
+
+.modal[open] {
+    transition:
+        visibility 0s allow-discrete,
+        background-color 0.3s ease-out,
+        opacity 0.25s ease-out;
+}
