@@ -1,4 +1,4 @@
-/* Rendered CHANGELOG.md (see app/Livewire/Changelog.php). The page renders the
+/* Rendered CHANGELOG.md (see App\Support\Changelog and resources/js/pages/changelog/index.tsx). The page renders the
    file as plain Markdown, so its look lives here rather than in PHP. */
 .changelog h1 {
     display: none;

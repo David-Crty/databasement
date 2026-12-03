@@ -9,11 +9,18 @@ return [
 
     // Directories to exclude from search, relative to the ones listed in 'directories'.
     'excluded-directories' => [
+        // Wayfinder output, generated and gitignored.
+        'js/actions',
+        'js/routes',
+        'js/wayfinder',
     ],
 
     // File Patterns to search for.
+    // The React app calls the same __() and trans_choice() as PHP (resources/js/lib/i18n.ts).
     'patterns' => [
         '*.php',
+        '*.ts',
+        '*.tsx',
     ],
 
     // Indicates whether new lines are allowed in translations.

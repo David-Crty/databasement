@@ -49,7 +49,7 @@ test('tenant context is resolved before route-model binding', function (string $
 
     expect(array_search(SetCurrentOrganization::class, $pipeline, true))
         ->toBeLessThan(array_search(SubstituteBindings::class, $pipeline, true));
-})->with(['api.database-servers.show', 'dashboard']);
+})->with(['api.database-servers.show', 'dashboard', 'database-servers.show', 'snapshots.destroy', 'restore-targets.show']);
 
 // Reading is guarded by the organization scope alone: show performs no
 // authorize() call of its own.

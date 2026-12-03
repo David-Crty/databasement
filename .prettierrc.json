@@ -1,0 +1,10 @@
+{
+    "printWidth": 150,
+    "tabWidth": 4,
+    "singleQuote": true,
+    "semi": true,
+    "trailingComma": "all",
+    "plugins": ["prettier-plugin-tailwindcss"],
+    "tailwindStylesheet": "./resources/css/app.css",
+    "tailwindFunctions": ["cn", "clsx"]
+}

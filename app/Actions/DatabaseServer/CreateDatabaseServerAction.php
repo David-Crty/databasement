@@ -39,6 +39,11 @@ class CreateDatabaseServerAction
                 $attributes['ssh_config_id'] = $this->saveSshConfig($organization, $sshConfig);
             }
 
+            // An SRV connection resolves its port from DNS: the column keeps its default.
+            if (array_key_exists('port', $attributes) && $attributes['port'] === null) {
+                unset($attributes['port']);
+            }
+
             $attributes['backups_enabled'] ??= true;
             DatabaseServerExtraConfig::fold($attributes);
 

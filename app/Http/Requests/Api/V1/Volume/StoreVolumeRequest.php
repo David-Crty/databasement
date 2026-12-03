@@ -16,7 +16,7 @@ abstract class StoreVolumeRequest extends FormRequest
      */
     protected function configRules(): array
     {
-        return $this->volumeType()->configClass()::requestRules('config');
+        return $this->volumeType()->configRules();
     }
 
     /**

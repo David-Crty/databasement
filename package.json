@@ -4,16 +4,26 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint": "eslint resources/js tests/js && prettier --check resources/js tests/js",
+    "format": "prettier --write resources/js tests/js && eslint --fix resources/js tests/js",
+    "types": "tsc -p tsconfig.json && tsc -p tests/js/tsconfig.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@heroicons/react": "^2.2.0",
+    "@inertiajs/react": "^3.11.0",
     "@tailwindcss/vite": "^4.3.3",
     "autoprefixer": "^10.6.1",
-    "axios": "^1.21.0",
     "chart.js": "^4.6.1",
+    "clsx": "^2.1.1",
     "concurrently": "^10.0.6",
     "copy-to-clipboard": "^4.0.2",
     "laravel-vite-plugin": "^3.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
     "vite": "^8.3.5"
   },
   "optionalDependencies": {
@@ -22,7 +32,27 @@
     "lightningcss-linux-x64-gnu": "^1.33.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@laravel/vite-plugin-wayfinder": "^0.1.11",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "daisyui": "^5.7.50",
-    "husky": "^9.1.7"
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }

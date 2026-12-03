@@ -86,6 +86,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetCurrentOrganization::class,
             \App\Http\Middleware\ScopeBouncer::class,
             \App\Http\Middleware\SetLocale::class,
+            \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
         $middleware->api(prepend: [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
@@ -108,6 +109,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'agent' => \App\Http\Middleware\EnsureAgentToken::class,
             'user' => \App\Http\Middleware\EnsureUserToken::class,
             'throttle-failed-agent-auth' => \App\Http\Middleware\ThrottleFailedAgentAuth::class,
+            'demo.readonly' => \App\Http\Middleware\BlockDemoWrites::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
