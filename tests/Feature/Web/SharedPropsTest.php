@@ -72,3 +72,12 @@ test('the release check is deferred and loaded once', function () {
             )
         );
 });
+
+test('history state is encrypted only over HTTPS', function (string $scheme, bool $encrypted) {
+    $this->actingAs(User::factory()->create())
+        ->get(preg_replace('#^https?://#', "{$scheme}://", route('changelog')))
+        ->assertInertia(fn (Assert $page) => expect(isset($page->toArray()['encryptHistory']))->toBe($encrypted));
+})->with([
+    'https' => ['https', true],
+    'http' => ['http', false],
+]);

@@ -8,10 +8,12 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Services\CurrentOrganization;
 use App\Services\VersionInfo;
+use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
 use Laravel\Fortify\Features;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -19,6 +21,18 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    /**
+     * Browsers only expose the Web Crypto API that encrypts history state in
+     * a secure context, so a plain-HTTP origin other than localhost (a LAN IP,
+     * 0.0.0.0) would fail on every visit.
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        Inertia::encryptHistory($request->secure());
+
+        return parent::handle($request, $next);
+    }
 
     /**
      * Every value is a closure, so a partial reload (the sidebar poll asks for
