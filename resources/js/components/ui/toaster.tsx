@@ -1,5 +1,5 @@
 import { CheckCircleIcon, ExclamationTriangleIcon, InformationCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/cn';
 import type { Toast, ToastType } from '@/types';
@@ -35,6 +35,7 @@ export function showToast(toast: Toast): void {
  * One toast at a time, at the bottom, with a progress bar that pauses on hover.
  * The bar is a CSS animation (`toast-progress` in app.css), so the toast does
  * not re-render while it counts down; only the closing timeout is JavaScript.
+ * It opens as a popover so it lands in the top layer above an open modal.
  */
 export function Toaster() {
     const [toast, setToast] = useState<(Toast & { key: number }) | null>(null);
@@ -42,6 +43,7 @@ export function Toaster() {
     const remaining = useRef(0);
     const startedAt = useRef(0);
     const timer = useRef<number | undefined>(undefined);
+    const element = useRef<HTMLDivElement>(null);
 
     const close = useCallback(() => {
         window.clearTimeout(timer.current);
@@ -73,6 +75,10 @@ export function Toaster() {
         };
     }, []);
 
+    useLayoutEffect(() => {
+        element.current?.showPopover?.();
+    }, [toast?.key]);
+
     useEffect(() => {
         if (toast) {
             run();
@@ -90,8 +96,10 @@ export function Toaster() {
     return (
         <div
             key={toast.key}
+            ref={element}
+            popover="manual"
             aria-live="polite"
-            className="toast toast-bottom z-[999] cursor-pointer overflow-hidden rounded-box !whitespace-normal"
+            className="toast toast-bottom m-0 cursor-pointer overflow-hidden rounded-box border-0 p-0 !whitespace-normal text-base-content"
             onMouseEnter={() => {
                 window.clearTimeout(timer.current);
                 remaining.current -= Date.now() - startedAt.current;

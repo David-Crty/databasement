@@ -13,6 +13,12 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
     this.removeAttribute('open');
 };
 
+// jsdom has no popovers either, and hides every closed one with its default
+// stylesheet; in the browser the components' own display rules win.
+HTMLElement.prototype.showPopover = () => {};
+HTMLElement.prototype.hidePopover = () => {};
+document.head.insertAdjacentHTML('beforeend', '<style>[popover] { display: block; }</style>');
+
 afterEach(() => {
     cleanup();
     setTranslations('en', {});
