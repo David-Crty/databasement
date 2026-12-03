@@ -80,7 +80,7 @@
   "Agents": "Agentes",
   "Agents run on remote networks to back up database servers that are not directly accessible. They are optional, you only need them if your servers are behind a firewall or private network.": "Os agentes são executados em redes remotas para fazer backup de servidores de banco de dados que não podem ser acessados diretamente. Eles são opcionais e só são necessários quando seus servidores estão atrás de um firewall ou em uma rede privada.",
   "All": "Todos",
-  "All :count matching snapshot is selected.|All :count matching snapshots are selected.": "Todos os :count snapshots correspondentes estão selecionados.|Todos os :count snapshots correspondentes estão selecionados.",
+  "All :count matching snapshot is selected.|All :count matching snapshots are selected.": ":count snapshot correspondente está selecionado..|Todos os :count snapshots correspondentes estão selecionados.",
   "All backups failed!": "Todos os backups falharam!",
   "All backups started successfully!": "Todos os backups foram iniciados com sucesso!",
   "All channels": "Todos os canais",
