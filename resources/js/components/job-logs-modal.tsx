@@ -29,7 +29,6 @@ export function JobLogsModal({ jobId, onClose }: { jobId: string | null; onClose
             open={jobId !== null}
             onClose={onClose}
             title={__('Job Logs')}
-            className="backdrop-blur"
             boxClassName="w-11/12 max-w-6xl"
             actions={<Button label={__('Close')} onClick={onClose} />}
         >

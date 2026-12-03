@@ -91,7 +91,6 @@ export function VersionStatus({ status, repositoryUrl }: { status: VersionStatus
                 open={open}
                 onClose={() => setOpen(false)}
                 title={__('How to update?')}
-                className="backdrop-blur"
                 boxClassName="max-w-2xl"
                 actions={<Button label={__('Done')} className="btn-primary" onClick={() => setOpen(false)} />}
             >

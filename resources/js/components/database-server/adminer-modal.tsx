@@ -20,12 +20,7 @@ export interface AdminerTarget {
  */
 export function AdminerModal({ server, onClose }: { server: AdminerTarget | null; onClose: () => void }) {
     return (
-        <Modal
-            open={server !== null}
-            onClose={onClose}
-            className="backdrop-blur-sm"
-            boxClassName="flex h-[95vh] w-[95vw] max-w-none flex-col overflow-hidden p-0"
-        >
+        <Modal open={server !== null} onClose={onClose} boxClassName="flex h-[95vh] w-[95vw] max-w-none flex-col overflow-hidden p-0">
             {server && <AdminerFrame key={server.id} server={server} />}
         </Modal>
     );

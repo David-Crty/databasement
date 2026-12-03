@@ -24,13 +24,7 @@ export function SnapshotDownloadModal({
     onClose: () => void;
 }) {
     return (
-        <Modal
-            open={snapshot !== null}
-            onClose={onClose}
-            title={__('Download Snapshot')}
-            className="backdrop-blur"
-            actions={<Button label={__('Close')} onClick={onClose} />}
-        >
+        <Modal open={snapshot !== null} onClose={onClose} title={__('Download Snapshot')} actions={<Button label={__('Close')} onClick={onClose} />}>
             {snapshot && (
                 <>
                     <p className="text-sm text-base-content/70">{__('This snapshot is stored on several volumes. Choose which copy to download.')}</p>

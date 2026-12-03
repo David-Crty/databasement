@@ -56,7 +56,7 @@ interface SnapshotDetails {
  */
 export function RestoreWizard({ request, onClose }: { request: RestoreWizardRequest | null; onClose: () => void }) {
     return (
-        <Modal open={request !== null} onClose={onClose} className="backdrop-blur" boxClassName="max-w-3xl w-11/12">
+        <Modal open={request !== null} onClose={onClose} boxClassName="max-w-3xl w-11/12">
             {request && <WizardBody key={JSON.stringify(request)} request={request} onClose={onClose} />}
         </Modal>
     );

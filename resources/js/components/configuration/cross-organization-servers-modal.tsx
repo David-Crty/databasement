@@ -81,7 +81,6 @@ export function CrossOrganizationServersModal({ servers, onClose }: CrossOrganiz
             onClose={onClose}
             title={__('Servers across organizations')}
             subtitle={__('Every database server and its latest backup, regardless of organization.')}
-            className="backdrop-blur"
             boxClassName="max-w-3xl w-11/12"
         >
             <div className="mb-4">

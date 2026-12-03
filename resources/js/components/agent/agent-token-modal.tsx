@@ -29,7 +29,6 @@ export function AgentTokenModal() {
             onClose={dismiss}
             title={__('Agent Token')}
             persistent
-            className="backdrop-blur"
             boxClassName="max-w-2xl"
             actions={<Button label={__('Done')} className="btn-primary" onClick={dismiss} />}
         >

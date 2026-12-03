@@ -45,7 +45,6 @@ export function ConfirmModal({
             open={open}
             onClose={onClose}
             title={title}
-            className="backdrop-blur"
             actions={
                 <>
                     <Button label={cancelLabel ?? __('Cancel')} onClick={onClose} />

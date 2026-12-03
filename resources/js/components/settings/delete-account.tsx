@@ -37,7 +37,7 @@ export function DeleteAccount({ isOAuth }: { isOAuth: boolean }) {
 
             <Button label={__('Delete account')} className="btn-error" onClick={() => setOpen(true)} />
 
-            <Modal open={open} onClose={close} title={__('Are you sure you want to delete your account?')} className="backdrop-blur">
+            <Modal open={open} onClose={close} title={__('Are you sure you want to delete your account?')}>
                 <form onSubmit={submit} className="space-y-6" noValidate>
                     <p>
                         {__('Once your account is deleted, all of its resources and data will be permanently deleted.')}{' '}

@@ -16,7 +16,6 @@ export function RedisRestoreModal({ serverId, onClose }: { serverId: string | nu
             open={serverId !== null}
             onClose={onClose}
             title={__('Restore Redis / Valkey Snapshot')}
-            className="backdrop-blur"
             actions={<Button label={__('Close')} onClick={onClose} />}
         >
             <div className="space-y-4">

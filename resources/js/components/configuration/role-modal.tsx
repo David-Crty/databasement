@@ -26,7 +26,6 @@ export function RoleModal({ role, abilityGroups, onClose }: { role: RoleDraft; a
             open
             onClose={onClose}
             title={role.id ? __('Edit role') : __('New role')}
-            className="backdrop-blur"
             boxClassName="max-w-2xl"
             actions={
                 <>

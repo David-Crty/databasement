@@ -66,7 +66,7 @@ export function TwoFactorSetupModal({ open, setup, failed, requiresConfirmation,
             };
 
     return (
-        <Modal open={open} onClose={close} title={config.title} className="backdrop-blur">
+        <Modal open={open} onClose={close} title={config.title}>
             <div className="space-y-6">
                 <div className="flex flex-col items-center space-y-4">
                     <div className="w-auto rounded-full border border-base-300 bg-base-100 p-0.5 shadow-sm">

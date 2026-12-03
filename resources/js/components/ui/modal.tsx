@@ -15,27 +15,15 @@ interface ModalProps {
     actions?: ReactNode;
     /** Ignore Escape and backdrop clicks, and hide the close button. */
     persistent?: boolean;
-    className?: string;
     boxClassName?: string;
     children?: ReactNode;
 }
 
 /**
  * The native `<dialog>`, opened modally so focus is trapped and the rest of the
- * page is inert, styled with daisyUI's `modal` classes.
+ * page is inert, styled with daisyUI's `modal` classes over a blurred page.
  */
-export function Modal({
-    open,
-    onClose,
-    title,
-    subtitle,
-    separator = false,
-    actions,
-    persistent = false,
-    className,
-    boxClassName,
-    children,
-}: ModalProps) {
+export function Modal({ open, onClose, title, subtitle, separator = false, actions, persistent = false, boxClassName, children }: ModalProps) {
     const dialog = useRef<HTMLDialogElement>(null);
     const lastBox = useRef<ReactNode>(null);
     const [wasOpen, setWasOpen] = useState(open);
@@ -104,7 +92,7 @@ export function Modal({
     return (
         <dialog
             ref={dialog}
-            className={cn('modal', className)}
+            className="modal backdrop-blur"
             onCancel={(event) => {
                 event.preventDefault();
 

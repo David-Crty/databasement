@@ -68,7 +68,7 @@ export function ScheduledRestoreModal({
     onClose: () => void;
 }) {
     return (
-        <Modal open={editing !== null} onClose={onClose} className="backdrop-blur" boxClassName="max-w-2xl w-11/12">
+        <Modal open={editing !== null} onClose={onClose} boxClassName="max-w-2xl w-11/12">
             {editing && <FormBody key={editing.id ?? 'new'} editing={editing} options={options} onClose={onClose} />}
         </Modal>
     );

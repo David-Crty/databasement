@@ -23,7 +23,6 @@ export function InvitationLinkModal({ url, title, message, doneLabel, onClose }:
             title={title}
             separator
             persistent
-            className="backdrop-blur"
             actions={<Button label={doneLabel ?? __('Done')} className="btn-primary" onClick={onClose} />}
         >
             <p className="mb-4">{message}</p>
