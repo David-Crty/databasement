@@ -35,6 +35,36 @@
     max-height: calc(100dvh - 2rem);
 }
 
+/* resources/js/lib/navigation-progress.ts */
+.navigation-progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 2000;
+    width: 100%;
+    height: 2px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: var(--color-primary);
+    box-shadow: 0 0 10px var(--color-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform 200ms linear,
+        opacity 300ms ease-out;
+}
+
+.navigation-progress.is-active {
+    opacity: 1;
+}
+
+.navigation-progress.is-done {
+    opacity: 0;
+}
+
 /* Fade the dialog's opacity, never its backdrop-blur radius, which is slow to
    animate. The opacity must finish within daisyUI's 0.3s top-layer exit. */
 .modal {
