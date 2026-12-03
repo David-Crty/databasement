@@ -62,7 +62,7 @@ describe('index', function () {
         User::factory()->create(['name' => 'Jane Smith', 'role' => 'member', 'invitation_accepted_at' => null]);
         User::factory()->create(['name' => 'John Viewer']);
 
-        $this->actingAs(User::factory()->superAdmin()->create())
+        $this->actingAs(User::factory()->superAdmin()->create(['name' => 'Admin', 'email' => 'admin@example.test']))
             ->get(route('users.index', ['search' => 'John', 'role' => 'member']))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('filters.values', ['search' => 'John', 'role' => 'member', 'status' => ''])
