@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Popover } from '@/components/ui/popover';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
+import { EmptyState } from '@/components/ui/empty-state';
 
 /** App\Http\Resources\Web\Dashboard\JobGridItemResource */
 export interface JobGridItem {
@@ -26,7 +27,7 @@ export function JobStatusGrid({ jobs, onViewLogs }: { jobs: JobGridItem[]; onVie
     return (
         <Card title={__('Jobs Status')} subtitle={__(':count jobs in the last 30 days', { count: jobs.length })}>
             {jobs.length === 0 ? (
-                <div className="py-4 text-center text-sm text-base-content/50">{__('No jobs yet.')}</div>
+                <EmptyState title={__('No jobs yet.')} />
             ) : (
                 <>
                     <div className="grid max-h-48 gap-1 overflow-y-auto" style={{ gridTemplateColumns: 'repeat(auto-fill, 14px)' }}>

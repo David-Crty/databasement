@@ -8,43 +8,42 @@ import { __ } from '@/lib/i18n';
 import { edit } from '@/routes/database-servers';
 
 import type { ServerDetails } from './types';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 
 /**
  * The backup configurations of a server's page, each summed up in words.
  */
 export function BackupConfigurations({ server, canUpdate }: { server: ServerDetails; canUpdate: boolean }) {
     return (
-        <div className="card overflow-hidden bg-base-100 shadow-sm card-border">
-            <div className="flex items-center justify-between border-b border-base-200 px-4 py-3">
-                <div className="flex items-center gap-2.5">
-                    <ServerStackIcon className="h-4 w-4 opacity-60" aria-hidden="true" />
-                    <h2 className="text-sm font-semibold">{__('Backup Configurations')}</h2>
-                    <span className="badge badge-ghost badge-sm">{server.backups.length}</span>
-                </div>
-                {!server.backupsEnabled && <span className="badge badge-sm badge-warning">{__('Disabled')}</span>}
-            </div>
-
-            <div className="p-4">
+        <Card
+            shadow
+            title={
+                <span className="flex items-center gap-2">
+                    {__('Backup Configurations')}
+                    <Badge value={server.backups.length} className="badge-ghost" />
+                </span>
+            }
+            menu={!server.backupsEnabled && <Badge value={__('Disabled')} className="badge-warning" />}
+        >
+            <div>
                 {server.backups.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 py-10 text-center">
-                        <div className="avatar avatar-placeholder">
-                            <div className="h-12 w-12 rounded-full bg-base-200">
-                                <ServerStackIcon className="h-6 w-6 opacity-50" aria-hidden="true" />
-                            </div>
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium">{__('No backup configurations')}</p>
-                            <p className="mt-1 text-xs opacity-60">{__('Add a backup configuration to start protecting this server.')}</p>
-                        </div>
-                        {canUpdate && (
-                            <Button
-                                label={__('Add a backup configuration')}
-                                icon={PlusIcon}
-                                href={edit.url(server.id)}
-                                className="btn-primary btn-sm"
-                            />
-                        )}
-                    </div>
+                    <EmptyState
+                        icon={ServerStackIcon}
+                        title={__('No backup configurations')}
+                        description={__('Add a backup configuration to start protecting this server.')}
+                        action={
+                            canUpdate && (
+                                <Button
+                                    label={__('Add a backup configuration')}
+                                    icon={PlusIcon}
+                                    href={edit.url(server.id)}
+                                    className="btn-primary btn-sm"
+                                />
+                            )
+                        }
+                    />
                 ) : (
                     <div className="flex flex-col gap-3">
                         {server.backups.map((backup) => (
@@ -53,7 +52,7 @@ export function BackupConfigurations({ server, canUpdate }: { server: ServerDeta
                     </div>
                 )}
             </div>
-        </div>
+        </Card>
     );
 }
 
@@ -71,10 +70,10 @@ function BackupConfigurationSummary({ backup }: { backup: BackupConfiguration })
                             {backup.names.length > 0 ? (
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     {backup.names.map((name) => (
-                                        <span key={name} className="badge badge-ghost font-mono badge-sm normal-case">
-                                            <NameIcon className="mr-1 h-3 w-3 opacity-60" aria-hidden="true" />
+                                        <Badge key={name} className="badge-ghost font-mono normal-case">
+                                            <NameIcon className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
                                             {name}
-                                        </span>
+                                        </Badge>
                                     ))}
                                 </div>
                             ) : backup.pattern ? (

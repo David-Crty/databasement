@@ -22,6 +22,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { DeleteConfirmationModal } from '@/components/delete-confirmation-modal';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { Select, type SelectOption } from '@/components/ui/select';
@@ -79,7 +80,7 @@ export default function UserIndex({ users, filters, roleOptions, statusOptions, 
                 <div className="flex items-center gap-2">
                     <div className="table-cell-primary">{user.name}</div>
                     {user.isCurrentUser && <span className="text-xs text-base-content/50">{__('(You)')}</span>}
-                    {user.isOAuth && <Badge value="OAuth" className="badge-ghost badge-sm" />}
+                    {user.isOAuth && <Badge value="OAuth" className="badge-ghost" />}
                 </div>
             ),
         },
@@ -209,11 +210,10 @@ export default function UserIndex({ users, filters, roleOptions, statusOptions, 
                 />
             </Card>
 
-            <ConfirmModal
+            <DeleteConfirmationModal
                 open={deleting !== null}
                 title={__('Delete User')}
                 message={__('Are you sure you want to delete this user? This action cannot be undone.')}
-                confirmLabel={__('Delete')}
                 blockedReason={deleting?.deleteBlockedReason ?? undefined}
                 processing={processing}
                 onConfirm={() => deleting && visit(destroy(deleting.id), () => setDeleting(null))}
@@ -228,7 +228,7 @@ export default function UserIndex({ users, filters, roleOptions, statusOptions, 
                         }}
                     />
                 </Alert>
-            </ConfirmModal>
+            </DeleteConfirmationModal>
 
             <ConfirmModal
                 open={removing !== null}

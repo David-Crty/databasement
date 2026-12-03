@@ -9,7 +9,7 @@ import { NotificationChannelModal, type NotificationChannelRow } from '@/compone
 import { NotificationChannelTypeBadge } from '@/components/configuration/notification-channel-type-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { DeleteConfirmationModal } from '@/components/delete-confirmation-modal';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import type { SelectOption } from '@/components/ui/select';
 import { configurationLayout } from '@/layouts/configuration-layout';
@@ -91,11 +91,10 @@ export default function NotificationConfiguration({ channels, types, can }: Prop
 
             {editing && <NotificationChannelModal channel={editing === 'new' ? null : editing} types={types} onClose={() => setEditing(null)} />}
 
-            <ConfirmModal
+            <DeleteConfirmationModal
                 open={deleting !== null}
                 title={__('Delete Channel')}
                 message={__('Are you sure you want to delete this notification channel? This action cannot be undone.')}
-                confirmLabel={__('Delete')}
                 processing={deleteProcessing}
                 onConfirm={() =>
                     deleting &&

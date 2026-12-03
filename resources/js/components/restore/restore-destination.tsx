@@ -11,6 +11,7 @@ import { useDebouncedEffect } from '@/hooks/use-debounced';
 import { useJsonAction } from '@/hooks/use-json-action';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
+import { Badge } from '@/components/ui/badge';
 
 /** The destination of a restore, in the field names the restore endpoints take. */
 export interface DestinationValues {
@@ -88,7 +89,7 @@ export function RestoreDestination({
 
                     {values.schema_name !== '' && databases.includes(values.schema_name) && (
                         <Alert icon={ExclamationTriangleIcon} className="alert-warning">
-                            {__('The database')} <span className="badge badge-dash badge-error">{values.schema_name}</span> {__('already exists.')}
+                            {__('The database')} <Badge value={values.schema_name} className="badge-dash badge-error" /> {__('already exists.')}
                             <br />
                             {__('It will be overwritten if you continue.')}
                         </Alert>

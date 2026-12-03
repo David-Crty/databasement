@@ -19,12 +19,12 @@ export interface AgentVersion {
 function appearance(status: AgentVersionStatus): [className: string, icon?: IconComponent] {
     switch (status) {
         case 'current':
-            return ['badge-success badge-soft', CheckCircleIcon];
+            return ['badge-success', CheckCircleIcon];
         case 'outdated':
         case 'legacy':
-            return ['badge-warning badge-soft', ExclamationTriangleIcon];
+            return ['badge-warning', ExclamationTriangleIcon];
         case 'newer':
-            return ['badge-info badge-soft', ArrowUpCircleIcon];
+            return ['badge-info', ArrowUpCircleIcon];
         default:
             return ['badge-ghost'];
     }
@@ -40,11 +40,7 @@ export function AgentVersionIndicator({ version }: { version: AgentVersion }) {
 
     const [badgeClass, icon] = appearance(version.status);
     const badge = (
-        <Badge
-            value={version.label}
-            icon={icon}
-            className={cn(badgeClass, 'gap-1 font-mono badge-sm whitespace-nowrap', version.needsUpdate && 'cursor-help')}
-        />
+        <Badge value={version.label} icon={icon} className={cn(badgeClass, 'font-mono whitespace-nowrap', version.needsUpdate && 'cursor-help')} />
     );
 
     return (

@@ -18,6 +18,7 @@ import { show as showServer } from '@/routes/database-servers';
 import { download } from '@/routes/snapshots';
 
 import type { SnapshotRow } from './types';
+import { Badge } from '@/components/ui/badge';
 
 interface CommentEditing {
     /** The snapshot whose comment is being edited. */
@@ -84,22 +85,15 @@ function SnapshotSubject({ snapshot, comment }: { snapshot: SnapshotRow; comment
                     <span className="table-cell-primary truncate">{snapshot.databaseName}</span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <Link href={showServer.url(snapshot.server.id)} className="badge gap-1 badge-ghost badge-xs hover:text-primary">
-                        <ServerStackIcon className="h-3 w-3" aria-hidden="true" />
+                    <Link href={showServer.url(snapshot.server.id)} className="badge gap-1 badge-ghost badge-sm hover:text-primary">
+                        <ServerStackIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         {snapshot.server.name}
                     </Link>
                     {snapshot.volumes.map((volume, index) => (
                         <SnapshotVolumeBadge key={index} volume={volume} />
                     ))}
                     {snapshot.missingFile && (
-                        <Popover
-                            trigger={
-                                <span className="badge cursor-help gap-1 badge-xs badge-warning">
-                                    <ExclamationTriangleIcon className="h-3 w-3" aria-hidden="true" />
-                                    {__('File missing')}
-                                </span>
-                            }
-                        >
+                        <Popover trigger={<Badge value={__('File missing')} icon={ExclamationTriangleIcon} className="cursor-help badge-warning" />}>
                             <div className="space-y-1 text-xs">
                                 <div className="font-semibold text-warning">{__('Backup file not found on volume')}</div>
                                 {snapshot.missingFile.lastVerifiedAt && (

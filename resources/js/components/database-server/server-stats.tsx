@@ -19,6 +19,7 @@ import { index as restores } from '@/routes/restores';
 import { index as snapshots } from '@/routes/snapshots';
 
 import type { ServerNotificationSummary } from './types';
+import { Badge } from '@/components/ui/badge';
 
 const TRIGGER_LOOK: Record<NotificationTriggerValue, { icon: IconComponent; figure: string; status: string | null }> = {
     all: { icon: BellAlertIcon, figure: 'text-success', status: 'status-success' },
@@ -111,10 +112,10 @@ function NotificationsStat({ notifications }: { notifications: ServerNotificatio
                 ) : (
                     <div className="flex flex-wrap gap-1">
                         {notifications.channels.map((channel, position) => (
-                            <span key={position} className="badge gap-1 badge-ghost badge-sm" title={channel.typeLabel}>
-                                <NotificationChannelTypeIcon type={channel.type} className="h-3 w-3" />
+                            <Badge key={position} className="badge-ghost" title={channel.typeLabel}>
+                                <NotificationChannelTypeIcon type={channel.type} className="h-3.5 w-3.5" />
                                 <span className="normal-case">{channel.name}</span>
-                            </span>
+                            </Badge>
                         ))}
                     </div>
                 )}

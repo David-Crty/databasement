@@ -42,6 +42,7 @@ import { create, edit, show } from '@/routes/database-servers';
 import { index as restores } from '@/routes/restores';
 import { index as snapshots } from '@/routes/snapshots';
 import type { IndexFilters, Paginated } from '@/types';
+import { Badge } from '@/components/ui/badge';
 
 export interface ServerRow {
     id: string;
@@ -107,16 +108,17 @@ export default function DatabaseServerIndex({ servers, filters, options, notific
                                 {server.name}
                             </Link>
                             {server.ssh && (
-                                <Popover trigger={<span className="badge cursor-pointer badge-xs badge-warning">SSH</span>} label="SSH">
+                                <Popover trigger={<Badge value="SSH" className="cursor-pointer badge-warning" />} label="SSH">
                                     {__('Via')} {server.ssh}
                                 </Popover>
                             )}
                             {server.agent && (
                                 <Popover
                                     trigger={
-                                        <span className={cn('badge cursor-pointer badge-xs', server.agent.online ? 'badge-success' : 'badge-error')}>
-                                            {__('Agent')}
-                                        </span>
+                                        <Badge
+                                            value={__('Agent')}
+                                            className={cn('cursor-pointer', server.agent.online ? 'badge-success' : 'badge-error')}
+                                        />
                                     }
                                     label={__('Agent')}
                                     className="flex items-center gap-2"
@@ -155,10 +157,7 @@ export default function DatabaseServerIndex({ servers, filters, options, notific
             cellClassName: 'overflow-hidden hidden sm:table-cell',
             render: (server) =>
                 !server.backupsEnabled ? (
-                    <span className="badge gap-1 badge-xs badge-warning">
-                        <NoSymbolIcon className="h-3 w-3" aria-hidden="true" />
-                        {__('Disabled')}
-                    </span>
+                    <Badge value={__('Disabled')} icon={NoSymbolIcon} className="badge-warning" />
                 ) : server.backups.length === 0 ? (
                     <span className="text-base-content/50">—</span>
                 ) : (

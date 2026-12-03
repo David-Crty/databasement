@@ -25,6 +25,7 @@ import { __ } from '@/lib/i18n';
 import type { BackupPartProps } from './backup-card-props';
 import { SubgroupHeading } from './form-section';
 import type { SelectionMode } from './types';
+import { Badge } from '@/components/ui/badge';
 
 function RegexIcon({ className }: SVGProps<SVGSVGElement>) {
     return <SvgIcon svg={regexSvg} className={className} />;
@@ -107,7 +108,7 @@ export function BackupDatabaseSelection({ cardKey, entry, type, onChange, error,
                         {databases.names.length > 0 && (
                             <div className="flex items-center gap-2">
                                 <span className="text-xs text-base-content/60">{__('Detected databases:')}</span>
-                                <span className="badge badge-ghost font-mono badge-sm tabular-nums">{databases.names.length}</span>
+                                <Badge value={databases.names.length} className="badge-ghost font-mono tabular-nums" />
                             </div>
                         )}
                     </div>

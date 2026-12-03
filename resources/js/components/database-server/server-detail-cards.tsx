@@ -1,7 +1,5 @@
 import {
     AdjustmentsHorizontalIcon,
-    CommandLineIcon,
-    CpuChipIcon,
     CubeIcon,
     DocumentIcon,
     DocumentTextIcon,
@@ -14,23 +12,20 @@ import {
 import type { ReactNode } from 'react';
 
 import { AgentStatusIndicator } from '@/components/agent-status-indicator';
-import { DatabaseTypeIcon } from '@/components/database-type-icon';
 import type { IconComponent } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
 
 import type { ServerDetails } from './types';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 
 /**
  * How the app reaches the server.
  */
 export function ConnectionCard({ server }: { server: ServerDetails }) {
     return (
-        <div className="card overflow-hidden bg-base-100 shadow-sm card-border">
-            <div className="flex items-center gap-2.5 border-b border-base-200 px-4 py-3">
-                <DatabaseTypeIcon type={server.type} className="h-4 w-4" />
-                <h2 className="text-sm font-semibold">{__('Connection')}</h2>
-            </div>
+        <Card shadow title={__('Connection')}>
             <ul className="list">
                 {server.type === 'sqlite' ? (
                     <DetailRow icon={DocumentIcon} label={__('Database files')}>
@@ -71,7 +66,7 @@ export function ConnectionCard({ server }: { server: ServerDetails }) {
                     </>
                 )}
             </ul>
-        </div>
+        </Card>
     );
 }
 
@@ -84,21 +79,15 @@ export function DumpCard({ server }: { server: ServerDetails }) {
     }
 
     return (
-        <DetailCard icon={CommandLineIcon} title={__('Dump configuration')}>
+        <DetailCard title={__('Dump configuration')}>
             <ul className="list">
                 {server.dumpFormat !== null && (
                     <DetailRow icon={DocumentTextIcon} label={__('Format')}>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                             {server.dumpFormat === 'custom' ? (
-                                <span className="badge gap-1.5 badge-info">
-                                    <CubeIcon className="h-3 w-3" aria-hidden="true" />
-                                    {__('Custom (pg_restore)')}
-                                </span>
+                                <Badge value={__('Custom (pg_restore)')} icon={CubeIcon} className="badge-info" />
                             ) : (
-                                <span className="badge gap-1.5 badge-ghost">
-                                    <DocumentIcon className="h-3 w-3" aria-hidden="true" />
-                                    {__('Plain SQL (psql -f)')}
-                                </span>
+                                <Badge value={__('Plain SQL (psql -f)')} icon={DocumentIcon} className="badge-ghost" />
                             )}
                         </div>
                     </DetailRow>
@@ -118,8 +107,8 @@ export function DumpCard({ server }: { server: ServerDetails }) {
  */
 export function AgentCard({ agent }: { agent: NonNullable<ServerDetails['agent']> }) {
     return (
-        <DetailCard icon={CpuChipIcon} title={__('Agent')}>
-            <div className="space-y-3 p-4">
+        <DetailCard title={__('Agent')}>
+            <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">{agent.name}</span>
                     <AgentStatusIndicator status={agent.status} />
@@ -130,21 +119,17 @@ export function AgentCard({ agent }: { agent: NonNullable<ServerDetails['agent']
     );
 }
 
-function DetailCard({ icon: Icon, title, children }: { icon: IconComponent; title: string; children: ReactNode }) {
+function DetailCard({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <div className="card overflow-hidden bg-base-100 shadow-sm card-border">
-            <div className="flex items-center gap-2.5 border-b border-base-200 px-4 py-3">
-                <Icon className="h-4 w-4 opacity-60" aria-hidden="true" />
-                <h2 className="text-sm font-semibold">{title}</h2>
-            </div>
+        <Card shadow title={title}>
             {children}
-        </div>
+        </Card>
     );
 }
 
 function DetailRow({ icon: Icon, label, children }: { icon: IconComponent; label: string; children: ReactNode }) {
     return (
-        <li className="list-row">
+        <li className="list-row px-0">
             <Icon className="h-4 w-4 opacity-60" aria-hidden="true" />
             <div className="min-w-0">
                 <div className="text-xs font-semibold uppercase opacity-60">{label}</div>

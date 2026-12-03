@@ -2,6 +2,7 @@ import { ArrowUpTrayIcon, CloudArrowUpIcon, CloudIcon, FolderIcon, LockClosedIco
 
 import type { IconComponent } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
+import { Badge } from '@/components/ui/badge';
 
 export type VolumeTypeValue = 'local' | 's3' | 'sftp' | 'ftp' | 'azure' | 'smb' | 'gdrive';
 
@@ -21,10 +22,5 @@ export const VOLUME_TYPE_ICONS: Record<VolumeTypeValue, IconComponent> = {
 export function VolumeTypeBadge({ type, label, className }: { type: VolumeTypeValue; label: string; className?: string }) {
     const Icon = VOLUME_TYPE_ICONS[type];
 
-    return (
-        <span className={cn('badge whitespace-nowrap', className)}>
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            {label}
-        </span>
-    );
+    return <Badge value={label} icon={Icon} className={cn('badge-ghost whitespace-nowrap', className)} />;
 }

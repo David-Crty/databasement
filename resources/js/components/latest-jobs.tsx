@@ -11,6 +11,7 @@ import { __ } from '@/lib/i18n';
 import { show as showServer } from '@/routes/database-servers';
 import { index as restoresIndex } from '@/routes/restores';
 import { index as snapshotsIndex } from '@/routes/snapshots';
+import { EmptyState } from '@/components/ui/empty-state';
 
 /** App\Http\Resources\Web\BackupJob\LatestJobResource */
 export interface LatestJob {
@@ -55,7 +56,7 @@ export function LatestJobs({ jobs, status, statusOptions, onStatusChange, onView
             }
         >
             {jobs.length === 0 ? (
-                <div className="py-8 text-center text-base-content/50">{status !== 'all' ? __('No jobs with this status.') : __('No jobs yet.')}</div>
+                <EmptyState title={status !== 'all' ? __('No jobs with this status.') : __('No jobs yet.')} />
             ) : (
                 <>
                     <ul className="space-y-2">
@@ -98,8 +99,8 @@ function LatestJobRow({ job, linkServer, onViewLogs }: { job: LatestJob; linkSer
         <li className="border-b border-base-200 py-2 last:border-0">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                 <div className="flex min-w-0 items-center gap-2 sm:flex-1 sm:gap-3">
-                    {job.kind === 'backup' && <Badge value={__('Backup')} className="shrink-0 badge-sm badge-primary" />}
-                    {job.kind === 'restore' && <Badge value={__('Restore')} className="shrink-0 badge-sm badge-secondary" />}
+                    {job.kind === 'backup' && <Badge value={__('Backup')} className="shrink-0 badge-primary" />}
+                    {job.kind === 'restore' && <Badge value={__('Restore')} className="shrink-0 badge-secondary" />}
 
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                         {icon('hidden h-4 w-4 shrink-0 sm:block')}

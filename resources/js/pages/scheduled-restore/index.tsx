@@ -24,10 +24,10 @@ import { showToast } from '@/components/ui/toaster';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useIndexFilters } from '@/hooks/use-index-filters';
 import AppLayout from '@/layouts/app-layout';
-import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
 import { index as restores } from '@/routes/restores';
 import type { IndexFilters, Paginated } from '@/types';
+import { Badge } from '@/components/ui/badge';
 
 export interface ScheduledRestoreRow {
     id: string;
@@ -100,16 +100,16 @@ export default function ScheduledRestoreIndex({ scheduledRestores, filters, opti
             render: (scheduledRestore) => (
                 <div className="flex items-center gap-2">
                     <Tooltip tip={scheduledRestore.enabled ? __('Enabled') : __('Disabled')}>
-                        <span
-                            className={cn('badge badge-sm', scheduledRestore.enabled ? 'badge-success' : 'badge-ghost')}
+                        <Badge
+                            className={scheduledRestore.enabled ? 'badge-success' : 'badge-ghost'}
                             aria-label={scheduledRestore.enabled ? __('Enabled') : __('Disabled')}
                         >
                             {scheduledRestore.enabled ? (
-                                <CheckCircleIcon className="h-4 w-4" aria-hidden="true" />
+                                <CheckCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />
                             ) : (
-                                <PauseCircleIcon className="h-4 w-4" aria-hidden="true" />
+                                <PauseCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />
                             )}
-                        </span>
+                        </Badge>
                     </Tooltip>
                     <div className="table-cell-primary">{scheduledRestore.name}</div>
                 </div>

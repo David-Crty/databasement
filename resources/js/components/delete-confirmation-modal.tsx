@@ -13,6 +13,8 @@ interface DeleteConfirmationModalProps {
     snapshotCount?: number;
     /** Offers to keep the backup files on the storage. */
     keepFiles?: { checked: boolean; onChange: (checked: boolean) => void };
+    /** Why the record cannot be deleted: shown in place of the Delete button. */
+    blockedReason?: string;
     processing?: boolean;
     onConfirm: () => void;
     onClose: () => void;
@@ -25,6 +27,7 @@ export function DeleteConfirmationModal({
     message,
     snapshotCount = 0,
     keepFiles,
+    blockedReason,
     processing,
     onConfirm,
     onClose,
@@ -36,6 +39,7 @@ export function DeleteConfirmationModal({
             title={title}
             message={message}
             confirmLabel={__('Delete')}
+            blockedReason={blockedReason}
             processing={processing}
             onConfirm={onConfirm}
             onClose={onClose}

@@ -11,6 +11,7 @@ import { useJsonAction } from '@/hooks/use-json-action';
 import AppLayout from '@/layouts/app-layout';
 import { __ } from '@/lib/i18n';
 import { disable, enable, qrCode, secretKey } from '@/routes/two-factor';
+import { Badge } from '@/components/ui/badge';
 
 export interface Props {
     twoFactorEnabled: boolean;
@@ -69,7 +70,7 @@ export default function TwoFactor({ twoFactorEnabled, requiresConfirmation }: Pr
                     {twoFactorEnabled ? (
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">
-                                <span className="badge badge-success">{__('Enabled')}</span>
+                                <Badge value={__('Enabled')} className="badge-success" />
                             </div>
 
                             <p>
@@ -93,7 +94,7 @@ export default function TwoFactor({ twoFactorEnabled, requiresConfirmation }: Pr
                     ) : (
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">
-                                <span className="badge badge-error">{__('Disabled')}</span>
+                                <Badge value={__('Disabled')} className="badge-error" />
                             </div>
 
                             <p className="opacity-70">

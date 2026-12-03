@@ -22,5 +22,5 @@ function appearance(status: AgentStatus): [className: string, icon: IconComponen
 export function AgentStatusIndicator({ status, label, className }: { status: AgentStatus; label?: string; className?: string }) {
     const [badgeClass, icon, defaultLabel] = appearance(status);
 
-    return <Badge value={label ?? defaultLabel} icon={icon} className={cn(badgeClass, 'gap-1 badge-sm whitespace-nowrap', className)} />;
+    return <Badge value={label ?? defaultLabel} icon={icon} className={cn(badgeClass, 'whitespace-nowrap', className)} />;
 }

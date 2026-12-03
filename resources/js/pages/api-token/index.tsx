@@ -18,6 +18,8 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { useFlashedValue } from '@/hooks/use-flashed-value';
 import AppLayout from '@/layouts/app-layout';
 import { __ } from '@/lib/i18n';
+import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export interface ApiTokenRow {
     id: number;
@@ -93,7 +95,7 @@ export default function ApiTokenIndex({ tokens, abilityGroups }: Props) {
 
             <Card>
                 {tokens.length === 0 ? (
-                    <div className="py-8 text-center text-base-content/50">{__('No API tokens yet. Create one to get started.')}</div>
+                    <EmptyState title={__('No API tokens yet. Create one to get started.')} />
                 ) : (
                     <ul className="divide-y divide-base-200">
                         {tokens.map((token) => (
@@ -146,10 +148,7 @@ function TokenItem({ token, onRevoke }: { token: ApiTokenRow; onRevoke: () => vo
                     {token.followsUser ? (
                         <div className="flex flex-wrap items-center gap-1">
                             <Tooltip tip={__('Can do whatever its user can, and changes with their role.')} placement="right">
-                                <span className="badge gap-1 badge-outline badge-sm whitespace-nowrap">
-                                    <UserIcon className="size-3.5" aria-hidden="true" />
-                                    {__('Follow user permissions')}
-                                </span>
+                                <Badge value={__('Follow user permissions')} icon={UserIcon} className="badge-outline whitespace-nowrap" />
                             </Tooltip>
                             <AbilityBadges abilities={token.abilities} />
                         </div>
@@ -162,7 +161,7 @@ function TokenItem({ token, onRevoke }: { token: ApiTokenRow; onRevoke: () => vo
                     {token.owner && (
                         <span>
                             {token.owner.name}
-                            {token.owner.role && <span className="ml-1 badge badge-xs badge-neutral">{token.owner.role}</span>}
+                            {token.owner.role && <Badge value={token.owner.role} className="ml-1 badge-neutral" />}
                         </span>
                     )}
                     <span>

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { __ } from '@/lib/i18n';
 import { download } from '@/routes/snapshots';
+import { Badge } from '@/components/ui/badge';
 
 export interface SnapshotDownload {
     fileId: string;
@@ -63,10 +64,7 @@ export function SnapshotDownloadModal({
                                     className="flex items-center justify-between gap-3 rounded-lg border border-base-300 px-4 py-3 opacity-60"
                                 >
                                     {name}
-                                    <span className="badge shrink-0 gap-1 badge-xs badge-warning">
-                                        <ExclamationTriangleIcon className="h-3 w-3" aria-hidden="true" />
-                                        {__('File missing')}
-                                    </span>
+                                    <Badge value={__('File missing')} icon={ExclamationTriangleIcon} className="shrink-0 badge-warning" />
                                 </div>
                             );
                         })}

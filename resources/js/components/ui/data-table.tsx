@@ -6,6 +6,7 @@ import { __ } from '@/lib/i18n';
 import type { Paginated, Sort } from '@/types';
 
 import { Pagination } from './pagination';
+import { EmptyState } from './empty-state';
 
 export interface Column<T> {
     key: string;
@@ -126,7 +127,7 @@ export function DataTable<T>({
                         ))}
                     </tbody>
                 </table>
-                {data.length === 0 && empty && <div className="py-4 text-center text-base-content/50">{empty}</div>}
+                {data.length === 0 && empty && <EmptyState title={empty} />}
             </div>
             {!Array.isArray(rows) && <Pagination meta={rows.meta} only={only} />}
         </div>

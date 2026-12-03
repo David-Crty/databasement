@@ -17,6 +17,7 @@ import { surfaceValidationErrors } from '@/lib/validation-feedback';
 
 import { ConfigRow } from './config-row';
 import { HookScripts } from './hook-scripts';
+import { Badge } from '@/components/ui/badge';
 
 export interface BackupSettings {
     working_directory: string;
@@ -177,9 +178,9 @@ export function BackupSettingsForm({ settings, cronDescriptions, compressionOpti
                                     onChange={(event) => form.setData('compression_level', event.target.valueAsNumber)}
                                     className="range flex-1 range-primary range-xs"
                                 />
-                                <span className="badge shrink-0 font-mono whitespace-nowrap tabular-nums badge-neutral">
+                                <Badge className="shrink-0 font-mono whitespace-nowrap tabular-nums badge-neutral">
                                     {form.data.compression_level} / {maxLevel}
-                                </span>
+                                </Badge>
                             </div>
                             {form.errors.compression_level && <div className="text-sm text-error">{form.errors.compression_level}</div>}
                         </div>

@@ -17,6 +17,7 @@ import AppLayout from '@/layouts/app-layout';
 import { __, trans_choice } from '@/lib/i18n';
 import { create, edit } from '@/routes/agents';
 import type { IndexFilters, Paginated } from '@/types';
+import { Badge } from '@/components/ui/badge';
 
 export interface AgentRow {
     id: string;
@@ -56,7 +57,7 @@ export default function AgentIndex({ agents, filters, can }: Props) {
             key: 'servers',
             label: __('Servers'),
             className: 'w-32',
-            render: (agent) => <span className="badge badge-ghost badge-sm">{agent.serverCount}</span>,
+            render: (agent) => <Badge value={agent.serverCount} className="badge-ghost" />,
         },
         {
             key: 'last_heartbeat_at',

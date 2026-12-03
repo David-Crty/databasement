@@ -2,6 +2,7 @@ import { Chart } from '@/components/chart';
 import { JOB_STATUS_COLORS, jobStatusLabel } from '@/components/job-status-indicator';
 import { Card } from '@/components/ui/card';
 import { __ } from '@/lib/i18n';
+import { EmptyState } from '@/components/ui/empty-state';
 
 type ActivityStatus = 'completed' | 'failed' | 'running' | 'pending';
 
@@ -68,7 +69,7 @@ export function StorageDistributionChart({ volumes }: { volumes: VolumeStorage[]
     return (
         <Card title={__('Storage by Volume')} shadow className="h-full">
             {volumes.length === 0 ? (
-                <div className="flex h-48 items-center justify-center text-base-content/50">{__('No storage used yet')}</div>
+                <EmptyState title={__('No storage used yet')} className="h-48" />
             ) : (
                 <Chart
                     type="doughnut"

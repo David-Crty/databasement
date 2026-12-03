@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
+import { Badge } from '@/components/ui/badge';
 
 export interface AbilityBadge {
     value: string;
@@ -31,9 +32,7 @@ export function AbilityBadges({ abilities, visible = 4, empty, className }: Abil
     return (
         <div className={cn('flex flex-wrap items-center gap-1', className)}>
             {shown.map((ability) => (
-                <span key={ability.value} className="badge badge-ghost badge-sm whitespace-nowrap">
-                    {ability.label}
-                </span>
+                <Badge key={ability.value} value={ability.label} className="badge-ghost whitespace-nowrap" />
             ))}
 
             {hidden > 0 && (

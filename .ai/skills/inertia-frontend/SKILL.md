@@ -85,7 +85,9 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `Page.layout = configurationLayout<Props>(({ can }) => subtitle)` (`layouts/configuration-layout.tsx`).
 - **Kit** (`components/ui`): `Button` (`href` = Inertia `<Link>`; `external`/`newTab` = plain `<a>`),
   `Input`, `PasswordInput`, `Select` (`options: {value, label}[]`, `placeholder`, `append` joined buttons), `Choices` (searchable multiple select), `Textarea`,
-  `Checkbox`, `Toggle`, `Field`, `Card`, `Header`, `Alert`, `Badge`, `Modal` (native `<dialog>`),
+  `Checkbox`, `Toggle`, `Field`, `Card` (every card, `shadow` on pages), `Header`, `Alert`, `Badge` (every badge, one size:
+  a solid colour for a status or meaning, `badge-ghost` for neutral metadata; never pass a size),
+  `EmptyState` (`title`, optional `icon`, `description`, `action`; `DataTable`'s `empty` uses it), `Modal` (native `<dialog>`),
   `ConfirmModal`, `DataTable` (typed `Column<T>[]` with `render`), `Pagination`, `Popover` (details on hover,
   keyboard focus or a tap; `onClick` replaces the tap's pinning), `Tooltip` (`tip`; `Button`'s `tooltip` prop uses it), `Tabs` (`tabs: {value, label, icon, content}[]`), `Collapse` (`<details>`, opened by
   `surfaceValidationErrors`, `onToggle`), `Menu*`, `Dropdown` (a row's actions menu: icon button + `MenuItem`s, portalled so a
@@ -94,8 +96,8 @@ Only page components go under `resources/js/pages`: the page resolver globs that
   `useFloating` / `placeFloating()` (`lib/floating.ts`): never a CSS `tooltip` / `data-tip`. Build a kit component when a page needs it,
   from daisyUI's own classes and markup (https://daisyui.com/components/), typed and accessible.
 - **App components**: `IndexHeader`, `DeleteConfirmationModal`, `RadioCard(Group)`,
-  `ConnectionTest`, `CopyButton`, `CopyInput` (read-only value + copy, `multiline` for commands,
-  `copiedToast`), `VolumeTypeBadge`, `AbilityBadges` / `AbilityToggles` (fed by
+  `ConnectionTest`, `CopyButton` (icon-only, for a value shown next to it), `CopyInput` (read-only value with the copy
+  button inside, `multiline` for commands; both confirm in place with "Copied", never a toast), `VolumeTypeBadge`, `AbilityBadges` / `AbilityToggles` (fed by
   `AbilityResource::badges()` / `::groups()`), `AgentStatusIndicator`, `UserStatusBadge`,
   `InputOtp` (one box per digit, paste fills all), `AuthHeading`, `CardHeading` (card title, docs link,
   actions), `JobStatusIndicator`, `DatabaseTypeIcon`, `useCronDescription` (a cron expression in words

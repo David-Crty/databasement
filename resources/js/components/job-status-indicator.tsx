@@ -4,6 +4,7 @@ import type { IconComponent } from '@/components/ui/icon';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
+import { Badge } from '@/components/ui/badge';
 
 export type JobStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
 
@@ -64,10 +65,10 @@ export function JobStatusIndicator({ status, label, className }: { status: Displ
     const { className: badgeClass, label: defaultLabel, icon: Icon, spinner } = look(status);
 
     return (
-        <div className={cn('badge h-auto py-1 text-center badge-sm whitespace-normal', badgeClass, spinner && 'gap-1', className)}>
-            {spinner ? <Spinner className="loading-xs shrink-0" /> : Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
+        <Badge icon={Icon} className={cn('h-auto min-h-5 py-0.5 text-center whitespace-normal', badgeClass, className)}>
+            {spinner && <Spinner className="loading-xs shrink-0" />}
             {label ?? defaultLabel}
-        </div>
+        </Badge>
     );
 }
 

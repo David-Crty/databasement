@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
 
 import type { JobLogs } from './types';
+import { Badge } from '@/components/ui/badge';
 
 interface JobLogsHeaderProps {
     job: JobLogs;
@@ -31,7 +32,8 @@ export function JobLogsHeader({ job, showMetadata, onToggleMetadata, onCancelled
                     {job.databaseType && <DatabaseTypeIcon type={job.databaseType} />}
                     <div className="min-w-0">
                         <div className="text-sm text-base-content/70">
-                            {job.kind === 'backup' ? __('Backup') : __('Restore')} {job.snapshotId && <div className="badge"># {job.snapshotId}</div>}
+                            {job.kind === 'backup' ? __('Backup') : __('Restore')}{' '}
+                            {job.snapshotId && <Badge className="badge-ghost"># {job.snapshotId}</Badge>}
                         </div>
                         <div className="truncate font-semibold">{job.title}</div>
                     </div>
@@ -70,23 +72,19 @@ export function JobLogsHeader({ job, showMetadata, onToggleMetadata, onCancelled
             {(job.compression || job.volumes.length > 0 || job.agentName) && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                     {job.compression && (
-                        <div className="badge gap-1.5 badge-outline">
-                            {job.compression.value === 'encrypted' ? (
-                                <LockClosedIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
-                                <ArchiveBoxIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                            {job.compression.label}
-                        </div>
+                        <Badge
+                            value={job.compression.label}
+                            icon={job.compression.value === 'encrypted' ? LockClosedIcon : ArchiveBoxIcon}
+                            className="badge-ghost"
+                        />
                     )}
                     {job.volumes.map((volume, index) => (
-                        <VolumeTypeBadge key={index} type={volume.type} label={volume.label} className="gap-1.5 badge-outline" />
+                        <VolumeTypeBadge key={index} type={volume.type} label={volume.label} />
                     ))}
                     {job.agentName && (
-                        <div className="badge gap-1.5 badge-outline">
-                            <CpuChipIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Badge icon={CpuChipIcon} className="badge-ghost">
                             {__('Agent')}: {job.agentName}
-                        </div>
+                        </Badge>
                     )}
                 </div>
             )}

@@ -4,6 +4,7 @@ import { Toggle } from '@/components/ui/toggle';
 import { __ } from '@/lib/i18n';
 
 import type { AgentOption, SectionProps, VolumeOption } from './types';
+import { Badge } from '@/components/ui/badge';
 
 interface AgentSectionProps extends SectionProps {
     agents: AgentOption[];
@@ -44,7 +45,7 @@ export function AgentSection({ data, errors, update, agents, volumes }: AgentSec
                     label={
                         <span className="flex flex-wrap items-center gap-2">
                             {__('Use a remote agent')}
-                            <span className="badge badge-ghost badge-sm font-normal text-base-content/50">{__('Optional')}</span>
+                            <Badge value={__('Optional')} className="badge-ghost font-normal text-base-content/50" />
                         </span>
                     }
                     hint={__('Route backups through an agent installed on a server inside your private network or behind a firewall.')}

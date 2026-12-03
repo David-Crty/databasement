@@ -20,6 +20,7 @@ import { notification as notificationConfiguration } from '@/routes/configuratio
 
 import { FormSection } from './form-section';
 import type { ChannelSelection, NotificationChannelOption, NotificationTrigger, SectionProps } from './types';
+import { EmptyState } from '@/components/ui/empty-state';
 
 interface NotificationsSectionProps extends SectionProps {
     step: number;
@@ -82,24 +83,20 @@ export function NotificationsSection({ data, errors, update, step, channels }: N
                 </div>
 
                 {!disabled && channels.length === 0 && (
-                    <div className="flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-base-300 bg-base-200/50 px-6 py-10 text-center">
-                        <span className="inline-flex items-center justify-center rounded-full bg-base-200 p-3">
-                            <BellAlertIcon className="h-6 w-6 text-base-content/50" aria-hidden="true" />
-                        </span>
-                        <div className="space-y-1">
-                            <p className="text-sm font-semibold">{__('No notification channels yet')}</p>
-                            <p className="max-w-xs text-xs text-base-content/60">
-                                {__('Add at least one channel (Email, Slack, Webhook…) to receive backup alerts.')}
-                            </p>
-                        </div>
-                        <Button
-                            icon={PlusIcon}
-                            className="btn-primary btn-sm"
-                            href={notificationConfiguration.url()}
-                            newTab
-                            label={__('Create your first channel')}
-                        />
-                    </div>
+                    <EmptyState
+                        icon={BellAlertIcon}
+                        title={__('No notification channels yet')}
+                        description={__('Add at least one channel (Email, Slack, Webhook…) to receive backup alerts.')}
+                        action={
+                            <Button
+                                icon={PlusIcon}
+                                className="btn-primary btn-sm"
+                                href={notificationConfiguration.url()}
+                                newTab
+                                label={__('Create your first channel')}
+                            />
+                        }
+                    />
                 )}
 
                 {!disabled && channels.length > 0 && (

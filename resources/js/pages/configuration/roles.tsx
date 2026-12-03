@@ -47,7 +47,7 @@ export default function RolesConfiguration({ roles, abilityGroups, can }: Props)
                     <div className="font-medium">{role.title}</div>
                     <div className="flex items-center gap-1 text-sm text-base-content/60">
                         <code>{role.name}</code>
-                        {role.builtIn && <Badge value={__('Built-in')} className="badge-ghost badge-xs whitespace-nowrap" />}
+                        {role.builtIn && <Badge value={__('Built-in')} className="badge-ghost whitespace-nowrap" />}
                     </div>
                 </>
             ),

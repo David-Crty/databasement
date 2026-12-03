@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { IconComponent } from '@/components/ui/icon';
-import { cn } from '@/lib/cn';
+import { Card } from '@/components/ui/card';
 
 interface FormSectionProps {
     step?: number;
@@ -15,19 +15,21 @@ interface FormSectionProps {
  */
 export function FormSection({ step, title, subtitle, children }: FormSectionProps) {
     return (
-        <section aria-label={title} className="card border border-base-200 bg-base-100 shadow-sm">
-            <div className="card-body p-3 sm:p-8">
-                {title && (
-                    <div className={cn('flex gap-3', subtitle ? 'mb-6 items-start' : 'mb-4 items-center')}>
-                        {step !== undefined && <span className="badge badge-lg font-bold badge-primary">{step}</span>}
-                        <div>
-                            <h3 className="card-title text-lg leading-snug">{title}</h3>
-                            {subtitle && <p className="mt-0.5 text-xs text-base-content/60">{subtitle}</p>}
-                        </div>
-                    </div>
-                )}
+        <section aria-label={title}>
+            <Card
+                shadow
+                title={
+                    title && (
+                        <span className="flex items-center gap-3">
+                            {step !== undefined && <span className="badge badge-lg font-bold badge-primary">{step}</span>}
+                            <h3>{title}</h3>
+                        </span>
+                    )
+                }
+                subtitle={subtitle}
+            >
                 {children}
-            </div>
+            </Card>
         </section>
     );
 }

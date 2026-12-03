@@ -6,12 +6,13 @@ import { destroy } from '@/actions/App/Http/Controllers/Web/Configuration/Backup
 import { CardHeading } from '@/components/card-heading';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { DeleteConfirmationModal } from '@/components/delete-confirmation-modal';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { Popover } from '@/components/ui/popover';
 import { __, trans_choice } from '@/lib/i18n';
 
 import { BackupScheduleModal, type ScheduleDraft } from './backup-schedule-modal';
+import { Badge } from '@/components/ui/badge';
 
 export interface BackupScheduleRow {
     id: string;
@@ -37,10 +38,7 @@ export function BackupSchedules({ schedules, canCreate }: { schedules: BackupSch
             label: __('Schedule'),
             render: (schedule) => (
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="badge shrink-0 font-mono whitespace-nowrap badge-neutral">
-                        <CalendarDaysIcon className="h-3 w-3" aria-hidden="true" />
-                        {schedule.expression}
-                    </span>
+                    <Badge value={schedule.expression} icon={CalendarDaysIcon} className="shrink-0 font-mono whitespace-nowrap badge-neutral" />
                     <span className="text-sm whitespace-nowrap text-base-content/60">{schedule.description}</span>
                 </div>
             ),
@@ -54,10 +52,11 @@ export function BackupSchedules({ schedules, canCreate }: { schedules: BackupSch
                         <Popover
                             className="max-w-64"
                             trigger={
-                                <span className="badge cursor-default badge-outline whitespace-nowrap badge-info">
-                                    <ServerStackIcon className="h-3 w-3" aria-hidden="true" />
-                                    {trans_choice(':count server|:count servers', schedule.servers.count)}
-                                </span>
+                                <Badge
+                                    value={trans_choice(':count server|:count servers', schedule.servers.count)}
+                                    icon={ServerStackIcon}
+                                    className="cursor-default badge-ghost whitespace-nowrap"
+                                />
                             }
                         >
                             {schedule.servers.names}
@@ -67,10 +66,11 @@ export function BackupSchedules({ schedules, canCreate }: { schedules: BackupSch
                         <Popover
                             className="max-w-64"
                             trigger={
-                                <span className="badge cursor-default badge-outline whitespace-nowrap badge-info">
-                                    <CalendarIcon className="h-3 w-3" aria-hidden="true" />
-                                    {trans_choice(':count scheduled restore|:count scheduled restores', schedule.scheduledRestores.count)}
-                                </span>
+                                <Badge
+                                    value={trans_choice(':count scheduled restore|:count scheduled restores', schedule.scheduledRestores.count)}
+                                    icon={CalendarIcon}
+                                    className="cursor-default badge-ghost whitespace-nowrap"
+                                />
                             }
                         >
                             {schedule.scheduledRestores.names}
@@ -118,11 +118,10 @@ export function BackupSchedules({ schedules, canCreate }: { schedules: BackupSch
 
             {editing && <BackupScheduleModal schedule={editing} onClose={() => setEditing(null)} />}
 
-            <ConfirmModal
+            <DeleteConfirmationModal
                 open={deleting !== null}
                 title={__('Delete Schedule')}
                 message={__('Are you sure you want to delete this backup schedule? This action cannot be undone.')}
-                confirmLabel={__('Delete')}
                 blockedReason={deleting?.deleteBlockedReason ?? undefined}
                 processing={processing}
                 onConfirm={() =>

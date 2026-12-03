@@ -8,6 +8,7 @@ import { SvgIcon } from '@/components/ui/svg-icon';
 import { cn } from '@/lib/cn';
 import { __, trans_choice } from '@/lib/i18n';
 import { index as snapshotsIndex } from '@/routes/snapshots';
+import { Badge } from '@/components/ui/badge';
 
 /** DashboardCards::snapshots() */
 export interface SnapshotStats {
@@ -47,23 +48,19 @@ export function SnapshotsCard({ stats: { total, totalLabel, verified, missing } 
                     {missing > 0 ? (
                         <Link
                             href={snapshotsIndex.url({ query: { flagFilter: 'missing' } })}
-                            className="badge gap-1 py-2.5 badge-sm transition-all badge-warning hover:brightness-95"
+                            className="badge gap-1 badge-sm transition-all badge-warning hover:brightness-95"
                         >
-                            <ExclamationTriangleIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                            <ExclamationTriangleIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             {missing} {__('missing')}
                             <ChevronRightIcon className="h-3 w-3 opacity-60" aria-hidden="true" />
                         </Link>
                     ) : verified > 0 && verified === total ? (
-                        <span className="badge gap-1 py-2.5 badge-sm badge-success">
-                            <CheckCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                            {__('All verified')}
-                        </span>
+                        <Badge value={__('All verified')} icon={CheckCircleIcon} className="badge-success" />
                     ) : (
                         total > 0 && (
-                            <span className="badge gap-1 badge-ghost py-2.5 badge-sm">
-                                <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Badge icon={ClockIcon} className="badge-ghost">
                                 {verified}/{total}
-                            </span>
+                            </Badge>
                         )
                     )}
                 </div>

@@ -17,6 +17,7 @@ import { useJsonAction } from '@/hooks/use-json-action';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
 import { surfaceValidationErrors } from '@/lib/validation-feedback';
+import { Badge } from '@/components/ui/badge';
 
 /** What a restore row hands the wizard to run the restore again. */
 export interface RestoreRerun {
@@ -228,22 +229,22 @@ function WizardBody({ request, onClose }: { request: RestoreWizardRequest; onClo
                 {request.mode === 'server' && lockedTarget && (
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs opacity-60">{__('Restoring to:')}</span>
-                        <span className="badge h-auto gap-1.5 py-1 text-left whitespace-normal badge-primary">
+                        <Badge className="h-auto min-h-5 py-0.5 text-left whitespace-normal badge-primary">
                             <DatabaseTypeIcon type={lockedTarget.type} className="h-3.5 w-3.5" />
                             <span className="min-w-0 break-all">{lockedTarget.name}</span>
-                        </span>
+                        </Badge>
                     </div>
                 )}
 
                 {request.mode === 'snapshot' && snapshot && (
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs opacity-60">{__('Snapshot:')}</span>
-                        <span className="badge h-auto gap-1.5 py-1 text-left whitespace-normal badge-secondary">
+                        <Badge className="h-auto min-h-5 py-0.5 text-left whitespace-normal badge-secondary">
                             <DatabaseTypeIcon type={snapshot.databaseType} className="h-3.5 w-3.5" />
                             <span className="min-w-0 break-all">
                                 {snapshot.serverName} · {snapshot.databaseName}
                             </span>
-                        </span>
+                        </Badge>
                     </div>
                 )}
 

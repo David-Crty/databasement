@@ -12,6 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useJsonAction } from '@/hooks/use-json-action';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export type { JobLogLine, JobLogs } from '@/components/job-logs/types';
 
@@ -115,10 +116,7 @@ function JobLogsContent({ job, onCancelled }: { job: JobLogs; onCancelled: () =>
                     </div>
                 </div>
             ) : (
-                <div className="py-8 text-center text-base-content/50">
-                    <DocumentTextIcon className="mx-auto mb-2 h-12 w-12 opacity-50" aria-hidden="true" />
-                    <div>{__('No logs available for this job.')}</div>
-                </div>
+                <EmptyState icon={DocumentTextIcon} title={__('No logs available for this job.')} />
             )}
         </div>
     );

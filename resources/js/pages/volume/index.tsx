@@ -54,7 +54,7 @@ export default function VolumeIndex({ volumes, filters, can }: Props) {
             label: __('Type'),
             sortable: true,
             className: 'w-32',
-            render: (volume) => <VolumeTypeBadge type={volume.type} label={volume.typeLabel} className="gap-1 badge-ghost badge-sm" />,
+            render: (volume) => <VolumeTypeBadge type={volume.type} label={volume.typeLabel} />,
         },
         {
             key: 'config',

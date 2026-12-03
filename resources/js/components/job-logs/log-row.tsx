@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
 
 import type { JobLogLine } from './types';
+import { Badge } from '@/components/ui/badge';
 
 const BADGE_CLASS: Record<string, string> = {
     error: 'badge-error',
@@ -25,9 +26,7 @@ export function LogRow({ log }: { log: JobLogLine }) {
     const isCommand = log.command !== null;
     const isError = log.state === 'error';
     const hasDetails = isCommand || log.context !== null || isError;
-    const badge = (
-        <span className={cn('badge badge-sm', BADGE_CLASS[log.level] ?? 'badge-info')}>{log.level.charAt(0).toUpperCase() + log.level.slice(1)}</span>
-    );
+    const badge = <Badge value={log.level.charAt(0).toUpperCase() + log.level.slice(1)} className={BADGE_CLASS[log.level] ?? 'badge-info'} />;
     const heading = (
         <div className="flex w-full flex-col gap-1 sm:flex-row sm:items-center">
             <div className="flex flex-shrink-0 items-center gap-2 sm:w-36">
@@ -97,15 +96,15 @@ function LogDetails({ log }: { log: JobLogLine }) {
                 {(log.running || log.exitCode !== null || log.duration !== null) && (
                     <div className="flex items-center gap-2">
                         {log.running ? (
-                            <div className="badge gap-1 badge-sm badge-warning">
+                            <Badge className="badge-warning">
                                 <Spinner className="loading-xs" />
                                 {__('Running')}
-                            </div>
+                            </Badge>
                         ) : (
                             log.exitCode !== null && (
                                 <>
                                     <span className="text-xs text-base-content/50">{__('Exit code')}:</span>
-                                    <span className={cn('badge badge-sm', log.exitCode === 0 ? 'badge-success' : 'badge-error')}>{log.exitCode}</span>
+                                    <Badge value={log.exitCode} className={log.exitCode === 0 ? 'badge-success' : 'badge-error'} />
                                 </>
                             )
                         )}

@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import type { IconComponent } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 import { __ } from '@/lib/i18n';
+import { Badge } from '@/components/ui/badge';
 
 interface HookScriptEditorProps {
     title: string;
@@ -50,7 +51,7 @@ export function HookScriptEditor({
                         {title}
                     </label>
                 </div>
-                <span className="badge shrink-0 badge-ghost font-mono badge-sm text-[10px]">#!/bin/sh</span>
+                <Badge value="#!/bin/sh" className="shrink-0 badge-ghost font-mono" />
             </div>
 
             <textarea
