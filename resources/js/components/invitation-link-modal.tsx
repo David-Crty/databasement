@@ -26,7 +26,7 @@ export function InvitationLinkModal({ url, title, message, doneLabel, onClose }:
             actions={<Button label={doneLabel ?? __('Done')} className="btn-primary" onClick={onClose} />}
         >
             <p className="mb-4">{message}</p>
-            <CopyInput value={url ?? ''} label={__('Invitation Link')} monospace={false} copiedToast={__('Link copied to clipboard!')} />
+            <CopyInput value={url ?? ''} label={__('Invitation Link')} monospace={false} />
         </Modal>
     );
 }

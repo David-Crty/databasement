@@ -116,7 +116,7 @@ export default function ApiTokenIndex({ tokens, abilityGroups }: Props) {
                 <Alert icon={ExclamationTriangleIcon} className="mb-4 alert-warning">
                     {__("Make sure to copy your token now. You won't be able to see it again!")}
                 </Alert>
-                <CopyInput value={newToken ?? ''} label={__('API Token')} copiedToast={__('Token copied to clipboard!')} />
+                <CopyInput value={newToken ?? ''} label={__('API Token')} />
             </Modal>
 
             <ConfirmModal

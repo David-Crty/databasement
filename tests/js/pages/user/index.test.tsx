@@ -91,7 +91,7 @@ describe('users index', () => {
         expect(request.mock.calls[0]?.[0].url).toContain(`/users/${pete.id}/invitation-link`);
 
         await user.click(dialog.getByRole('button', { name: /Copy/ }));
-        expect(await screen.findByText('Link copied to clipboard!')).toBeInTheDocument();
+        expect(dialog.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
         await user.click(dialog.getByRole('button', { name: 'Close' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });

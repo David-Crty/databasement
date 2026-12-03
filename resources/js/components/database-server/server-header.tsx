@@ -59,7 +59,7 @@ export function ServerHeader({ server, target, connection, can, actions }: Serve
                             <div className="mt-1.5 flex items-center gap-1 text-xs text-base-content/50">
                                 <span className="opacity-70">{__('ID')}</span>
                                 <code className="font-mono break-all">{server.id}</code>
-                                <CopyButton text={server.id} label={__('Copy ID')} iconOnly className="btn-circle shrink-0" />
+                                <CopyButton text={server.id} label={__('Copy ID')} className="btn-circle shrink-0" />
                             </div>
 
                             <ServerBadges server={server} />

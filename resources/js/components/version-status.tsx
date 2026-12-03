@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import dockerSvg from '../../svg/devicons/docker.svg?raw';
 import kubernetesSvg from '../../svg/devicons/kubernetes.svg?raw';
-import { CopyButton } from '@/components/copy-button';
+import { CopyInput } from '@/components/copy-input';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
@@ -132,13 +132,7 @@ function InstructionTab({ instruction, checked }: { instruction: Instruction; ch
                 {instruction.name}
             </label>
             <div className="tab-content px-3 py-5">
-                <div className="mb-1.5 flex items-center justify-between">
-                    <p className="text-sm opacity-70">{instruction.hint}</p>
-                    <CopyButton text={instruction.command} />
-                </div>
-                <pre className="overflow-x-auto rounded-box bg-neutral p-5 text-sm text-neutral-content">
-                    <code className="break-all whitespace-pre-wrap select-all">{instruction.command}</code>
-                </pre>
+                <CopyInput value={instruction.command} label={instruction.hint} multiline rows={instruction.command.split('\n').length} />
             </div>
         </>
     );

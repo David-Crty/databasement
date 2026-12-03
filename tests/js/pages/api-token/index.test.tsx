@@ -47,7 +47,7 @@ describe('API tokens', () => {
         const dialog = within(screen.getByRole('dialog'));
         expect(dialog.getByRole('textbox', { name: 'API Token' })).toHaveValue('1|secret');
         await user.click(dialog.getByRole('button', { name: /Copy/ }));
-        expect(await screen.findByText('Token copied to clipboard!')).toBeInTheDocument();
+        expect(dialog.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
 
         await user.click(dialog.getByRole('button', { name: 'Done' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
