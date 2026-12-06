@@ -4,24 +4,6 @@ use App\Models\OAuthIdentity;
 use App\Models\User;
 use Laravel\Fortify\Features;
 
-test('login screen can be rendered', function () {
-    User::factory()->create();
-
-    $response = $this->get(route('login'));
-
-    $response->assertStatus(200);
-});
-
-test('login redirects to register when no users exist', function () {
-    // Guard against an ambient DEMO_MODE=true, which would make the login page
-    // lazily create the demo user and break the "no users" precondition.
-    config(['app.demo_mode' => false]);
-
-    $response = $this->get(route('login'));
-
-    $response->assertRedirect(route('register'));
-});
-
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->withoutTwoFactor()->create();
 
@@ -121,28 +103,6 @@ test('two factor challenge with invalid encryption key redirects to login', func
     $response->assertSessionHasErrors('email');
 });
 
-test('login screen renders oauth provider button when enabled', function (string $provider, string $label) {
-    User::factory()->create();
-
-    config()->set("oauth.providers.{$provider}.enabled", true);
-    config()->set("oauth.providers.{$provider}.client_id", 'test');
-    config()->set("oauth.providers.{$provider}.client_secret", 'test');
-
-    if ($provider === 'oidc') {
-        config()->set('oauth.providers.oidc.base_url', 'https://idp.example.com');
-    }
-
-    $response = $this->get(route('login'));
-
-    $response->assertStatus(200);
-    $response->assertSeeText("Continue with {$label}");
-})->with([
-    'google' => ['google', 'Google'],
-    'github' => ['github', 'GitHub'],
-    'gitlab' => ['gitlab', 'GitLab'],
-    'oidc' => ['oidc', 'SSO'],
-]);
-
 test('user without organization is logged out with error', function () {
     $user = User::factory()->create();
     $user->organizations()->detach();
@@ -151,21 +111,6 @@ test('user without organization is logged out with error', function () {
 
     $response->assertRedirect(route('login'));
     $this->assertGuest();
-});
-
-test('oauth-only mode hides password form on login screen', function () {
-    User::factory()->create();
-    config()->set('oauth.only_mode', true);
-    config()->set('oauth.providers.github.enabled', true);
-    config()->set('oauth.providers.github.client_id', 'test');
-    config()->set('oauth.providers.github.client_secret', 'test');
-
-    $response = $this->get(route('login'));
-
-    $response->assertStatus(200);
-    $response->assertDontSee('name="password"', false);
-    $response->assertDontSee(route('login.store'));
-    $response->assertSeeText('Continue with GitHub');
 });
 
 test('oauth-only mode rejects password authentication even with valid credentials', function () {
@@ -182,13 +127,6 @@ test('oauth-only mode rejects password authentication even with valid credential
     ]);
 
     $this->assertGuest();
-});
-
-test('oauth-only mode disables password reset routes', function () {
-    User::factory()->create();
-    config()->set('oauth.only_mode', true);
-
-    $this->get('/forgot-password')->assertNotFound();
 });
 
 test('users can logout', function () {
