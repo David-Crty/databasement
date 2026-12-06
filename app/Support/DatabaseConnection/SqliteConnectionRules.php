@@ -1,24 +1,22 @@
 <?php
 
-namespace App\Livewire\DatabaseServer\Connection;
-
-use App\Livewire\DatabaseServer\Form;
+namespace App\Support\DatabaseConnection;
 
 /**
  * SQLite has no host/port/credentials — databases are file paths collected on
  * the backup cards. The connection test only validates the SSH tunnel fields
  * (when enabled) for remote-file access; the path requirement itself is
- * enforced generically for path-identified types in Form.
+ * enforced generically for path-identified types by the test request.
  */
 class SqliteConnectionRules extends ConnectionRules
 {
-    public function rules(Form $form): array
+    public function rules(ConnectionInput $input): array
     {
         return [];
     }
 
-    public function testConnectionRules(Form $form): array
+    public function testConnectionRules(ConnectionInput $input): array
     {
-        return $form->ssh_enabled ? $form->getSshValidationRules() : [];
+        return [];
     }
 }

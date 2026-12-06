@@ -1,9 +1,7 @@
 <?php
 
-namespace App\Livewire\DatabaseServer\Connection;
+namespace App\Support\DatabaseConnection;
 
-use App\Enums\DatabaseType;
-use App\Livewire\DatabaseServer\Form;
 use App\Rules\SafeHost;
 
 /**
@@ -12,22 +10,22 @@ use App\Rules\SafeHost;
  */
 class ClientServerConnectionRules extends ConnectionRules
 {
-    public function rules(Form $form): array
+    public function rules(ConnectionInput $input): array
     {
         return [
-            'host' => ['required', 'string', 'max:255', new SafeHost(DatabaseType::tryFrom($form->database_type))],
+            'host' => ['required', 'string', 'max:255', new SafeHost($input->type)],
             'port' => 'required|integer|min:1|max:65535',
             'username' => 'required|string|max:255',
             'password' => 'nullable',
         ];
     }
 
-    public function testConnectionRules(Form $form): array
+    public function testConnectionRules(ConnectionInput $input): array
     {
         // Same fields as the full validation, but a password is required when
         // creating (an existing server can fall back to its stored password).
-        return array_merge($this->rules($form), [
-            'password' => $form->server === null ? 'required|string|max:255' : 'nullable',
+        return array_merge($this->rules($input), [
+            'password' => $input->editing ? 'nullable' : 'required|string|max:255',
         ]);
     }
 }
