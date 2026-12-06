@@ -58,6 +58,15 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Download front-end coverage artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-reports-js
+          path: coverage/js
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Resolve upload metadata
         id: meta
         env:
@@ -96,6 +105,19 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: coverage
           files: coverage.xml
+          flags: php
+          override_commit: ${{ github.event.workflow_run.head_sha }}
+          override_branch: ${{ steps.meta.outputs.branch }}
+          override_pr: ${{ steps.meta.outputs.number }}
+
+      - name: Upload front-end coverage to Codecov
+        if: hashFiles('coverage/js/lcov.info') != ''
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: coverage
+          files: coverage/js/lcov.info
+          flags: js
           override_commit: ${{ github.event.workflow_run.head_sha }}
           override_branch: ${{ steps.meta.outputs.branch }}
           override_pr: ${{ steps.meta.outputs.number }}

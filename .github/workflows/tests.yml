@@ -145,8 +145,27 @@ jobs:
       # Always the full suite. Pest's Test Impact Analysis (`make test-tia`) is a
       # local-only convenience and is never enabled here — CI must verify every
       # test against a clean checkout.
+      # EXPORT_PAGE_FIXTURES makes the web edge tests write the React page
+      # fixtures, which the front-end job type-checks and renders.
       - name: Run Tests
         run: php artisan test --parallel --coverage-clover=coverage.xml --log-junit junit.xml
+        env:
+          EXPORT_PAGE_FIXTURES: "1"
+
+      - name: Generate Wayfinder route helpers
+        run: php artisan wayfinder:generate --with-form
+
+      - name: Upload front-end inputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-generated
+          path: |
+            resources/js/actions
+            resources/js/routes
+            resources/js/wayfinder
+            tests/js/fixtures
+            vendor/vrana/adminer-design-hever
+          retention-days: 1
 
       - name: Upload coverage artifact
         if: always()
@@ -156,5 +175,48 @@ jobs:
           path: |
             coverage.xml
             junit.xml
+          retention-days: 1
+          if-no-files-found: ignore
+
+  frontend:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Download generated route helpers and fixtures
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-generated
+
+      - name: ESLint and Prettier
+        run: npm run lint
+
+      - name: TypeScript
+        run: npm run types
+
+      - name: Vitest
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
+        env:
+          SKIP_WAYFINDER: "1"
+
+      - name: Upload front-end coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-reports-js
+          path: coverage/js/lcov.info
           retention-days: 1
           if-no-files-found: ignore

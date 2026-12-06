@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Laravel application for managing database server backups. It uses Livewire for reactive components and Mary UI (robsontenorio/mary, built on daisyUI and Tailwind CSS). The application allows users to register database servers (MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, Redis/Valkey), test connections, and manage backup configurations. See Boost's Foundational Context below for exact package versions.
+This is a Laravel application for managing database server backups. Its web UI is **Inertia 3 + React 19 + TypeScript**, styled with daisyUI 5 / Tailwind 4 (see "Frontend (Inertia + React)" below). The application allows users to register database servers (MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, Redis/Valkey), test connections, and manage backup configurations. See Boost's Foundational Context below for exact package versions.
 
 ## Development Commands
 
@@ -51,7 +51,7 @@ Tests run in parallel by default using Pest's parallel testing feature. The full
 
 Pest 5's TIA replays cached results and re-runs only the tests affected by the working tree, turning the ~110s suite into a ~2s replay. It is **opt-in only** — it is deliberately absent from `make test`, the pre-commit hook, and CI.
 
-**Never treat a green `make test-tia` as proof the suite passes.** On this codebase the recorded graph carries test edges for only 177 of 291 `app/` files, and `app/Livewire` is almost entirely missing (2 of 70 files have edges). Removing an `authorize()` call from a Livewire component produced `1487 passed` under TIA while the full suite failed on it. Use it for fast inner-loop feedback, then always confirm with `make test` before committing.
+**Never treat a green `make test-tia` as proof the suite passes.** On this codebase the recorded graph carries test edges for only 177 of 291 `app/` files, and the web edge was almost entirely missing when this was measured (2 of its 70 files had edges). Removing an `authorize()` call from a component produced `1487 passed` under TIA while the full suite failed on it. Use it for fast inner-loop feedback, then always confirm with `make test` before committing.
 
 Two gotchas if you touch these targets:
 - `php artisan test` rejects `--tia` (Collision does not forward the option), so the TIA targets call `vendor/bin/pest` directly.
@@ -59,7 +59,7 @@ Two gotchas if you touch these targets:
 
 #### One-off snippets (`--agent`)
 
-`pestphp/pest-plugin-agent` runs a snippet inside the full test environment (factories, `RefreshDatabase`, HTTP/Livewire assertions) without creating a test file. Prefer this over `tinker` when you need to verify behaviour that depends on the testing config:
+`pestphp/pest-plugin-agent` runs a snippet inside the full test environment (factories, `RefreshDatabase`, HTTP and Inertia assertions) without creating a test file. Prefer this over `tinker` when you need to verify behaviour that depends on the testing config:
 
 ```bash
 docker compose exec --user application -T app vendor/bin/pest \
@@ -80,7 +80,7 @@ A failing run adds a `failures` array with the file, line, and message for each 
 
 ### Test Strategy
 - Focus on testing business logic and behaviors
-- Do not test framework internals or trust that Laravel/Livewire works correctly
+- Do not test framework internals or trust that Laravel/Inertia/React works correctly
 - Keep tests minimal and focused - one test per behavior when possible
 
 #### Where does a test go?
@@ -144,10 +144,16 @@ make db-seed                # Run database seeders
 
 ### Asset Building
 ```bash
-npm run build           # Build production assets with Vite
-npm run dev             # Start Vite dev server for hot module replacement
-make build              # Alternative: build via Makefile
+make build              # Build production assets with Vite (Wayfinder generation goes through the container)
+make dev-assets         # Vite dev server
+make wayfinder          # Regenerate the typed route helpers (resources/js/actions, routes, wayfinder; gitignored)
+make fixtures           # Regenerate the React page fixtures from the web edge tests (tests/js/fixtures; gitignored)
+make lint-js            # ESLint + Prettier check (make lint-js-fix to fix)
+make types-js           # tsc on the app and its tests
+make test-js            # Vitest with coverage
 ```
+
+npm runs on the host. Use the `make` targets rather than bare `npm run build`: the Wayfinder Vite plugin shells out to `php artisan`, which only exists in the container, and the Makefile passes it the container's artisan command.
 
 ### Docker Services
 ```bash
@@ -195,16 +201,14 @@ This means agent mode requires zero database configuration.
 
 ### Application Structure
 
-**Livewire Components**: Class-based components for all interactive pages
-- `app/Livewire/DatabaseServer/*` - CRUD operations for database servers with connection testing
-- `app/Livewire/DatabaseServer/RestoreModal.php` - 3-step restore wizard (select source, snapshot, destination)
-- `app/Livewire/Volume/*` - CRUD operations for storage volumes
-- `app/Livewire/Snapshot/Index.php` - List and manage backup snapshots
-- `app/Livewire/Settings/*` - User settings pages (Profile, Password, TwoFactor, Appearance, DeleteUserForm)
+**Pages** (Inertia + React): `App\Http\Controllers\Web\<Domain>\*Controller` render `resources/js/pages/<domain>/<method>.tsx`. Notable pieces: the shared job widgets and the restore wizard (`resources/js/components/restore/restore-wizard.tsx`), the dashboard's deferred cards (`App\Queries\DashboardQuery`) and charts (`resources/js/components/chart.tsx`), the database server list and page (`DatabaseServerController@index/show/destroy`, plus noun controllers for backup now, the backup-databases modal, the Adminer session, the backup switch and the per-row connection status). See "Frontend (Inertia + React)".
 
-**Authentication Views**: Plain Blade templates for auth flows (in `resources/views/livewire/auth/`)
-- Auth flows: login, register, two-factor, password reset, email verification
-- These are rendered by Laravel Fortify, not Livewire components
+**Database server form** (Inertia + React): `DatabaseServerController@create/store/edit/update` and `resources/js/components/database-server/server-form.tsx`, one `useForm` shared by a component per section (agent, connection with `connections/<type>.tsx`, SSH tunnel, dump options, backup configuration cards, notifications). The per-type knowledge stays in PHP (`App\Support\DatabaseConnection\*ConnectionRules`, also used by the REST API) and reaches the form as the `types` prop. Its live calls are JSON endpoints posting the unsaved connection (`connectionPayload()`): connection and SSH tests, database discovery, SSH key generation, dump command preview (`Web\DatabaseServer\*Controller`, requests using `Concerns\ReadsUnsavedConnection`).
+
+**Settings and auth pages** (Inertia + React): `resources/js/pages/settings/*` (profile with account deletion, password, preferences, two-factor) and `resources/js/pages/auth/*` (login, register, password reset and confirmation, two-factor challenge, invitation), in `AuthLayout` for guests.
+- Fortify renders the auth pages (`FortifyServiceProvider::configureViews()` returns `Inertia::render('auth/…')`, keeping its guards) and owns their endpoints, as well as the profile, password and two-factor endpoints the settings pages post to (`App\Actions\Fortify\UpdateUserProfileInformation`/`UpdateUserPassword`, toasts from `App\Http\Responses\*Response`). Our controllers (`App\Http\Controllers\Web\Settings\*`, `Web\Auth\InvitationController`) only render the pages, delete the account, save the locale and accept invitations.
+- The 2FA setup key, QR code and recovery codes are fetched from Fortify's JSON endpoints into component state (`useJsonAction`), never sent as page props.
+- `DemoModeMiddleware` blocks the demo user from the account pages **and** the endpoints behind them (`$restrictedRoutesForDemo`): add any new account-changing route there.
 
 **Models**: Uses ULIDs for primary keys
 - `DatabaseServer` - Stores connection info (password hidden in responses)
@@ -225,15 +229,15 @@ Both take their tries, timeout and backoff from the `backup.job_tries` / `backup
 
 ### Key Patterns
 
-1. **Livewire Architecture**: The app uses class-based Livewire components for all main pages (CRUD operations, settings). Authentication flows use plain Blade views rendered by Laravel Fortify. All full-page components use `Route::livewire()` routing.
+1. **Inertia Architecture**: Every page is a React component rendered by an Inertia controller; there is no Blade UI besides the root template (`resources/views/app.blade.php`) and mail.
 
-2. **Mary UI Components**: All UI components use Mary UI (built on daisyUI), without a prefix (`<x-button>`, `<x-input>`, `<x-card>`). See "Working with Mary UI Components" below. Dark mode follows system preference (`prefers-color-scheme`).
+2. **UI kit**: Own thin React components over daisyUI classes in `resources/js/components/ui` (button, input, select, modal, data table, ...). See "Frontend (Inertia + React)" below. Dark mode follows system preference (`prefers-color-scheme`) unless a theme is picked in Preferences.
 
 3. **Database Connection Testing**: `DatabaseProvider::testConnectionForServer()` orchestrates connection tests (including SSH tunnels and SFTP for remote SQLite), delegating to the appropriate `DatabaseInterface` handler. Each handler implements its own `testConnection()` method.
 
 4. **Authentication**: Laravel Fortify handles auth with optional two-factor authentication. All main routes require `auth` and `verified` middleware.
 
-5. **Form Validation**: Livewire components use `#[Validate]` attributes or inline validation in methods. Form objects (per-feature `Form` classes, e.g. `App\Livewire\Volume\Form`, `App\Livewire\DatabaseServer\Form`) encapsulate validation logic.
+5. **Form Validation**: Every web endpoint validates in its `App\Http\Requests\Web\*` form request; shared rule sets live in neutral classes (`App\Support\VolumeConnectors`, `App\Support\DatabaseConnection`) used by the REST API too.
 
 6. **ULID Primary Keys**: Database models use ULIDs instead of auto-incrementing integers for better distributed system support.
 
@@ -249,7 +253,7 @@ Both take their tries, timeout and backoff from the `backup.job_tries` / `backup
 
 ### Actions
 
-An operation that more than one edge performs (Livewire, REST API, MCP, console/scheduler, agent API, queue jobs) lives in one action class, `App\Actions\<Domain>\<Verb><Subject>Action`.
+An operation that more than one edge performs (web pages, REST API, MCP, console/scheduler, agent API, queue jobs) lives in one action class, `App\Actions\<Domain>\<Verb><Subject>Action`.
 
 **When to use one:** a business operation, meaning it changes state, enforces a domain rule (and throws when it is broken), and has one outcome you can name with a verb. Rule of thumb: an action decides and records; an engine does the work.
 
@@ -262,7 +266,7 @@ An operation that more than one edge performs (Livewire, REST API, MCP, console/
 
 **Rules** (`tests/Unit/ArchitectureTest.php` enforces the shape):
 - Only `use AsFake, AsObject;` from `lorisleiva/laravel-actions` (never `AsAction`/`AsController`/`AsJob`/`AsCommand`/`AsListener`), not `final`, one public `handle()`. Call it everywhere as `X::run(...)`, never injected or resolved with `app()`.
-- Verbs: `Create`, `Update`, `Delete`, `Sync`, `Assign`, `Trigger`, `Dispatch`, `Run`, `Record`, `Complete`, `Fail`, `Finish`, `Apply`, `Verify`, `Merge`. No vague verbs (`Handle`, `Process`, `Save`, `Get`, `Check`) and no edge words (`Api`, `Livewire`, `Mcp`, `Job`, …).
+- Verbs: `Create`, `Update`, `Delete`, `Sync`, `Assign`, `Trigger`, `Dispatch`, `Run`, `Record`, `Complete`, `Fail`, `Finish`, `Apply`, `Verify`, `Merge`. No vague verbs (`Handle`, `Process`, `Save`, `Get`, `Check`) and no edge words (`Api`, `Web`, `Mcp`, `Job`, …).
 - Edges validate input, authorize, resolve the current organization and user, and translate the result (toasts, HTTP status, MCP text). Actions take an `Organization` and a `?int $triggeredByUserId` explicitly and return models, scalars or `readonly *Result` DTOs, never UI strings. They throw a `ValidationException` for input the user can fix, or a domain exception in `App\Exceptions\<Domain>\` for a state conflict.
 - Wrap multi-row writes in `DB::transaction()`, keep storage deletions outside it, and defer new side effects with `DB::afterCommit()`.
 - Never rename or move an `App\Jobs\*` class: queued payloads reference it. A job's `handle()` just calls the action.
@@ -274,7 +278,7 @@ An operation that more than one edge performs (Livewire, REST API, MCP, console/
 Routes are defined in `routes/web.php`:
 - Public: `/` (welcome page)
 - Authenticated: `/dashboard`, `/database-servers/*`, `/volumes/*`, `/snapshots`, `/settings/*`
-- All routes use `Route::livewire()` for full-page Livewire components (e.g., `Route::livewire('database-servers', \App\Livewire\DatabaseServer\Index::class)`)
+- Controller routes with an explicit `use` per controller and array syntax (`Route::get('volumes', [VolumeController::class, 'index'])->name('volumes.index')`); mutation routes are named `resource.method`
 
 ## Development Workflow
 
@@ -284,6 +288,7 @@ Pre-commit hook automatically runs:
 1. `make lint-fix` - Auto-format code with Laravel Pint
 2. `make phpstan` - Run static analysis
 3. `make test` - Run all tests in parallel
+4. `make lint-js`, `make types-js`, `make test-js` - ESLint/Prettier, TypeScript, Vitest (the last two regenerate Wayfinder and the fixtures first)
 
 Ensure tests pass and code is formatted before committing.
 
@@ -328,9 +333,9 @@ make test-filter FILTER=DatabaseServerTest
 
 These are rare, cross-cutting tasks with a fixed file-by-file checklist each. The step-by-step playbooks live in **[`docs/development/extending.md`](docs/development/extending.md)** to keep this file focused. **Read the matching section there before starting** — each lists every file to touch (core, UI, infrastructure, tests) plus architecture gotchas:
 
-- **Adding a New Database Type** — `DatabaseInterface` + `DatabaseProvider`, dump/restore handlers, a `ConnectionRules` case in `app/Livewire/DatabaseServer/Connection/` plus a `connection/{type}.blade.php` partial for the form's connection section, Docker/CI services, fixtures.
+- **Adding a New Database Type** — `DatabaseInterface` + `DatabaseProvider`, dump/restore handlers, a `ConnectionRules` case in `app/Support/DatabaseConnection/` (shared with the API) plus a `resources/js/components/database-server/connections/{type}.tsx` component for the form's connection section, Docker/CI services, fixtures.
 - **Adding a New Volume Type** — `BaseConfig` connector + `FilesystemInterface`, `Volume\Form` property, Flysystem adapter, connection-test dataset. (`azure` / Azure Blob Storage is the newest worked example.)
-- **Adding a New Notification Channel** — a `NotificationChannelType` case, `NotificationMessage` + `HasChannelRouting` delegation, `NotificationChannelForm` and the notification view, plus a custom channel class or vendor config refresh.
+- **Adding a New Notification Channel** — a `NotificationChannelType` case, `NotificationMessage` + `HasChannelRouting` delegation, `NotificationChannelType::configRules()` and the channel dialog's `configFields()` (`resources/js/components/configuration/notification-channel-modal.tsx`), plus a custom channel class or vendor config refresh.
 
 Adding a new **locale** is covered by the Localization section below (kept inline — that guidance applies to any translation work, not just new locales).
 
@@ -342,43 +347,35 @@ Authorization is built on [silber/bouncer](https://github.com/JosephSilber/bounc
 - **Ability catalogue**: a fixed, code-defined enum `app/Enums/Ability.php` — eleven abilities in two groups (`Operations`: run-backups, download-snapshots, delete-snapshots, operate-restores, use-adminer; `Configuration`: manage-database-servers, manage-volumes, manage-agents, manage-backup-settings, manage-notifications, manage-users). Viewing needs no ability (read access comes from org membership). To add one: add the enum case (plus `label()`/`description()`/`group()`), grant it to the relevant built-in roles in the role-seeding migration's `builtInRoles()` map, enforce it in the policy, add the (role, ability) rows to `RoleAbilityMatrixTest`, and add an allow/deny pair at the resource's enforcement boundary (see the testing convention below).
 - **Built-in roles**: there is **no `UserRole` enum**. The built-in roles (admin/member/operator/viewer) and their default ability grants are defined literally in `database/migrations/2026_06_26_160000_migrate_organization_roles_to_bouncer.php` (`builtInRoles()`), which is the sole seeder. The `demo` role is not built in: `DemoModeMiddleware` creates it (see the demo-mode note below). A `roles.built_in` boolean column marks them; it is the runtime source of truth for "is this a protected built-in" (`$role->built_in`, used by `RolePolicy@delete`, `DeleteRoleAction` and the Roles screen). There is no `SeedRolesAction`/`BouncerSeeder` — `RefreshDatabase`/`migrate:fresh` seed roles via the migration, and the factory only *assigns* by role-name string.
 - **Enforcement**: policies call `$user->can('ability-name')`. Super admins bypass catalogue abilities via a `Gate::before` in `AppServiceProvider::registerBouncer()` (scoped to catalogue ability names only, so `UserPolicy`'s self/last-super-admin guards still apply).
-- **Config screens authorize through policies, not inline ability/super-admin checks.** Every `Configuration/*` screen gates on a policy method (`$user->can('<action>', <Model>::class)`); the policy method delegates to the governing catalogue ability (or `isSuperAdmin()` for global concerns). This keeps the components uniform with the model-backed screens (Roles/Orgs) even where the "settings" have no dedicated model — the check is attached to a related model's policy. Super admins keep access via the `Gate::before` catalogue bypass (for ability-backed methods) or the `isSuperAdmin()` method body (for global ones).
-- **Backup / Notification** are still governed by the `manage-backup-settings` / `manage-notifications` catalogue abilities, but via policies: `BackupSchedulePolicy@manageSettings` (the settings form + cleanup/verify) plus `@create/@update/@delete` (schedule CRUD, shared with the API), and `NotificationChannelPolicy@manage` (channel CRUD + test). Both screens are **viewable by every org member**; forms render read-only for users without the ability (`canManage` computed → `:disabled` inputs / hidden buttons) and every write action calls `abort_unless($user->can('<action>', <Model>::class), 403)`.
-- **`Configuration/Application`**: mostly displays env-driven values (APP_DEBUG, timezone, trusted proxies) read-only, plus one runtime setting — the global `app.adminer_enabled` toggle. Viewable by every member; only **super admins** may change it, via `DatabaseServerPolicy@manageAdminer` (`canManage` = `can('manageAdminer', DatabaseServer::class)` → `isSuperAdmin()`; `saveApplicationConfig` `abort_unless(...)`). `DatabaseServerPolicy@adminer` (the separate *use* gate) is two-level: the global `app.adminer_enabled` switch **and** the per-role `use-adminer` ability (or the demo bypass) — disabling the switch blocks Adminer for everyone regardless of ability.
-- **Still super-admin-only to *modify* (not catalogue abilities)**: authentication/SSO, role management, and organizations. The `Configuration/Authentication`, `Roles` and `Organizations` screens are all **viewable by every org member** (read-only for non-super-admins; write actions gated); there is **no** view-blocking `mount()` guard on any of them — every configuration tab now renders the same way (viewable, mutations gated). Auth write actions use `abort_unless($user->isSuperAdmin(), 403)`; Roles and Organizations use their registered policies (see below).
-- **Organizations screen** (`app/Livewire/Configuration/Organization.php`): viewable by all members but the org list is **scoped** — super admins see every org, other members see only the orgs they belong to (so the page never discloses other tenants' names or cross-tenant resource counts). `OrganizationPolicy::viewAny` is `true`; `create`/`update`/`delete` are `isSuperAdmin()` (with `update`/`delete` also returning false for the default org). The blade gates the manage UI with `@can('create'|'update', …)` — `@can('update', $org)` conveniently encodes both the super-admin and non-default checks — and each write action calls `$this->authorize(...)`.
-- **Runtime mutations**: the Roles screen lives under **Configuration → Roles** (`app/Livewire/Configuration/Roles.php`, route `configuration.roles`); it is **viewable by all members** (read-only role → ability mapping, shown as badges) but **mutating roles is reserved for super admins**, enforced by `RolePolicy` (registered against Bouncer's `Silber\Bouncer\Database\Role` in `AppServiceProvider` — there is no custom `App\Models\Role`). `viewAny` is `true`; `create`/`update` are `isSuperAdmin()`; `delete` is `isSuperAdmin() && ! $role->built_in` (so built-in roles are policy-protected from deletion, and the delete button is hidden via `@can('delete', $role)`). The component calls `$this->authorize('create'|'update'|'delete', …)`; the blade gates with `@can`. Mutations run through single-purpose actions in `app/Actions/Role/` (`CreateRoleAction`, `UpdateRoleAction`, `DeleteRoleAction` operate on global definitions; `AssignRoleToUserAction` writes the per-org assignment and restores the caller's scope). Each refreshes Bouncer's cache (`Bouncer::refresh()`/`refreshFor()`) so changes apply immediately.
-- **Direct user abilities**: the user form (`app/Livewire/User/Form.php`) can grant abilities to a user *on top of* their role, per-org, via `SyncUserAbilitiesAction` (stored as user-scoped rows in `permissions`; read with `User::directAbilitiesIn($org)`). These are additive — effective abilities = role abilities + direct abilities. Setting them requires the `manage-users` ability (`Form::syncAbilities` gates on `can(manage-users)`; the `_abilities` toggle grid is shown via `@can('manage-users')`). This is deliberate: a `manage-users` holder can already reach every catalogue ability by assigning the Admin role, so granting direct abilities — including to themselves — adds no privilege beyond that. Granting `super_admin` stays separately gated (the form's super-admin checkbox is `isSuperAdmin()`-only), and the accepted self-escalation is documented in `docs/user-guide/permissions.md` and locked by a test in `UserAbilitiesTest`. The toggle grid is the shared `resources/views/components/ability-toggles.blade.php`, reused by the Roles screen; `Ability::grouped()` provides the grouped catalogue.
+- **Config screens authorize through policies, not inline ability/super-admin checks.** Every Configuration tab (`app/Http/Controllers/Web/Configuration/*`, pages `resources/js/pages/configuration/*` in the persistent `layouts/configuration-layout.tsx`) gates on a policy method (`$user->can('<action>', <Model>::class)`): the controller sends it as a `can.*` prop and the mutation's form request (`app/Http/Requests/Web/Configuration/*`) authorizes with it. The policy method delegates to the governing catalogue ability (or `isSuperAdmin()` for global concerns). This keeps the settings screens uniform with the model-backed ones (Roles/Orgs) even where the "settings" have no dedicated model — the check is attached to a related model's policy. Super admins keep access via the `Gate::before` catalogue bypass (for ability-backed methods) or the `isSuperAdmin()` method body (for global ones).
+- **Backup / Notification** are still governed by the `manage-backup-settings` / `manage-notifications` catalogue abilities, but via policies: `BackupSchedulePolicy@manageSettings` (the settings form + cleanup/verify) plus `@create/@update/@delete` (schedule CRUD, shared with the API), and `NotificationChannelPolicy@manage` (channel CRUD + test). Both screens are **viewable by every org member**; forms render read-only for users without the ability (`can.manage` prop → disabled inputs / hidden buttons) and every write endpoint's request authorizes with the policy. The hook scripts (`BackupSchedulePolicy@managePostScripts`, super admins) are neither sent to nor taken from anyone else. Saving runs `UpdateBackupSettingsAction` (restarts the workers when the job timeout changes).
+- **`Configuration/Application`**: mostly displays env-driven values (APP_DEBUG, timezone, trusted proxies) read-only, plus one runtime setting — the global `app.adminer_enabled` toggle. Viewable by every member; only **super admins** may change it, via `DatabaseServerPolicy@manageAdminer` (`can.manage` and `UpdateApplicationConfigurationRequest` both use `can('manageAdminer', DatabaseServer::class)` → `isSuperAdmin()`). `DatabaseServerPolicy@adminer` (the separate *use* gate) is two-level: the global `app.adminer_enabled` switch **and** the per-role `use-adminer` ability (or the demo bypass) — disabling the switch blocks Adminer for everyone regardless of ability.
+- **Still super-admin-only to *modify* (not catalogue abilities)**: authentication/SSO, role management, and organizations. The `Configuration/Authentication`, `Roles` and `Organizations` screens are all **viewable by every org member** (read-only for non-super-admins; write actions gated); there is **no** view-blocking guard on any of them — every configuration tab renders the same way (viewable, mutations gated). The Authentication tab has no write action; Roles and Organizations use their registered policies (see below).
+- **Organizations screen** (`OrganizationController`, `OrganizationMergeController`, list from `OrganizationQuery::visibleTo()`): viewable by all members but the org list is **scoped** — super admins see every org, other members see only the orgs they belong to (so the page never discloses other tenants' names or cross-tenant resource counts). `OrganizationPolicy::viewAny` is `true`; `create`/`update`/`delete` are `isSuperAdmin()` (with `update`/`delete` also returning false for the default org). Each row carries `can.update`/`can.delete` (which encode both the super-admin and non-default checks), and each write request authorizes with the policy (a merge with `delete` on its source). The servers-across-organizations dialog (super admins, `DatabaseServerPolicy@viewAcrossOrganizations`) reads the page's optional `servers` prop, null for anyone else.
+- **Runtime mutations**: the Roles screen lives under **Configuration → Roles** (`RoleController`, route `configuration.roles`); it is **viewable by all members** (read-only role → ability mapping, shown as badges) but **mutating roles is reserved for super admins**, enforced by `RolePolicy` (registered against Bouncer's `Silber\Bouncer\Database\Role` in `AppServiceProvider` — there is no custom `App\Models\Role`). `viewAny` is `true`; `create`/`update` are `isSuperAdmin()`; `delete` is `isSuperAdmin() && ! $role->built_in` (so built-in roles are policy-protected from deletion, and each row's `can.delete` hides its delete button). The requests authorize `create`/`update`/`delete`; the page shows the controls from the `can` props. Mutations run through single-purpose actions in `app/Actions/Role/` (`CreateRoleAction`, `UpdateRoleAction`, `DeleteRoleAction` operate on global definitions; `AssignRoleToUserAction` writes the per-org assignment and restores the caller's scope). Each refreshes Bouncer's cache (`Bouncer::refresh()`/`refreshFor()`) so changes apply immediately.
+- **Direct user abilities**: the user form (`resources/js/components/user/user-form.tsx`, saved through `UserController` and `CreateUserAction` / `UpdateUserAction`) can grant abilities to a user *on top of* their role, per-org, via `SyncUserAbilitiesAction` (stored as user-scoped rows in `permissions`; read with `User::directAbilitiesIn($org)`). These are additive — effective abilities = role abilities + direct abilities. Setting them requires the `manage-users` ability (the requests' `abilities()` accessor in `App\Http\Requests\Web\User\Concerns\SavesUser` returns null without it, so the actions leave them untouched; the page's `can.manageAbilities` shows the toggle grid). This is deliberate: a `manage-users` holder can already reach every catalogue ability by assigning the Admin role, so granting direct abilities — including to themselves — adds no privilege beyond that. Granting `super_admin` stays separately gated (only a super admin's request passes the flag; the checkbox shows on `can.superAdmin`), and the accepted self-escalation is documented in `docs/user-guide/permissions.md` and locked by a test in `tests/Feature/Web/User/UserControllerTest.php`. The toggle grid is the shared React `AbilityToggles` (`resources/js/components/ability-toggles.tsx`, groups from `AbilityResource::groups()`); the Roles screen uses it too.
 - **Role helpers on `User`**: `roleNameIn($org)` / `roleNamesIn($org)` (role names assigned in an org), `isAdmin()` (super admin or org `admin`), `isDemo()` (demo mode is enabled **and** the email is `User::DEMO_EMAIL` — not a role). There is no `roleIn()`/`canOperate()` — check the specific ability instead.
-- **Demo mode**: when `app.demo_mode` is on, `DemoModeMiddleware` lazily creates the demo user (`User::DEMO_EMAIL`, a fixed const) and a custom (not built-in) **`demo`** role granting operate-restores, delete-snapshots and download-snapshots, and assigns that role to the user. `User::isDemo()` keys off demo-mode + that email, independent of roles. The demo user is read-only on config (the `BlocksDemoWrites` trait short-circuits Create/Edit saves with a `demo_notice`) but **can run backups/restores** because those policies grant `$user->isDemo() || $user->can(...)` (`DatabaseServerPolicy@backup/@restore`, `RestorePolicy@create/update/delete/run`). Its snapshot deletes are a no-op, decided at the edges: the Snapshots page shows a demo toast, and the API answers with the count it would have deleted without calling `DispatchSnapshotDeletionAction`. It's also blocked from profile/password/2FA settings by the middleware.
-- **Testing authorization (by ability, never role)**: roles are runtime-editable, so permission tests **actor and name by ability, never role**. Three `UserFactory` actors, all on a no-grant `viewer` baseline + per-org direct abilities: `withAbilities([X])` proves X is *sufficient* (happy path); `withAllAbilitiesExcept(X)` proves X is *necessary* (deny case — holds every other ability and is still forbidden, far stronger than an empty grant); `withAbilities([])` is the zero-ability actor for pure-view tests (viewing needs no ability). Cover each guarded boundary (Livewire / HTTP / API) with an allow + deny pair **named for the ability** — e.g. `manage-volumes allows …` / `without manage-volumes, … is forbidden` — never `org admin can …`. Don't gate permission tests on `->viewer()` / `->create(['role' => …])`; role/super-admin helpers remain only for super-admin-scoped screens (organizations/auth/roles, `isAdmin`/`isSuperAdmin`), demo behaviour (`isDemo`), and the role→ability seed guardrail `RoleAbilityMatrixTest`. A test that 422s on validation before `authorize()` needs no specific actor.
+- **Demo mode**: when `app.demo_mode` is on, `DemoModeMiddleware` lazily creates the demo user (`User::DEMO_EMAIL`, a fixed const) and a custom (not built-in) **`demo`** role granting operate-restores, delete-snapshots and download-snapshots, and assigns that role to the user. `User::isDemo()` keys off demo-mode + that email, independent of roles. The demo user is read-only on config (the `demo.readonly` route middleware, `BlockDemoWrites`, answers their saves with a `demo_notice`) but **can run backups/restores** because those policies grant `$user->isDemo() || $user->can(...)` (`DatabaseServerPolicy@backup/@restore`, `RestorePolicy@create/update/delete/run`). Its snapshot deletes are a no-op, decided at the edges: the Snapshots page shows a demo toast, and the API answers with the count it would have deleted without calling `DispatchSnapshotDeletionAction`. It's also blocked from profile/password/2FA settings by the middleware.
+- **Testing authorization (by ability, never role)**: roles are runtime-editable, so permission tests **actor and name by ability, never role**. Three `UserFactory` actors, all on a no-grant `viewer` baseline + per-org direct abilities: `withAbilities([X])` proves X is *sufficient* (happy path); `withAllAbilitiesExcept(X)` proves X is *necessary* (deny case — holds every other ability and is still forbidden, far stronger than an empty grant); `withAbilities([])` is the zero-ability actor for pure-view tests (viewing needs no ability). Cover each guarded boundary (web / API / MCP) with an allow + deny pair **named for the ability** — e.g. `manage-volumes allows …` / `without manage-volumes, … is forbidden` — never `org admin can …`. Don't gate permission tests on `->viewer()` / `->create(['role' => …])`; role/super-admin helpers remain only for super-admin-scoped screens (organizations/auth/roles, `isAdmin`/`isSuperAdmin`), demo behaviour (`isDemo`), and the role→ability seed guardrail `RoleAbilityMatrixTest`. A test that 422s on validation before `authorize()` needs no specific actor.
 - **ULID gotcha**: `users.id` is a BIGINT, but the Bouncer *scope* is an `Organization` ULID, so the `scope` columns in the published Bouncer migration are `string(26)` (see `database/migrations/*_create_bouncer_tables.php`). The column carries the org id on `assigned_roles` and stays null on the global roles/abilities rows; `roles.name` is uniquely indexed (global). The user/role entity morphs stay BIGINT.
-- **Important**: do **not** register a custom `App\Models\Role` extending Bouncer's model — it breaks Livewire v4 component hydration. Use Bouncer's `Role` directly; PHPStan column/property errors for it (including `built_in`) are ignored via `phpstan.neon`.
+- **Important**: do **not** register a custom `App\Models\Role` extending Bouncer's model: Bouncer's `Role` is used directly everywhere (policies, actions, Web resources); PHPStan column/property errors for it (including `built_in`) are ignored via `phpstan.neon`.
 - **Extension points (not yet implemented)**: resource-scoped abilities (`->to('manage', $backup)`) — the object morph columns are already widened to string for this.
 
-### Working with Livewire Components
+### Frontend (Inertia + React)
 
-- Public properties are automatically bound to views
-- Use `#[Validate]` attributes or Form objects for validation
-- Call `$this->validate()` before processing data
-- Feedback messages use `App\Traits\Toast` (`$this->success(...)`, `$this->error(...)`), never `Mary\Traits\Toast`, whose public helpers become client-callable actions. See the `mary-ui` skill.
-- Return `$this->redirect()` with `navigate: true` for SPA-like navigation
-- Blade files contain only view markup; all PHP logic is in component classes
+The `inertia-frontend` skill is the reference (where things live, kit, hooks, forms, tests). The rules that apply everywhere:
 
-### Working with Mary UI Components
-
-The `mary-ui` skill is the reference (props per installed version, patterns, gotchas). The rules that apply to every view:
-
-- Translated attributes use `:attr` bindings (`:label="__('Host')"`), never `label="{{ __('Host') }}"`, which double-encodes (see "Avoiding HTML Encoding Artifacts" below).
-- Every `<x-button>` / `<x-menu-item>` whose `wire:click` calls a method takes the bare `spinner` prop; a `$set('x', …)` / `$toggle('x')` click takes `spinner="x"` instead. The skill covers submit buttons and the other cases.
+- **Controllers** (`App\Http\Controllers\Web\<Domain>`) expose only resource methods or `__invoke`, resolve a form request, call one action or query, and return `Inertia::render('<domain>/<method>', …)` or a redirect with a toast (`App\Http\Toast::success(__('…'))`). A non-CRUD verb is its own noun controller (`VolumeConnectionTestController@store`). `tests/Unit/ArchitectureTest.php` enforces the shape.
+- **Form requests** (`App\Http\Requests\Web\<Domain>\(List|Show|Create|Update|Delete)…Request`) authorize through the existing policies and validate every input, index query parameters included (`ListsRecords`).
+- **Props** come from `App\Http\Resources\Web\*` classes extending `WebResource`, never the API resources and never models. Permissions are booleans computed by policies (`can.create`, per row `can.update`); expensive props are closures; secrets never go in props. Shared navigation permissions are under `auth.can`.
+- **Pages** are named after the controller method (`VolumeController@index` → `volume/index`, enforced by `inertia.testing.ensure_pages_exist`) and export their `Props` type. Routes come from Wayfinder (`@/routes/…`, `@/actions/…`), never string URLs.
+- **Translations**: `__()` / `trans_choice()` from `@/lib/i18n` with a literal key, never at module scope; the string exporter scans TSX. Keep moved keys byte for byte.
+- **Tests**: edge tests in `tests/Feature/Web/<Domain>/<Controller>Test.php` (the happy path calls `exportPageFixture()`), React tests in `tests/js/` rendered from those fixtures. No browser tests.
+- **Demo mode** writes are blocked by the `demo.readonly` route middleware (`BlockDemoWrites`), which answers with `back()` and the demo notice toast.
 
 ### Resource Index Pages
 
-For new index pages (listing resources with tables, search, filters), follow the existing patterns in:
-- `app/Livewire/DatabaseServer/Index.php` + `resources/views/livewire/database-server/index.blade.php`
-- `app/Livewire/Snapshot/Index.php` + `resources/views/livewire/snapshot/index.blade.php`
-
-Use Mary UI's `<x-table>` component with `@scope` directives for cell rendering.
+New index pages are Inertia pages following `VolumeController@index` + `resources/js/pages/volume/index.tsx`: a `List…Request` using `ListsRecords`, a paginated Web resource collection, `useIndexFilters` and the `DataTable` kit component with typed column render functions.
 
 ### Localization
 
@@ -402,7 +399,7 @@ The API key is read from `.env.local` in the main checkout (gitignored, one `ANT
 
 #### Strings the exporter cannot see
 
-`#[Title('...')]` attributes cannot hold a `__()` call, so the layouts translate `$title` at render time and the title strings are listed in `lang/persistent-strings.json`. Anything else built dynamically belongs in that file too.
+The exporter scans `__()` / `trans_choice()` calls with a literal key in PHP and TSX. A string built at runtime (a key in a variable) is invisible to it: list it in `lang/persistent-strings.json`, or better, write the literal call where it is used.
 
 Deliberately **not** translated: API, CLI and MCP responses, backup/restore job-log lines, and enum `label()` values (see `docs/development/extending.md`).
 
@@ -416,27 +413,7 @@ All `__('...')` keys not present in a JSON file fall back to the key itself (Eng
 
 #### Avoiding HTML Encoding Artifacts
 
-Blade's `{{ }}` runs `htmlspecialchars()`, which encodes certain ASCII characters into HTML entities. This causes two types of issues:
-
-**In translation values** — use Unicode equivalents instead of these ASCII characters:
-
-| ASCII | Encoded as | Use instead | Example |
-|-------|-----------|-------------|---------|
-| `'` (U+0027) | `&#039;` | `'` (U+2019, right single quotation mark) | French: `l'application` |
-| `"` (U+0022) | `&quot;` | `«»` (U+00AB/U+00BB) or `""` (U+201C/U+201D) | French: `« auto »`, German: `„Wert"` |
-| `&` (U+0026) | `&amp;` | Rephrase to avoid, or use `et`/`und`/`y`/etc. | |
-
-This mostly affects languages that use apostrophes heavily (French, Italian, Catalan, Irish) and languages with special quotation mark conventions (German, French, Polish, etc.).
-
-**In Blade component attributes** — use `:attr` binding (dynamic syntax) instead of `{{ }}` interpolation when passing translated strings to component attributes. The `{{ }}` syntax double-encodes special characters because the component escapes the value again when rendering:
-
-```blade
-{{-- Bad: double-encodes & ' " in translated values --}}
-<x-header title="{{ __('Appearance & Language') }}" />
-
-{{-- Good: passes raw PHP value, component handles escaping once --}}
-<x-header :title="__('Appearance & Language')" />
-```
+React renders translated text as text, so `'`, `"` and `&` in a translation display as typed. Blade still renders the mail templates, and its `{{ }}` encodes those characters, so in translation values prefer the typographic forms anyway: `'` (U+2019) over `'`, `«»` or `""` over `"`, and a rephrasing over `&`. This mostly affects French, Italian and German.
 
 #### Technical Terms — Do Not Over-Translate
 
@@ -583,6 +560,29 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Test the changed behavior and its important failure modes, but do not add tests beyond them.
 - Read the `testing-best-practices` skill before writing tests.
 
+=== inertia-laravel/core rules ===
+
+# Inertia
+
+- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
+- Components live in `resources/js/pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
+- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
+- IMPORTANT: Activate `inertia-react-development` when working with Inertia client-side patterns.
+
+# Inertia v3
+
+- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
+- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
+- Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
+- When using deferred props, add an empty state with a pulsing or animated skeleton.
+- Axios has been removed. Use the built-in XHR client with interceptors, or install Axios separately if needed.
+- `Inertia::lazy()` / `LazyProp` has been removed. Use `Inertia::optional()` instead.
+- Prop types (`Inertia::optional()`, `Inertia::defer()`, `Inertia::merge()`) work inside nested arrays with dot-notation paths.
+- SSR works automatically in Vite dev mode with `@inertiajs/vite` - no separate Node.js server needed during development.
+- Event renames: `invalid` is now `httpException`, `exception` is now `networkError`.
+- `router.cancel()` replaced by `router.cancelAll()`.
+- The `future` configuration namespace has been removed - all v2 future options are now always enabled.
+
 === laravel/core rules ===
 
 # Do Things the Laravel Way
@@ -613,13 +613,11 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - If you receive an "Illuminate\Foundation\ViteException: Unable to locate file in Vite manifest" error, you can run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
 
-=== livewire/core rules ===
+=== wayfinder/core rules ===
 
-# Livewire
+# Laravel Wayfinder
 
-- Livewire allows you to build dynamic, reactive interfaces in PHP without writing JavaScript.
-- You can use Alpine.js for client-side interactions instead of JavaScript frameworks.
-- Keep state server-side so the UI reflects it. Validate and authorize in actions as you would in HTTP requests.
+Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `@/actions/` (controllers) or `@/routes/` (named routes).
 
 === pint/core rules ===
 
@@ -643,6 +641,12 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Rerun a test after each change to it.
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 - After the feature tests pass, ask the user to run the complete suite with `php artisan test --compact`.
+
+=== inertia-react/core rules ===
+
+# Inertia + React
+
+- IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
 
 === pestphp/pest-plugin-agent/core rules ===
 
