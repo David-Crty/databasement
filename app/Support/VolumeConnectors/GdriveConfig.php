@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Volume\Connectors;
+namespace App\Support\VolumeConnectors;
 
 class GdriveConfig extends BaseConfig
 {

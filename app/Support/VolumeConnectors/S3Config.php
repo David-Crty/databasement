@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Volume\Connectors;
+namespace App\Support\VolumeConnectors;
 
 use App\Rules\SafeEndpointUrl;
 use App\Rules\SafePath;
