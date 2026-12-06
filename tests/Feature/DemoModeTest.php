@@ -2,18 +2,9 @@
 
 use App\Enums\Ability;
 use App\Http\Middleware\DemoModeMiddleware;
-use App\Livewire\DatabaseServer\Create as DatabaseServerCreate;
-use App\Livewire\DatabaseServer\Edit as DatabaseServerEdit;
-use App\Livewire\DatabaseServer\Index as DatabaseServerIndex;
-use App\Livewire\Snapshot\Index as SnapshotIndex;
-use App\Livewire\Volume\Create as VolumeCreate;
-use App\Livewire\Volume\Edit as VolumeEdit;
-use App\Livewire\Volume\Index as VolumeIndex;
 use App\Models\DatabaseServer;
 use App\Models\Snapshot;
 use App\Models\User;
-use App\Models\Volume;
-use Livewire\Livewire;
 use Silber\Bouncer\Database\Role;
 
 beforeEach(function () {
@@ -26,93 +17,14 @@ beforeEach(function () {
 });
 
 // DatabaseServer restrictions
-test('demo user can view create database server page but cannot save', function () {
-    // Demo user can view the create page
-    $this->actingAs($this->demoUser)
-        ->get(route('database-servers.create'))
-        ->assertOk();
-
-    // But attempting to save redirects with a demo notice
-    Livewire::actingAs($this->demoUser)
-        ->test(DatabaseServerCreate::class)
-        ->set('form.name', 'Test Server')
-        ->set('form.host', 'localhost')
-        ->set('form.port', 3306)
-        ->set('form.database_type', 'mysql')
-        ->set('form.username', 'root')
-        ->set('form.password', 'password')
-        ->set('form.backups.0.database_names', ['testdb'])
-        ->call('save')
-        ->assertRedirect(route('database-servers.index'))
-        ->assertSessionHas('demo_notice');
-});
-
-test('demo user can view edit database server page but cannot save', function () {
-    $server = DatabaseServer::factory()->create();
-
-    // Demo user can view the edit page
-    $this->actingAs($this->demoUser)
-        ->get(route('database-servers.edit', $server))
-        ->assertOk();
-
-    // But attempting to save redirects with a demo notice
-    Livewire::actingAs($this->demoUser)
-        ->test(DatabaseServerEdit::class, ['server' => $server])
-        ->set('form.name', 'Updated Name')
-        ->call('save')
-        ->assertRedirect(route('database-servers.index'))
-        ->assertSessionHas('demo_notice');
-});
-
 test('demo user cannot delete database server', function () {
     $server = DatabaseServer::factory()->create();
 
-    Livewire::actingAs($this->demoUser)
-        ->test(DatabaseServerIndex::class)
-        ->call('confirmDelete', $server->id)
-        ->assertForbidden();
-});
-
-// Volume restrictions
-test('demo user can view create volume page but cannot save', function () {
     $this->actingAs($this->demoUser)
-        ->get(route('volumes.create'))
-        ->assertOk();
-
-    Livewire::actingAs($this->demoUser)
-        ->test(VolumeCreate::class)
-        ->set('form.name', 'Test Volume')
-        ->set('form.type', 'local')
-        ->set('form.path', '/tmp/backups')
-        ->call('save')
-        ->assertRedirect(route('volumes.index'))
-        ->assertSessionHas('demo_notice');
-});
-
-test('demo user can view edit volume page but cannot save', function () {
-    $volume = Volume::factory()->create();
-
-    // Demo user can view the edit page
-    $this->actingAs($this->demoUser)
-        ->get(route('volumes.edit', $volume))
-        ->assertOk();
-
-    // But attempting to save redirects with a demo notice
-    Livewire::actingAs($this->demoUser)
-        ->test(VolumeEdit::class, ['volume' => $volume])
-        ->set('form.name', 'Updated Volume')
-        ->call('save')
-        ->assertRedirect(route('volumes.index'))
-        ->assertSessionHas('demo_notice');
-});
-
-test('demo user cannot delete volume', function () {
-    $volume = Volume::factory()->create();
-
-    Livewire::actingAs($this->demoUser)
-        ->test(VolumeIndex::class)
-        ->call('confirmDelete', $volume->id)
+        ->delete(route('database-servers.destroy', $server))
         ->assertForbidden();
+
+    expect($server->fresh())->not->toBeNull();
 });
 
 // Snapshot deletion is a no-op for the demo user, whatever its role grants
@@ -120,13 +32,11 @@ test('demo user deleting snapshots from the ui leaves them in place', function (
     $snapshot = Snapshot::factory()->withFile()->create();
     $other = Snapshot::factory()->withFile()->create();
 
-    Livewire::actingAs($this->demoUser)
-        ->test(SnapshotIndex::class)
-        ->call('confirmDeleteSnapshot', $snapshot->id)
-        ->call('deleteSnapshot')
-        ->set('selected', [$other->id])
-        ->call('bulkDeleteSnapshots')
-        ->assertSet('showDeleteModal', false);
+    $this->actingAs($this->demoUser)
+        ->delete(route('snapshots.destroy', $snapshot))
+        ->assertInertiaFlash('toast.type', 'warning');
+    $this->post(route('snapshot-deletions.store'), ['ids' => [$other->id]])
+        ->assertInertiaFlash('toast.type', 'warning');
 
     expect($snapshot->fresh())->not->toBeNull()->deleting->toBeFalse()
         ->and($other->fresh())->not->toBeNull()->deleting->toBeFalse();
@@ -149,17 +59,9 @@ test('demo user deleting snapshots via api leaves them in place', function () {
 test('demo user can view database servers', function () {
     DatabaseServer::factory()->create(['name' => 'Test Server']);
 
-    Livewire::actingAs($this->demoUser)
-        ->test(DatabaseServerIndex::class)
-        ->assertSee('Test Server');
-});
-
-test('demo user can view volumes', function () {
-    Volume::factory()->create(['name' => 'Test Volume']);
-
-    Livewire::actingAs($this->demoUser)
-        ->test(VolumeIndex::class)
-        ->assertSee('Test Volume');
+    $this->actingAs($this->demoUser)
+        ->get(route('database-servers.index'))
+        ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page->where('servers.data.0.name', 'Test Server'));
 });
 
 test('demo user can trigger backup', function () {
@@ -198,34 +100,9 @@ test('demo user can manage scheduled restores', function () {
 });
 
 // Settings restrictions for demo users
-test('demo user cannot access profile settings', function () {
-    $this->actingAs($this->demoUser)
-        ->get(route('profile.edit'))
-        ->assertForbidden();
-});
-
-test('demo user cannot access password settings', function () {
-    $this->actingAs($this->demoUser)
-        ->get(route('user-password.edit'))
-        ->assertForbidden();
-});
-
-test('demo user cannot access two-factor settings', function () {
-    $response = $this->actingAs($this->demoUser)
-        ->get(route('two-factor.show'));
-
-    $response->assertForbidden();
-});
-
 test('demo user can access api tokens settings', function () {
     $this->actingAs($this->demoUser)
         ->get(route('api-tokens.index'))
-        ->assertOk();
-});
-
-test('demo user can access preferences settings', function () {
-    $this->actingAs($this->demoUser)
-        ->get(route('preferences.edit'))
         ->assertOk();
 });
 

@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Enums\Ability;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Toast;
 use App\Models\ScheduledRestore;
 use App\Models\User;
+use App\Policies\PersonalAccessTokenPolicy;
 use App\Policies\RestorePolicy;
 use App\Policies\RolePolicy;
 use App\Services\AppConfigService;
@@ -35,12 +38,13 @@ use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
 use Illuminate\Routing\Route;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 use Laravel\Sanctum\PersonalAccessToken;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -127,17 +131,11 @@ class AppServiceProvider extends ServiceProvider
         $this->validateOAuthConfiguration();
         $this->registerBouncer();
         $this->configureApiRateLimiting();
-
-        // Mary UI 2.9's <x-tab> references <x-mary-badge> internally, but its
-        // service provider only registers the `mary-` internal alias for a fixed
-        // subset of components (button/icon/modal/…) and omits badge. Because
-        // Blade resolves component tags at compile time, that unregistered alias
-        // breaks compilation of every <x-tab> when no component prefix is set (as
-        // here). Register the missing alias ourselves. Remove once Mary ships it.
-        Blade::component('mary-badge', \Mary\View\Components\Badge::class);
+        $this->renderErrorsWithInertia();
 
         Gate::policy(ScheduledRestore::class, RestorePolicy::class);
         Gate::policy(\Silber\Bouncer\Database\Role::class, RolePolicy::class);
+        Gate::policy(PersonalAccessToken::class, PersonalAccessTokenPolicy::class);
 
         Scramble::configure()
             ->routes(fn (Route $route) => Str::startsWith($route->uri, 'api/') && ! Str::startsWith($route->uri, 'api/v1/agent'))
@@ -350,5 +348,39 @@ class AppServiceProvider extends ServiceProvider
                 );
             }
         }
+    }
+
+    /**
+     * Page errors render the React error page, and an expired CSRF token on an
+     * Inertia visit sends the user back with a toast instead of a dead end.
+     * API and JSON requests keep Laravel's responses, and so do
+     * server errors in debug mode, where the stack trace is the point.
+     */
+    private function renderErrorsWithInertia(): void
+    {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {
+            $request = $response->request;
+            $status = $response->statusCode();
+            $isInertia = $request->header('X-Inertia') !== null;
+
+            if ($request->is('api/*') || ($request->expectsJson() && ! $isInertia)) {
+                return null;
+            }
+
+            if ($status === 419 && $isInertia) {
+                Toast::warning(__('The page expired, please try again.'));
+
+                return back(303);
+            }
+
+            if (! in_array($status, [403, 404, 500, 503], true) || ($status >= 500 && config('app.debug'))) {
+                return null;
+            }
+
+            Inertia::flushShared();
+            Inertia::share(app(HandleInertiaRequests::class)->shareForErrorPage($request));
+
+            return $response->render('error', ['status' => $status]);
+        });
     }
 }
