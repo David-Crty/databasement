@@ -18,7 +18,8 @@ class UpdateVolumeAction
 
     /**
      * Rename a volume and replace its config. A sensitive field left blank
-     * keeps its stored value.
+     * keeps its stored value, unless the config sends the credentials to
+     * another destination.
      *
      * Once snapshots are stored on the volume they depend on its location, so
      * only the name, the storage limit and the credentials change from then
@@ -34,7 +35,7 @@ class UpdateVolumeAction
 
         $config = $volume->hasSnapshots()
             ? $type->encryptSensitiveFields($this->lockedConfig($volume, $type, $config))
-            : $type->encryptSensitiveFields($config, $volume->config);
+            : $type->encryptSensitiveFields($config, $type->changesDestination($config, $volume->config) ? [] : $volume->config);
 
         $volume->update([
             'name' => $name,

@@ -61,45 +61,34 @@ enum VolumeType: string
         };
     }
 
-    public function icon(): string
-    {
-        return match ($this) {
-            self::LOCAL => 'o-folder',
-            self::S3 => 'o-cloud',
-            self::SFTP => 'o-lock-closed',
-            self::FTP => 'o-arrow-up-tray',
-            self::AZURE => 'o-server-stack',
-            self::SMB => 'o-server',
-            self::GDRIVE => 'o-cloud-arrow-up',
-        };
-    }
-
-    /**
-     * Get the Livewire form property name for this volume type's config.
-     */
-    public function configPropertyName(): string
-    {
-        return $this->value.'Config';
-    }
-
     /**
      * Get the config connector class for this volume type.
      *
-     * @return class-string<\App\Livewire\Volume\Connectors\BaseConfig>
+     * @return class-string<\App\Support\VolumeConnectors\BaseConfig>
      */
     public function configClass(): string
     {
-        return '\\App\\Livewire\\Volume\\Connectors\\'.ucfirst($this->value).'Config';
+        return '\\App\\Support\\VolumeConnectors\\'.ucfirst($this->value).'Config';
     }
 
     /**
-     * Get the validation rules for this volume type's config.
+     * The validation rules of this type's config, nested under `config`.
      *
      * @return array<string, mixed>
      */
     public function configRules(): array
     {
-        return $this->configClass()::rules($this->configPropertyName());
+        return $this->configClass()::requestRules('config');
+    }
+
+    /**
+     * The field defaults of a new volume of this type.
+     *
+     * @return array<string, mixed>
+     */
+    public function defaultConfig(): array
+    {
+        return $this->configClass()::defaultConfig();
     }
 
     /**
@@ -136,6 +125,58 @@ enum VolumeType: string
     }
 
     /**
+     * Fields that say where the credentials are sent. A secret left blank
+     * keeps its stored value only while these are unchanged.
+     *
+     * @return string[]
+     */
+    public function destinationFields(): array
+    {
+        return match ($this) {
+            self::SFTP, self::FTP => ['host', 'port'],
+            self::SMB => ['host'],
+            self::S3 => ['custom_endpoint', 'sts_endpoint'],
+            self::AZURE => ['account_name', 'endpoint_suffix', 'endpoint'],
+            self::LOCAL, self::GDRIVE => [],
+        };
+    }
+
+    /**
+     * Whether the config sends the credentials somewhere other than the
+     * stored config does.
+     *
+     * @param  array<string, mixed>  $config
+     * @param  array<string, mixed>  $stored
+     */
+    public function changesDestination(array $config, array $stored): bool
+    {
+        $normalize = fn (mixed $value): string => is_scalar($value) ? (string) $value : '';
+
+        foreach ($this->destinationFields() as $field) {
+            if ($normalize($config[$field] ?? null) !== $normalize($stored[$field] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The config rules for editing a volume: a sensitive field may be left
+     * blank to keep its stored value, unless the destination changes.
+     *
+     * @param  array<string, mixed>  $config
+     * @param  array<string, mixed>  $stored
+     * @return array<string, mixed>
+     */
+    public function updateConfigRules(array $config, array $stored): array
+    {
+        $rules = $this->configRules();
+
+        return $this->changesDestination($config, $stored) ? $rules : $this->makeRulesOptionalForSensitiveFields($rules);
+    }
+
+    /**
      * Make validation rules optional for sensitive fields during update.
      *
      * @param  array<string, mixed>  $rules
@@ -143,12 +184,13 @@ enum VolumeType: string
      */
     public function makeRulesOptionalForSensitiveFields(array $rules): array
     {
-        $configPrefix = $this->configPropertyName();
-
         foreach ($this->sensitiveFields() as $field) {
-            $ruleKey = "{$configPrefix}.{$field}";
-            if (isset($rules[$ruleKey])) {
-                $rules[$ruleKey] = ['nullable', 'string', 'max:1000'];
+            $ruleKey = "config.{$field}";
+            if (isset($rules[$ruleKey]) && is_array($rules[$ruleKey])) {
+                $rules[$ruleKey] = [
+                    'nullable',
+                    ...array_filter($rules[$ruleKey], fn (mixed $rule): bool => ! is_string($rule) || ($rule !== 'nullable' && ! str_starts_with($rule, 'required'))),
+                ];
             }
         }
 

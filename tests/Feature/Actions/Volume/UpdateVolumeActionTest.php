@@ -52,6 +52,20 @@ test('a secret left blank keeps the stored one', function () {
     expect($volume->fresh()->getDecryptedConfig()['password'])->toBe('stored-secret');
 });
 
+test('a secret left blank is dropped when the destination changes', function () {
+    $volume = sftpVolume();
+
+    UpdateVolumeAction::run($volume, $volume->name, [
+        'host' => 'elsewhere.example.com',
+        'port' => 22,
+        'username' => 'backup',
+        'password' => '',
+        'root' => '/backups',
+    ]);
+
+    expect($volume->fresh()->getDecryptedConfig()['password'])->toBe('');
+});
+
 test('a volume holding snapshots keeps its location but takes new credentials that connect', function () {
     $volume = sftpVolume();
     Snapshot::factory()->onVolumes($volume)->withFile()->create();
