@@ -67,7 +67,7 @@ class SnapshotQuery
     }
 
     /**
-     * Build query from manual parameters (for Livewire).
+     * Build query from manual parameters (for the web index pages).
      *
      * @return Builder<Snapshot>
      */
