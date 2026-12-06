@@ -24,6 +24,7 @@ class SaveScheduledRestoreRequest extends FormRequest
             'backup_schedule_id' => ['required', 'string', 'exists:backup_schedules,id'],
             'options' => ['nullable', 'array'],
             'options.force_database' => ['nullable', 'boolean'],
+            'options.parallel_restore' => ['nullable', 'boolean'],
             'options.owner_user' => ['nullable', 'string', 'max:255'],
             'enabled' => ['sometimes', 'boolean'],
         ];
