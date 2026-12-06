@@ -15,17 +15,18 @@ class AgentQuery
     ];
 
     /**
-     * Apply a validated sort to the query.
+     * The agents index: search by name, sort, and each agent's server count.
      *
-     * @param  Builder<Agent>  $query
-     * @param  array<string, string>  $sortBy
      * @return Builder<Agent>
      */
-    public static function applySort(Builder $query, array $sortBy): Builder
-    {
-        $column = Formatters::sortColumn($sortBy['column'] ?? null, self::ALLOWED_SORT_COLUMNS);
-        $direction = Formatters::sortDirection($sortBy['direction'] ?? 'desc');
-
-        return $query->orderBy($column, $direction);
+    public static function buildFromParams(
+        string $search = '',
+        string $sortColumn = 'created_at',
+        string $sortDirection = 'desc'
+    ): Builder {
+        return Agent::query()
+            ->withCount('databaseServers')
+            ->when($search !== '', fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))
+            ->orderBy(Formatters::sortColumn($sortColumn, self::ALLOWED_SORT_COLUMNS), Formatters::sortDirection($sortDirection));
     }
 }
