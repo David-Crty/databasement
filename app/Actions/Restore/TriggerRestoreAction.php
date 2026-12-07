@@ -7,6 +7,7 @@ use App\Models\Restore;
 use App\Models\Snapshot;
 use App\Services\Backup\BackupJobFactory;
 use App\Services\Backup\DTO\RestoreOptions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
@@ -46,7 +47,7 @@ class TriggerRestoreAction
             snapshotFileId: $snapshotFileId,
         );
 
-        DispatchRestoreAction::run($restore);
+        DB::afterCommit(fn () => DispatchRestoreAction::run($restore));
 
         return $restore;
     }

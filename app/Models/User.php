@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -124,6 +125,17 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return $this->super_admin;
+    }
+
+    /**
+     * The super admins' ids, locked until the transaction ends: whoever demotes
+     * or deletes one then sees the others as they are.
+     *
+     * @return Collection<int, int>
+     */
+    public static function lockSuperAdmins(): Collection
+    {
+        return static::query()->where('super_admin', true)->orderBy('id')->lockForUpdate()->pluck('id');
     }
 
     /**

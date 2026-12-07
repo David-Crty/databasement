@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\VolumeType;
 use App\Facades\AppConfig;
 use App\Support\FilesystemSupport;
 
@@ -309,6 +310,19 @@ function makeAppDatabaseServer(\App\Models\DatabaseServer $server, string $datab
 
 dataset('database types', ['mysql', 'postgres', 'sqlite', 'redis', 'mongodb']);
 
+/**
+ * Each volume type with a valid config and a change to make to it.
+ */
+dataset('volume types', [
+    'local' => [VolumeType::LOCAL, ['path' => '/var/backups'], ['path' => '/new/path']],
+    's3' => [VolumeType::S3, ['bucket' => 'my-backup-bucket', 'prefix' => 'backups/', 'region' => 'eu-west-1', 'access_key_id' => 'key-id', 'secret_access_key' => 'secret'], ['bucket' => 'new-bucket']],
+    'sftp' => [VolumeType::SFTP, ['host' => 'sftp.example.com', 'port' => 22, 'username' => 'backup-user', 'password' => 'secret-password', 'root' => '/backups', 'timeout' => 10], ['root' => '/new-backups']],
+    'ftp' => [VolumeType::FTP, ['host' => 'ftp.example.com', 'port' => 21, 'username' => 'ftp-user', 'password' => 'ftp-password', 'root' => '/backups', 'ssl' => true, 'passive' => true, 'timeout' => 90], ['root' => '/new-backups']],
+    'smb' => [VolumeType::SMB, ['host' => 'fileserver.example.com', 'share' => 'backups', 'username' => 'smb-user', 'password' => 'smb-password', 'domain' => 'WORKGROUP', 'root' => '/databasement'], ['share' => 'new-share']],
+    'azure' => [VolumeType::AZURE, ['account_name' => 'mystorageaccount', 'account_key' => 'fake-key', 'container' => 'backups', 'prefix' => 'production/', 'endpoint_suffix' => 'core.windows.net', 'endpoint' => 'https://gateway.example.com/mystorageaccount'], ['container' => 'new-container']],
+    'gdrive' => [VolumeType::GDRIVE, ['client_id' => 'client.apps.googleusercontent.com', 'client_secret' => 'fake-secret', 'refresh_token' => 'fake-token', 'folder_id' => 'folder-1'], ['folder_id' => 'new-folder-id']],
+]);
+
 dataset('database server configs', [
     'mysql' => [[
         'type' => 'mysql',
@@ -344,7 +358,7 @@ dataset('database server configs', [
 dataset('retention policies', [
     'days' => [[
         'policy' => 'days',
-        'form_fields' => ['form.backups.0.retention_days' => 30],
+        'form_fields' => ['backups.0.retention_days' => 30],
         'expected_backup' => [
             'retention_policy' => 'days',
             'retention_days' => 30,
@@ -356,9 +370,9 @@ dataset('retention policies', [
     'gfs' => [[
         'policy' => 'gfs',
         'form_fields' => [
-            'form.backups.0.gfs_keep_daily' => 7,
-            'form.backups.0.gfs_keep_weekly' => 4,
-            'form.backups.0.gfs_keep_monthly' => 12,
+            'backups.0.gfs_keep_daily' => 7,
+            'backups.0.gfs_keep_weekly' => 4,
+            'backups.0.gfs_keep_monthly' => 12,
         ],
         'expected_backup' => [
             'retention_policy' => 'gfs',
@@ -380,3 +394,77 @@ dataset('retention policies', [
         ],
     ]],
 ]);
+
+/**
+ * A user who signs in through an OAuth provider and has no password.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function oauthUser(array $attributes = []): \App\Models\User
+{
+    $user = \App\Models\User::factory()->create(['password' => null, ...$attributes]);
+    \App\Models\OAuthIdentity::create([
+        'user_id' => $user->id,
+        'provider' => 'github',
+        'provider_user_id' => 'gh-123',
+        'email' => $user->email,
+    ]);
+
+    return $user;
+}
+
+/**
+ * Export the props of an Inertia page response as a typed fixture for the
+ * React test of that page (`tests/js/fixtures/<component>/<variant>.ts`).
+ *
+ * Only writes when EXPORT_PAGE_FIXTURES is set (`make fixtures`). The page
+ * props are typed as the page's exported `Props` and the shared props as
+ * `SharedProps`: an object literal is checked for excess properties and
+ * literal unions, so `tsc` fails when PHP and TypeScript disagree on a prop.
+ *
+ * With `$withDeferred`, the page's own deferred props are loaded (as the
+ * client does after the first paint) and exported with the others.
+ */
+function exportPageFixture(\Illuminate\Testing\TestResponse $response, string $variant = 'default', bool $withDeferred = false): \Illuminate\Testing\TestResponse
+{
+    if (! getenv('EXPORT_PAGE_FIXTURES')) {
+        return $response;
+    }
+
+    $page = json_decode(json_encode($response->viewData('page')), true);
+    $sharedKeys = $page['sharedProps'] ?? [];
+    $deferred = collect($page['deferredProps'] ?? [])->flatten()->diff($sharedKeys)->values();
+
+    if ($withDeferred && $deferred->isNotEmpty()) {
+        $reload = (new \Inertia\Testing\ReloadRequest($page['url'], $page['component'], $page['version'], $deferred->implode(',')))();
+        $page['props'] = [...$page['props'], ...collect(json_decode(json_encode($reload->viewData('page')), true)['props'])->only($deferred)->all()];
+    }
+
+    $props = collect($page['props'])->except([...$sharedKeys, 'errors'])->all();
+    $shared = collect($page['props'])->only($sharedKeys)->except('errors')->all();
+
+    $json = fn (array $value): string => json_encode(
+        $value === [] ? new stdClass : $value,
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
+    );
+
+    $component = $page['component'];
+    $path = base_path("tests/js/fixtures/{$component}/{$variant}.ts");
+
+    if (! is_dir(dirname($path))) {
+        mkdir(dirname($path), 0777, true);
+    }
+
+    file_put_contents($path, <<<TS
+        // Generated by exportPageFixture() from {$component} ({$variant}). Run `make fixtures`.
+        import type { Props } from '@/pages/{$component}';
+        import type { SharedProps } from '@/types';
+
+        export const props: Props = {$json($props)};
+
+        export const shared: SharedProps = {$json($shared)};
+
+        TS);
+
+    return $response;
+}
