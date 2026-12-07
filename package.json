@@ -14,21 +14,21 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "@inertiajs/react": "^3.11.0",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "autoprefixer": "^10.6.1",
-    "chart.js": "^4.6.1",
+    "chart.js": "^4.6.3",
     "clsx": "^2.1.1",
     "concurrently": "^10.0.6",
     "copy-to-clipboard": "^4.0.2",
-    "laravel-vite-plugin": "^3.2",
+    "laravel-vite-plugin": "^3.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
-    "vite": "^8.3.5"
+    "vite": "^8.4.1"
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "^4.66.0",
-    "@tailwindcss/oxide-linux-x64-gnu": "^4.3.3",
+    "@tailwindcss/oxide-linux-x64-gnu": "^4.3.5",
     "lightningcss-linux-x64-gnu": "^1.33.0"
   },
   "devDependencies": {
@@ -42,7 +42,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "daisyui": "^5.7.50",
+    "daisyui": "^5.8.3",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",

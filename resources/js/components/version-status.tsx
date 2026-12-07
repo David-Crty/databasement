@@ -113,7 +113,7 @@ export function VersionStatus({ status, repositoryUrl }: { status: VersionStatus
                     </Link>
                 </p>
 
-                <div className="tabs tabs-border tabs-sm">
+                <div className="tabs-border tabs tabs-sm">
                     {instructions().map((instruction, index) => (
                         <InstructionTab key={instruction.name} instruction={instruction} checked={index === 0} />
                     ))}
