@@ -43,7 +43,7 @@ export function Tabs<V extends string>({ tabs, value, onChange, labelClassName, 
 
     return (
         <div className={className}>
-            <div role="tablist" className="tabs tabs-border scrollbar-none flex-nowrap overflow-x-auto">
+            <div role="tablist" className="tabs-border tabs scrollbar-none flex-nowrap overflow-x-auto">
                 {tabs.map((tab) => (
                     <button
                         key={tab.value}

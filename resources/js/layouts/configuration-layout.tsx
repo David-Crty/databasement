@@ -26,7 +26,7 @@ export default function ConfigurationLayout({ subtitle, children }: { subtitle: 
         <>
             <Header title={__('Configuration')} subtitle={subtitle} separator />
 
-            <div role="tablist" className="tabs tabs-border mb-6 scrollbar-none flex-nowrap overflow-x-auto">
+            <div role="tablist" className="tabs-border mb-6 tabs scrollbar-none flex-nowrap overflow-x-auto">
                 {tabs.map((tab) => (
                     <Link
                         key={tab.href}
