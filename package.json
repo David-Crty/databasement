@@ -16,7 +16,7 @@
     "@inertiajs/react": "^3.11.0",
     "@tailwindcss/vite": "^4.3.3",
     "autoprefixer": "^10.6.1",
-    "chart.js": "^4.6.1",
+    "chart.js": "^4.6.2",
     "clsx": "^2.1.1",
     "concurrently": "^10.0.6",
     "copy-to-clipboard": "^4.0.2",
