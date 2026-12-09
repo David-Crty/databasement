@@ -11,7 +11,7 @@ export interface Props {
 /**
  * Rendered by the exception handler (AppServiceProvider) for page errors.
  */
-export default function Error({ status }: Props) {
+export default function ErrorPage({ status }: Props) {
     const { props } = usePage();
     const messages: Record<Props['status'], { title: string; description: string }> = {
         403: { title: __('Forbidden'), description: __('You are not allowed to access this page.') },

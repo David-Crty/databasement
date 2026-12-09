@@ -80,7 +80,7 @@ export function Modal({ open, onClose, title, label, subtitle, separator = false
 
             let cancelled = false;
 
-            Promise.allSettled(element.getAnimations?.({ subtree: true }).map((animation) => animation.finished) ?? []).then(() => {
+            void Promise.allSettled(element.getAnimations?.({ subtree: true }).map((animation) => animation.finished) ?? []).then(() => {
                 if (!cancelled) {
                     setClosing(false);
                 }

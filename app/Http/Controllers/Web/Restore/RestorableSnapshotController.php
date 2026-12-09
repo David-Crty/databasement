@@ -46,11 +46,11 @@ class RestorableSnapshotController extends Controller
      */
     public function show(ShowRestorableSnapshotRequest $request, Snapshot $snapshot): JsonResponse
     {
-        $snapshot = $request->snapshot()->loadMissing('databaseServer');
+        $restorable = $request->snapshot()->loadMissing('databaseServer');
 
         return response()->json([
-            'snapshot' => new RestorableSnapshotResource($snapshot),
-            'targets' => RestoreOptionsQuery::targetServers($snapshot->database_type)
+            'snapshot' => new RestorableSnapshotResource($restorable),
+            'targets' => RestoreOptionsQuery::targetServers($restorable->database_type)
                 ->map(fn (DatabaseServer $server) => ['value' => $server->id, 'label' => RestoreOptionsQuery::serverLabel($server)])
                 ->values(),
         ]);
