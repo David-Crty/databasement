@@ -179,3 +179,18 @@ test('without delete-snapshots, bulk deleting via api is forbidden', function ()
 
     Queue::assertNothingPushed();
 });
+
+test('bulk deleting via api leaves another organization\'s snapshots alone', function () {
+    Queue::fake();
+    $user = User::factory()->withAbilities([Ability::DeleteSnapshots->value])->create();
+    $snapshot = Snapshot::factory()->withFile()->create();
+    $foreign = foreignSnapshot();
+
+    $this->actingAs($user, 'sanctum')
+        ->postJson('/api/v1/snapshots/bulk-delete', ['ids' => [$snapshot->id, $foreign->id]])
+        ->assertStatus(202)
+        ->assertJsonPath('queued', 1);
+
+    Queue::assertPushed(DeleteSnapshotsJob::class, fn (DeleteSnapshotsJob $job) => $job->snapshotIds === [$snapshot->id]);
+    expect(Snapshot::withoutGlobalScopes()->find($foreign->id)->deleting)->toBeFalse();
+});

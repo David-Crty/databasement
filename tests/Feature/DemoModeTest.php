@@ -18,7 +18,7 @@ beforeEach(function () {
 });
 
 // DatabaseServer restrictions
-test('demo user cannot delete database server', function () {
+test('without manage-database-servers, the demo user cannot delete a database server', function () {
     $server = DatabaseServer::factory()->create();
 
     $this->actingAs($this->demoUser)
@@ -108,6 +108,23 @@ test('demo restrictions run once the session has started, where the signed-in us
     expect(array_search(DemoModeMiddleware::class, $middleware, true))
         ->toBeGreaterThan(array_search(StartSession::class, $middleware, true));
 });
+
+test('demo user is forbidden from the account settings route :dataset', function (string $method, string $routeName) {
+    $this->actingAs($this->demoUser)
+        ->call($method, route($routeName))
+        ->assertForbidden();
+})->with([
+    ['GET', 'profile.edit'],
+    ['DELETE', 'profile.destroy'],
+    ['PUT', 'user-profile-information.update'],
+    ['GET', 'user-password.edit'],
+    ['PUT', 'user-password.update'],
+    ['GET', 'two-factor.show'],
+    ['POST', 'two-factor.enable'],
+    ['POST', 'two-factor.confirm'],
+    ['DELETE', 'two-factor.disable'],
+    ['POST', 'two-factor.regenerate-recovery-codes'],
+]);
 
 test('demo user can access api tokens settings', function () {
     $this->actingAs($this->demoUser)

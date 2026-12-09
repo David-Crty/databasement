@@ -36,7 +36,8 @@ test('a super admin can switch to any organization', function () {
 
     $this->actingAs($admin)
         ->put(route('current-organization.update'), ['organization_id' => $otherOrg->id])
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('dashboard'))
+        ->assertCookie(CurrentOrganization::COOKIE_NAME, $otherOrg->id);
 });
 
 test('an Inertia visit switching organization reloads the whole app', function () {
