@@ -74,7 +74,7 @@ class AppServiceProvider extends ServiceProvider
             return $app->make(CompressorFactory::class)->make();
         });
         // Register FilesystemProvider with configuration
-        $this->app->singleton(FilesystemProvider::class, function ($app) {
+        $this->app->singleton(FilesystemProvider::class, function () {
             $provider = new FilesystemProvider([]);
 
             // Register filesystem implementations

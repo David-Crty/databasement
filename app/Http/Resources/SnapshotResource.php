@@ -20,8 +20,6 @@ class SnapshotResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $dbMetadata = $this->getDatabaseServerMetadata();
-
         return [
             'id' => $this->id,
             'database_name' => $this->database_name,
