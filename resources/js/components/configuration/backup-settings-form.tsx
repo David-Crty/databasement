@@ -18,6 +18,7 @@ import { surfaceValidationErrors } from '@/lib/validation-feedback';
 import { ConfigRow } from './config-row';
 import { HookScripts } from './hook-scripts';
 import { Badge } from '@/components/ui/badge';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export interface BackupSettings {
     working_directory: string;
@@ -53,6 +54,7 @@ type NumberField = 'job_timeout' | 'job_tries' | 'job_backoff';
 
 export function BackupSettingsForm({ settings, cronDescriptions, compressionOptions, can }: BackupSettingsFormProps) {
     const form = useForm(settings);
+    useClearErrorsOnChange(form);
     const [running, setRunning] = useState<'cleanup' | 'verification' | null>(null);
     const cleanupDescription = useCronDescription(form.data.cleanup_cron, cronDescriptions.cleanup_cron);
     const verifyDescription = useCronDescription(form.data.verify_files_cron, cronDescriptions.verify_files_cron);

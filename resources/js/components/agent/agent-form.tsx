@@ -8,9 +8,11 @@ import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/i18n';
 import { surfaceValidationErrors } from '@/lib/validation-feedback';
 import { index } from '@/routes/agents';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export function AgentForm({ action, submitLabel, name = '' }: { action: UrlMethodPair; submitLabel: string; name?: string }) {
     const form = useForm({ name });
+    useClearErrorsOnChange(form);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();

@@ -9,6 +9,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import AuthLayout from '@/layouts/auth-layout';
 import { __ } from '@/lib/i18n';
 import { store } from '@/routes/register';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export type Props = Record<string, never>;
 
@@ -17,6 +18,7 @@ export type Props = Record<string, never>;
  */
 export default function Register() {
     const form = useForm({ name: '', email: '', password: '', password_confirmation: '', create_demo_backup: true });
+    useClearErrorsOnChange(form);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();

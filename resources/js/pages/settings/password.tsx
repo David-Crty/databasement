@@ -8,11 +8,13 @@ import { PasswordInput } from '@/components/ui/password-input';
 import AppLayout from '@/layouts/app-layout';
 import { __ } from '@/lib/i18n';
 import { update } from '@/routes/user-password';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export type Props = Record<string, never>;
 
 export default function Password() {
     const form = useForm({ current_password: '', password: '', password_confirmation: '' });
+    useClearErrorsOnChange(form);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();

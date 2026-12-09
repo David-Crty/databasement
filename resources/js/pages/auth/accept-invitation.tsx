@@ -8,6 +8,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import AuthLayout from '@/layouts/auth-layout';
 import { __ } from '@/lib/i18n';
 import { update } from '@/routes/invitation';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export interface Props {
     token: string;
@@ -16,6 +17,7 @@ export interface Props {
 
 export default function AcceptInvitation({ token, user }: Props) {
     const form = useForm({ password: '', password_confirmation: '' });
+    useClearErrorsOnChange(form);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();

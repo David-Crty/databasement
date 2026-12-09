@@ -23,6 +23,7 @@ import { LocalConnector } from './connectors/local';
 import { S3Connector } from './connectors/s3';
 import { SftpConnector } from './connectors/sftp';
 import { SmbConnector } from './connectors/smb';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export interface VolumeTypeOption {
     value: VolumeTypeValue;
@@ -74,6 +75,7 @@ export function VolumeForm({ types, action, submitLabel, volume }: VolumeFormPro
         max_storage_gb: volume?.maxStorageGb ?? '',
         storage_limit_notify_only: volume?.storageLimitNotifyOnly ?? false,
     });
+    useClearErrorsOnChange(form);
 
     const editing = volume !== undefined;
     const locked = volume?.locked ?? false;
@@ -164,7 +166,10 @@ export function VolumeForm({ types, action, submitLabel, volume }: VolumeFormPro
                     errors={form.errors as Partial<Record<string, string>>}
                     locked={locked}
                     editing={editing}
-                    onChange={(field, value) => setConfigs((current) => ({ ...current, [form.data.type]: { ...config, [field]: value } }))}
+                    onChange={(field, value) => {
+                        setConfigs((current) => ({ ...current, [form.data.type]: { ...config, [field]: value } }));
+                        form.clearErrors(`config.${field}` as never);
+                    }}
                 />
 
                 {form.errors.config && (

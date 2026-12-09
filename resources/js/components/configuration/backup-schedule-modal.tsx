@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { useCronDescription } from '@/hooks/use-cron-description';
 import { __ } from '@/lib/i18n';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export interface ScheduleDraft {
     id: string | null;
@@ -19,6 +20,7 @@ export interface ScheduleDraft {
  */
 export function BackupScheduleModal({ schedule, onClose }: { schedule: ScheduleDraft; onClose: () => void }) {
     const form = useForm({ name: schedule.name, expression: schedule.expression });
+    useClearErrorsOnChange(form);
     const description = useCronDescription(form.data.expression, schedule.description);
 
     const save = () => form.submit(schedule.id ? update(schedule.id) : store(), { preserveState: true, preserveScroll: true, onSuccess: onClose });

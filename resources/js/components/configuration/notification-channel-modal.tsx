@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/modal';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { __ } from '@/lib/i18n';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export interface NotificationChannelRow {
     id: string;
@@ -100,6 +101,7 @@ export function NotificationChannelModal({ channel, types, onClose }: Notificati
         type: channel?.type ?? 'email',
         config: channel?.config ?? {},
     });
+    useClearErrorsOnChange(form);
     const errors = form.errors as Partial<Record<string, string>>;
 
     const save = () => form.submit(channel ? update(channel.id) : store(), { preserveState: true, preserveScroll: true, onSuccess: onClose });
