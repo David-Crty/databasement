@@ -571,3 +571,24 @@ test('execute uploads and returns a warning when over the limit in notify-only m
         ->and($result->storageWarnings())->toHaveCount(1)
         ->and($result->storageWarnings()[0]->storageWarning)->toContain('R2 Bucket');
 });
+
+test('execute deletes the partial file a failed upload leaves on its volume', function () {
+    $uploaded = null;
+    test()->filesystemProvider->shouldReceive('transferFromConfig')->once()
+        ->andReturnUsing(function ($volume, $source, string $destination) use (&$uploaded) {
+            $uploaded = $destination;
+
+            throw new RuntimeException('No space left on device');
+        });
+    $filesystem = Mockery::mock(\League\Flysystem\Filesystem::class);
+    $filesystem->shouldReceive('delete')->once()->with(Mockery::on(function (string $path) use (&$uploaded) {
+        return $path === $uploaded;
+    }));
+    test()->filesystemProvider->shouldReceive('getForVolumeConfig')->once()->andReturn($filesystem);
+
+    $config = buildBackupConfig();
+    mkdir($config->workingDirectory, 0755, true);
+
+    expect(fn () => makeBackupTask(buildMockDatabaseProvider())->execute($config, new InMemoryBackupLogger))
+        ->toThrow(\App\Exceptions\Backup\VolumeTransferException::class);
+});

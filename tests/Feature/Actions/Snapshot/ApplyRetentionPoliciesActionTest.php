@@ -90,6 +90,24 @@ test('days retention deletes expired snapshots and files, skips pending and rece
         ->and(Snapshot::find($otherDbExpired->id))->toBeNull();
 });
 
+test('days retention deletes expired failed and cancelled snapshots with their surviving copies', function () {
+    $server = DatabaseServer::factory()->create();
+    updateFirstBackup($server, ['retention_days' => 7]);
+
+    $expiredFailed = createSnapshot($server, 'failed', now()->subDays(10));
+    $survivingCopy = $expiredFailed->files()->firstOrFail()->volume->config['path'].'/'.$expiredFailed->filename;
+    $expiredCancelled = createSnapshot($server, 'cancelled', now()->subDays(10));
+    $recentFailed = createSnapshot($server, 'failed', now()->subDays(3));
+
+    $deleted = ApplyRetentionPoliciesAction::run();
+
+    expect($deleted)->toBe(2)
+        ->and(Snapshot::find($expiredFailed->id))->toBeNull()
+        ->and(file_exists($survivingCopy))->toBeFalse()
+        ->and(Snapshot::find($expiredCancelled->id))->toBeNull()
+        ->and(Snapshot::find($recentFailed->id))->not->toBeNull();
+});
+
 test('days retention keeps locked snapshots', function () {
     $server = DatabaseServer::factory()->create();
     updateFirstBackup($server, ['retention_days' => 7]);
@@ -357,6 +375,53 @@ test('GFS retention applies per database_name', function () {
         ->and(Snapshot::find($analyticsDb1->id))->not->toBeNull()
         ->and(Snapshot::find($analyticsDb2->id))->not->toBeNull()
         ->and(Snapshot::find($analyticsDb3->id))->toBeNull();
+});
+
+test('GFS keeps failed snapshots only within the daily window, without spending a keep slot', function (?int $keepDaily, array $expectedKept) {
+    $server = DatabaseServer::factory()->create();
+    updateFirstBackup($server, [
+        'retention_policy' => 'gfs',
+        'retention_days' => null,
+        'gfs_keep_daily' => $keepDaily,
+        'gfs_keep_weekly' => $keepDaily ? null : 1,
+        'gfs_keep_monthly' => null,
+    ]);
+
+    $snapshots = [
+        'failed today' => createSnapshot($server, 'failed', now()),
+        'completed 1 day ago' => createSnapshot($server, 'completed', now()->subDays(1)),
+        'failed 2 days ago' => createSnapshot($server, 'failed', now()->subDays(2)),
+        'completed 3 days ago' => createSnapshot($server, 'completed', now()->subDays(3)),
+        'failed 4 days ago' => createSnapshot($server, 'failed', now()->subDays(4)),
+    ];
+
+    ApplyRetentionPoliciesAction::run();
+
+    $kept = collect($snapshots)->filter(fn (Snapshot $snapshot) => Snapshot::find($snapshot->id) !== null)->keys()->all();
+    expect($kept)->toBe($expectedKept);
+})->with([
+    'two daily slots' => [2, ['failed today', 'completed 1 day ago', 'failed 2 days ago', 'completed 3 days ago']],
+    'no daily tier' => [null, ['failed today', 'completed 1 day ago']],
+]);
+
+test('GFS keeps every failed snapshot while the daily tier is not full', function () {
+    $server = DatabaseServer::factory()->create();
+    updateFirstBackup($server, [
+        'retention_policy' => 'gfs',
+        'retention_days' => null,
+        'gfs_keep_daily' => 7,
+        'gfs_keep_weekly' => null,
+        'gfs_keep_monthly' => null,
+    ]);
+
+    $completed = createSnapshot($server, 'completed', now()->subDays(1));
+    $failed = createSnapshot($server, 'failed', now()->subDays(30));
+
+    $deleted = ApplyRetentionPoliciesAction::run();
+
+    expect($deleted)->toBe(0)
+        ->and(Snapshot::find($completed->id))->not->toBeNull()
+        ->and(Snapshot::find($failed->id))->not->toBeNull();
 });
 
 test('GFS with no tiers configured skips cleanup', function () {

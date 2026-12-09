@@ -2,9 +2,11 @@
 
 namespace App\Actions\Snapshot;
 
+use App\Enums\BackupJobStatus;
 use App\Exceptions\Backup\SnapshotFilesNotDeletedException;
 use App\Models\Backup;
 use App\Models\Snapshot;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -23,6 +25,11 @@ class ApplyRetentionPoliciesAction
      * never deleted and never occupy a GFS keep slot. So are snapshots
      * already being deleted, such as those waiting for their agent. A snapshot
      * that fails to delete is logged, left in place and not counted.
+     *
+     * Failed and cancelled snapshots cannot be restored, yet may hold copies
+     * on the volumes that did succeed. They expire with the same cutoff under
+     * the days policy and with the daily tier under GFS, without ever taking
+     * a keep slot.
      */
     public function handle(bool $dryRun = false): int
     {
@@ -69,10 +76,7 @@ class ApplyRetentionPoliciesAction
         $cutoffDate = now()->subDays($backup->retention_days);
         $serverName = $backup->databaseServer->name ?? 'Unknown Server';
 
-        $expiredSnapshots = Snapshot::where('backup_id', $backup->id)
-            ->completed()
-            ->where('locked', false)
-            ->where('deleting', false)
+        $expiredSnapshots = $this->finishedSnapshots($backup)
             ->where('created_at', '<', $cutoffDate)
             ->get();
 
@@ -96,10 +100,8 @@ class ApplyRetentionPoliciesAction
             return collect();
         }
 
-        $allSnapshots = Snapshot::where('backup_id', $backup->id)
-            ->completed()
-            ->where('locked', false)
-            ->where('deleting', false)
+        $allSnapshots = $this->finishedSnapshots($backup)
+            ->with('job')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -107,24 +109,31 @@ class ApplyRetentionPoliciesAction
             return $allSnapshots;
         }
 
-        $snapshotsByDatabase = $allSnapshots->groupBy('database_name');
         $snapshotsToKeep = collect();
 
-        foreach ($snapshotsByDatabase as $databaseSnapshots) {
+        foreach ($allSnapshots->groupBy('database_name') as $databaseSnapshots) {
+            [$completedSnapshots, $unsuccessfulSnapshots] = $databaseSnapshots->partition(
+                fn (Snapshot $snapshot) => $snapshot->job->status === BackupJobStatus::Completed
+            );
+
             if ($backup->gfs_keep_daily) {
-                $dailySnapshots = $databaseSnapshots->take($backup->gfs_keep_daily);
+                $dailySnapshots = $completedSnapshots->take($backup->gfs_keep_daily);
                 $snapshotsToKeep = $snapshotsToKeep->merge($dailySnapshots->pluck('id'));
             }
 
             if ($backup->gfs_keep_weekly) {
-                $weeklySnapshots = $this->selectSnapshotsForPeriod($databaseSnapshots, $backup->gfs_keep_weekly, 'week');
+                $weeklySnapshots = $this->selectSnapshotsForPeriod($completedSnapshots, $backup->gfs_keep_weekly, 'week');
                 $snapshotsToKeep = $snapshotsToKeep->merge($weeklySnapshots->pluck('id'));
             }
 
             if ($backup->gfs_keep_monthly) {
-                $monthlySnapshots = $this->selectSnapshotsForPeriod($databaseSnapshots, $backup->gfs_keep_monthly, 'month');
+                $monthlySnapshots = $this->selectSnapshotsForPeriod($completedSnapshots, $backup->gfs_keep_monthly, 'month');
                 $snapshotsToKeep = $snapshotsToKeep->merge($monthlySnapshots->pluck('id'));
             }
+
+            $snapshotsToKeep = $snapshotsToKeep->merge(
+                $this->unsuccessfulWithinDailyWindow($unsuccessfulSnapshots, $completedSnapshots, $backup->gfs_keep_daily ?: 1)->pluck('id')
+            );
         }
 
         $snapshotsToDelete = $allSnapshots->reject(
@@ -136,6 +145,45 @@ class ApplyRetentionPoliciesAction
         }
 
         return $snapshotsToDelete;
+    }
+
+    /**
+     * Unlocked snapshots of a backup whose job has finished, successfully or not.
+     *
+     * @return Builder<Snapshot>
+     */
+    private function finishedSnapshots(Backup $backup): Builder
+    {
+        return Snapshot::where('backup_id', $backup->id)
+            ->whereHas('job', fn (Builder $query) => $query->whereIn('status', [
+                BackupJobStatus::Completed,
+                BackupJobStatus::Failed,
+                BackupJobStatus::Cancelled,
+            ]))
+            ->where('locked', false)
+            ->where('deleting', false);
+    }
+
+    /**
+     * Failed and cancelled snapshots no older than the oldest snapshot the
+     * daily tier keeps. While fewer completed snapshots exist than the tier
+     * holds, they are all kept.
+     *
+     * @param  Collection<int, Snapshot>  $unsuccessfulSnapshots
+     * @param  Collection<int, Snapshot>  $completedSnapshots  sorted newest first
+     * @return Collection<int, Snapshot>
+     */
+    private function unsuccessfulWithinDailyWindow(Collection $unsuccessfulSnapshots, Collection $completedSnapshots, int $dailySlots): Collection
+    {
+        $oldestDaily = $completedSnapshots->values()->get($dailySlots - 1);
+
+        if ($oldestDaily === null) {
+            return $unsuccessfulSnapshots;
+        }
+
+        return $unsuccessfulSnapshots->filter(
+            fn (Snapshot $snapshot) => $snapshot->created_at->greaterThanOrEqualTo($oldestDaily->created_at)
+        );
     }
 
     /**
