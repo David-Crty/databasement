@@ -53,10 +53,8 @@ class DemoModeMiddleware
         }
 
         // Block demo users from restricted routes
-        if (Auth::check() && Auth::user()->isDemo()) {
-            if (in_array($request->route()?->getName(), $this->restrictedRoutesForDemo)) {
-                abort(403);
-            }
+        if (Auth::check() && Auth::user()->isDemo() && in_array($request->route()?->getName(), $this->restrictedRoutesForDemo)) {
+            abort(403);
         }
 
         return $next($request);

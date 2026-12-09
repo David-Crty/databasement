@@ -200,6 +200,7 @@ class ReencryptStoredSecrets extends Command
 
             return [0, null];
         } catch (DecryptException) {
+            // Not encrypted with the current key: try the previous keys below.
         }
 
         try {

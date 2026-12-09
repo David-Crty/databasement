@@ -130,8 +130,6 @@ class CurrentOrganization
         // 3. Super admins with no membership fall back to default org
         if ($user->isSuperAdmin()) {
             $this->switchTo(Organization::default());
-
-            return;
         }
     }
 
