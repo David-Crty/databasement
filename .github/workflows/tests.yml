@@ -124,8 +124,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: /tmp/composer-cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
+        env:
+          COMPOSER_CACHE_DIR: /tmp/composer-cache
 
       - name: Generate Application Key
         run: php artisan key:generate
@@ -173,12 +182,21 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/composer-cache
+          key: composer-frontend-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-frontend-
+
       # The PHP image is Alpine without Node, so it runs as a one-off container
       # instead of the job container. The web edge tests that export the page
       # fixtures use in-memory SQLite and need none of the backend's services.
       - name: Generate route helpers and page fixtures
         run: |
+          mkdir -p "$RUNNER_TEMP/composer-cache"
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e EXPORT_PAGE_FIXTURES=1 \
+            -e COMPOSER_CACHE_DIR=/composer-cache -v "$RUNNER_TEMP/composer-cache:/composer-cache" \
             -v "$PWD:/app" -w /app davidcrty/databasement-php:latest sh -ec '
               composer install --no-interaction --prefer-dist --optimize-autoloader
               php artisan key:generate
