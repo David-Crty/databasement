@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  backend:
     runs-on: ubuntu-latest
     container:
       image: davidcrty/databasement-php:latest
@@ -131,7 +131,7 @@ jobs:
         run: php artisan key:generate
 
       - name: Run Pint
-        run: vendor/bin/pint
+        run: vendor/bin/pint --test
 
       - name: Migrate database
         run: php artisan migrate --force
@@ -145,27 +145,8 @@ jobs:
       # Always the full suite. Pest's Test Impact Analysis (`make test-tia`) is a
       # local-only convenience and is never enabled here — CI must verify every
       # test against a clean checkout.
-      # EXPORT_PAGE_FIXTURES makes the web edge tests write the React page
-      # fixtures, which the front-end job type-checks and renders.
       - name: Run Tests
         run: php artisan test --parallel --coverage-clover=coverage.xml --log-junit junit.xml
-        env:
-          EXPORT_PAGE_FIXTURES: "1"
-
-      - name: Generate Wayfinder route helpers
-        run: php artisan wayfinder:generate --with-form
-
-      - name: Upload front-end inputs
-        uses: actions/upload-artifact@v7
-        with:
-          name: frontend-generated
-          path: |
-            resources/js/actions
-            resources/js/routes
-            resources/js/wayfinder
-            tests/js/fixtures
-            vendor/vrana/adminer-design-hever
-          retention-days: 1
 
       - name: Upload coverage artifact
         if: always()
@@ -179,7 +160,6 @@ jobs:
           if-no-files-found: ignore
 
   frontend:
-    needs: ci
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -193,10 +173,18 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Download generated route helpers and fixtures
-        uses: actions/download-artifact@v8
-        with:
-          name: frontend-generated
+      # The PHP image is Alpine without Node, so it runs as a one-off container
+      # instead of the job container. The web edge tests that export the page
+      # fixtures use in-memory SQLite and need none of the backend's services.
+      - name: Generate route helpers and page fixtures
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e EXPORT_PAGE_FIXTURES=1 \
+            -v "$PWD:/app" -w /app davidcrty/databasement-php:latest sh -ec '
+              composer install --no-interaction --prefer-dist --optimize-autoloader
+              php artisan key:generate
+              php artisan wayfinder:generate --with-form
+              php artisan test --parallel tests/Feature/Web
+            '
 
       - name: ESLint and Prettier
         run: npm run lint
