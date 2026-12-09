@@ -25,7 +25,7 @@ function sentHeartbeats(): array
 }
 
 test('each write is sent right away with the entries added or changed since the last send', function () {
-    Http::fake();
+    Http::fake(['http://server.test/api/v1/agent/jobs/job-1/heartbeat' => Http::response()]);
     $logger = agentJobLogger();
 
     $logger->log('Starting backup');
@@ -42,7 +42,7 @@ test('each write is sent right away with the entries added or changed since the 
 });
 
 test('a server that does not merge logs only receives a command once it is final', function () {
-    Http::fake();
+    Http::fake(['http://server.test/api/v1/agent/jobs/job-1/heartbeat' => Http::response()]);
     $logger = agentJobLogger(serverMergesLogs: false);
 
     $index = $logger->startCommandLog('pg_dump app');

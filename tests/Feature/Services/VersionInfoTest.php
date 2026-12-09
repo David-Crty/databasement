@@ -20,7 +20,7 @@ test('the version is prefixed with v and the commit hash is shortened', function
 });
 
 test('a build without version or commit hash reports neither', function () {
-    Http::fake();
+    Http::fake(['api.github.com/*' => Http::response()]);
 
     expect((new VersionInfoWithoutGit)->toArray())->toMatchArray(['current' => null, 'commitHash' => null]);
 });
