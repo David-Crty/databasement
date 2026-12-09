@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\VersionInfo;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\VersionInfoWithoutGit;
@@ -20,9 +21,11 @@ test('the version is prefixed with v and the commit hash is shortened', function
 });
 
 test('a build without version or commit hash reports neither', function () {
-    Http::fake();
+    Http::fake(['api.github.com/*' => Http::response()]);
 
     expect((new VersionInfoWithoutGit)->toArray())->toMatchArray(['current' => null, 'commitHash' => null]);
+
+    Http::assertSent(fn (Request $request) => str_starts_with($request->url(), 'https://api.github.com/'));
 });
 
 test('up to date, ahead and behind the latest release', function (string $current, string $latest, bool $upToDate) {

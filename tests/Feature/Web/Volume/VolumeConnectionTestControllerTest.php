@@ -8,7 +8,7 @@ use App\Services\Backup\Filesystems\FilesystemProvider;
 use Illuminate\Support\Facades\Crypt;
 
 test('manage-volumes tests a new local volume', function () {
-    $path = sys_get_temp_dir().'/volume-test-'.uniqid();
+    $path = tempTestPath('volume-test');
     mkdir($path, 0755, true);
 
     $this->actingAs(User::factory()->withAbilities([Ability::ManageVolumes->value])->create())

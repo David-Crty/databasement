@@ -79,43 +79,29 @@ When you run `make test` / `make phpstan` / `make lint-check`, output is compact
 A failing run adds a `failures` array with the file, line, and message for each failure — that's the detail to act on. Set `PAO_DISABLE=1` to force verbose output if you need it.
 
 ### Test Strategy
-- Focus on testing business logic and behaviors
-- Do not test framework internals or trust that Laravel/Inertia/React works correctly
-- Keep tests minimal and focused - one test per behavior when possible
+
+Follow the `testing-best-practices` skill. The conventions below are this project's and take precedence over it.
 
 #### Where does a test go?
 
 | You are testing… | Put it in… |
 |---|---|
 | A business rule, an edge case of an operation, what gets persisted, dispatched or notified | `tests/Feature/Actions/<Domain>/<Action>Test.php` |
-| Who may call it (abilities, demo mode, organization isolation) | The edge test, as an allow/deny pair named by ability |
+| Who may call it (abilities, demo mode, organization isolation) | The edge test, as an allow/deny pair named by ability (see "Testing authorization" below) |
 | How edge input becomes action arguments | The edge test, with `<Action>::shouldRun()->withArgs(...)` |
 | Status codes, JSON shape, MCP text, toasts, command output | The edge test |
 | That the edge is wired at all | **One** unmocked happy path per edge |
+| A validation rule we wrote (a `Rule` class, a shared set like `ConnectionRules`, an `after()` check) | Its own test, one case per branch; each edge keeps one case to prove it is wired |
 
-#### What NOT to Test
-- **Form validation rules** - Laravel validation works, don't test `required`, `max:255`, etc.
-- **Eloquent relationships** - Don't test that `hasMany`/`belongsTo` work
-- **Eloquent cascades** - Don't test `onDelete('cascade')` behavior
-- **Session flash messages** - Don't test that `session('status')` contains a message
-- **Redirect responses** - Testing redirect URL once per flow is enough
-- **Multiple variations of the same thing** - e.g., don't test weekly AND daily recurrence separately
+#### Conventions
+- **Test our code, not the framework.** Built-in validation (`required`, `max:255`), Eloquent relations and cascades, flash messages and redirects need no test.
+- **Mock** external services and third-party SDKs, never models or small helpers.
+- **HTTP**: `Http::preventStrayRequests()` is on for every test. Fake the exact URL, never a bare `Http::fake()`.
+- **Time**: `travelTo()` / `freezeTime()`, not `Carbon::setTestNow()` or tolerance windows.
+- **Temp files**: put `ParallelTesting::token()` in their name. Workers share `/tmp` and the suite cleans up by prefix.
+- **Agent API**: assert the exact shape of each `/api/v1/agent/*` response and job payload, so dropping a field an agent reads fails a test (see "Agent compatibility").
 
-#### What TO Test
-- **Authorization** - Who can access what (guests, users, admins)
-- **Business logic** - Core application behavior (backup works, restore works, cleanup deletes correct snapshots)
-- **Integration points** - External services, commands, scheduled tasks
-- **Edge cases in YOUR code** - Not edge cases in the framework
-
-#### Mocking Strategy
-
-**DO Mock:**
-- External API services
-- Third-party libraries (AWS SDK, S3 client, etc.)
-
-**DON'T Mock:**
-- Model/ORM methods
-- Simple utility functions
+`tests/Unit/ArchitectureTest.php` enforces what a grep can check: every action has a test file, no `Carbon::setTestNow()`, no bare `Http::fake()`.
 
 ### Code Quality
 ```bash
@@ -320,14 +306,6 @@ Breaking changes use `feat!:` / `fix!:` (or a `BREAKING CHANGE:` footer) and ren
 A release containing a `<type>(agent)!:` commit must open a new minor (`x.y.0`, or a new major): `make release` checks this before anything else and stops on a patch version (see "Agent compatibility" under Agent Mode).
 
 To review the entry before tagging, run `/changelog x.y.z` in Claude Code first; `make release` then finds the entry and only tags. The version is the skill's only argument and it always writes and commits.
-
-### Running a Single Test
-
-```bash
-# Filter by test name or class
-make test-filter FILTER=test_can_create_database_server
-make test-filter FILTER=DatabaseServerTest
-```
 
 ### Extending the App (new database type, volume type, or notification channel)
 

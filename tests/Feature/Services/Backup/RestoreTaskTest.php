@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->sshTunnelService = Mockery::mock(SshTunnelService::class);
     $this->sshTunnelService->shouldReceive('isActive')->andReturn(false);
 
-    $this->tempDir = sys_get_temp_dir().'/restore-task-test-'.uniqid();
+    $this->tempDir = tempTestPath('restore-task-test');
     mkdir($this->tempDir, 0777, true);
     AppConfig::set('backup.working_directory', $this->tempDir);
 });

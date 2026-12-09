@@ -192,6 +192,22 @@ test('trigger restore is rejected without the operate-restores ability', functio
     $response->assertHasErrors();
 });
 
+test('trigger restore does not reach another organization\'s snapshot', function () {
+    Queue::fake();
+    $user = User::factory()->withAbilities([Ability::OperateRestores->value])->create();
+    $server = createDatabaseServer(['database_type' => 'mysql']);
+
+    $response = DatabasementServer::actingAs($user)->tool(TriggerRestoreTool::class, [
+        'snapshot_id' => foreignSnapshot()->id,
+        'database_server_id' => $server->id,
+        'schema_name' => 'exfil_db',
+    ]);
+
+    $response->assertHasErrors(['Snapshot or database server not found.']);
+    expect(Restore::count())->toBe(0);
+    Queue::assertNothingPushed();
+});
+
 test('get job status returns status info', function () {
     $user = User::factory()->create();
     $server = createDatabaseServer(['name' => 'Status Server']);

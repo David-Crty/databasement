@@ -523,7 +523,7 @@ test('telegram notification sets message_thread_id only when a topic id is confi
 // --- Custom HTTP channels ---
 
 test('custom channel sends HTTP request', function (string $channelClass, array $channelConfig, Closure $assertRequest) {
-    Http::fake();
+    Http::fake([$channelConfig['url'].'*' => Http::response()]);
 
     $server = DatabaseServer::factory()->create(['name' => 'Test Server', 'database_names' => ['testdb']]);
     $snapshot = notificationSnapshot($server);

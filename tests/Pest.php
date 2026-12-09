@@ -3,6 +3,7 @@
 use App\Enums\VolumeType;
 use App\Facades\AppConfig;
 use App\Support\FilesystemSupport;
+use Illuminate\Support\Facades\ParallelTesting;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,8 +40,8 @@ pest()->extend(Tests\TestCase::class)
 | Global Cleanup
 |--------------------------------------------------------------------------
 |
-| Clean up temporary directories after each test to ensure no leftover files.
-| This covers both the backup working directory and volume temp directories.
+| Clean up the backup working directory and this worker's temp directories
+| (see tempTestPath()) after each test. Parallel workers share /tmp.
 |
 */
 
@@ -51,21 +52,9 @@ afterEach(function () {
         FilesystemSupport::cleanupDirectory($workingDirectory, preserve: true);
     }
 
-    // Clean up temp directories created during tests
-    $tempDir = sys_get_temp_dir();
-    $patterns = [
-        '/volume-test-*',        // VolumeFactory
-        '/backup-task-test-*',   // BackupTaskTest
-        '/restore-task-test-*',  // RestoreTaskTest
-        '/sqlite-db-test-*',    // SqliteDatabaseTest
-    ];
-
-    foreach ($patterns as $pattern) {
-        $dirs = glob($tempDir.$pattern);
-        foreach ($dirs as $dir) {
-            if (is_dir($dir)) {
-                FilesystemSupport::cleanupDirectory($dir);
-            }
+    foreach (['volume-test', 'backup-task-test', 'restore-task-test', 'sqlite-db-test'] as $prefix) {
+        foreach (glob(sys_get_temp_dir()."/{$prefix}-".parallelToken().'-*', GLOB_ONLYDIR) ?: [] as $directory) {
+            FilesystemSupport::cleanupDirectory($directory);
         }
     }
 });
@@ -467,4 +456,18 @@ function exportPageFixture(\Illuminate\Testing\TestResponse $response, string $v
         TS);
 
     return $response;
+}
+
+function parallelToken(): string
+{
+    return (string) (ParallelTesting::token() ?: 0);
+}
+
+/**
+ * A fresh path in /tmp that the cleanup above removes after the test, and that
+ * no other parallel worker's cleanup touches.
+ */
+function tempTestPath(string $prefix): string
+{
+    return sys_get_temp_dir()."/{$prefix}-".parallelToken().'-'.uniqid('', true);
 }
