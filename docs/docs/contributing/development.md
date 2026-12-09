@@ -54,10 +54,14 @@ All PHP commands run through Docker. Use the Makefile targets or `docker compose
 ### Testing
 
 ```bash
-make test                           # Run all tests
+make test                           # Run all PHP tests, in parallel
 make test-filter FILTER=ServerTest  # Run specific tests
 make test-coverage                  # Run with coverage report
+make test-js                        # Run the React tests (Vitest)
+make types-js                       # Type-check the front end and its tests
 ```
+
+The pre-commit hook runs the tests, the type check and the linters. What to test and where each test goes is described under "Test Strategy" in [`CLAUDE.md`](https://github.com/David-Crty/databasement/blob/main/CLAUDE.md#test-strategy).
 
 ### Code Quality
 

@@ -9,7 +9,7 @@ use App\Services\Backup\Filesystems\SftpFilesystem;
 use League\Flysystem\Filesystem;
 
 beforeEach(function () {
-    $this->tempDir = sys_get_temp_dir().'/sqlite-db-test-'.uniqid();
+    $this->tempDir = tempTestPath('sqlite-db-test');
     mkdir($this->tempDir, 0777, true);
 });
 

@@ -97,3 +97,24 @@ test('web form requests are named after their endpoint', function () {
 
     expect($offenders)->toBeEmpty();
 });
+
+test('every action has its own test', function () {
+    $root = dirname(__DIR__, 2);
+    $untested = collect((new Filesystem)->allFiles("{$root}/app/Actions"))
+        ->filter(fn (SplFileInfo $file) => str_ends_with($file->getFilename(), 'Action.php'))
+        ->map(fn (SplFileInfo $file) => $file->getRelativePathname())
+        ->reject(fn (string $path) => is_file("{$root}/tests/Feature/Actions/".substr($path, 0, -4).'Test.php'))
+        ->values();
+
+    expect($untested)->toBeEmpty();
+});
+
+test('tests fake time with travelTo() and HTTP by URL', function () {
+    $offenders = collect((new Filesystem)->allFiles(dirname(__DIR__)))
+        ->reject(fn (SplFileInfo $file) => $file->getRealPath() === __FILE__)
+        ->filter(fn (SplFileInfo $file) => preg_match('/Carbon::setTestNow\(|Http::fake\(\s*\)/', $file->getContents()) === 1)
+        ->map(fn (SplFileInfo $file) => $file->getRelativePathname())
+        ->values();
+
+    expect($offenders)->toBeEmpty();
+});

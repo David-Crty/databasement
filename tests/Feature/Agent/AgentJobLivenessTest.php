@@ -55,25 +55,28 @@ function leaseSecondsLeft(AgentJob $agentJob): int
 
 describe('lease', function () {
     test('a claim leases a backup or a restore for the whole job timeout', function (string $type) {
+        $this->freezeSecond();
         $agent = Agent::factory()->create();
         $agentJob = $type === 'restore' ? dispatchAgentRestore($agent)['agentJob'] : pendingBackupFor($agent);
 
         claimNextJob($agent)->assertJsonPath('job.id', $agentJob->id);
 
-        expect(leaseSecondsLeft($agentJob))->toBeBetween(3595, 3600);
+        expect(leaseSecondsLeft($agentJob))->toBe(3600);
     })->with(['backup', 'restore']);
 
     test('a claim leases a discovery for five minutes', function () {
+        $this->freezeSecond();
         $agent = Agent::factory()->create();
         $server = DatabaseServer::factory()->create(['agent_id' => $agent->id]);
         $agentJob = AgentJob::factory()->discover()->create(['database_server_id' => $server->id]);
 
         claimNextJob($agent)->assertJsonPath('job.id', $agentJob->id);
 
-        expect(leaseSecondsLeft($agentJob))->toBeBetween(295, 300);
+        expect(leaseSecondsLeft($agentJob))->toBe(300);
     });
 
     test('a heartbeat extends the lease for the whole job timeout', function () {
+        $this->freezeSecond();
         $agent = Agent::factory()->create();
         $agentJob = AgentJob::factory()->claimed($agent)->create(['lease_expires_at' => now()->addMinute()]);
 
@@ -81,7 +84,7 @@ describe('lease', function () {
             ->postJson("/api/v1/agent/jobs/{$agentJob->id}/heartbeat")
             ->assertOk();
 
-        expect(leaseSecondsLeft($agentJob))->toBeBetween(3595, 3600);
+        expect(leaseSecondsLeft($agentJob))->toBe(3600);
     });
 });
 

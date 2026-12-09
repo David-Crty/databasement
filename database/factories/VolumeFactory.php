@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\ParallelTesting;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Volume>
@@ -46,7 +47,7 @@ class VolumeFactory extends Factory
      */
     private function createTempDirectory(): string
     {
-        $path = sys_get_temp_dir().'/volume-test-'.uniqid('', true);
+        $path = sys_get_temp_dir().'/volume-test-'.(ParallelTesting::token() ?: 0).'-'.uniqid('', true);
         @mkdir($path, 0755, true);
 
         return $path;
