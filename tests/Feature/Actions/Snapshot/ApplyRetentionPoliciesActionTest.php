@@ -378,6 +378,8 @@ test('GFS retention applies per database_name', function () {
 });
 
 test('GFS keeps failed snapshots only within the daily window, without spending a keep slot', function (?int $keepDaily, array $expectedKept) {
+    $this->travelTo(\Carbon\Carbon::create(2026, 12, 10, 12, 0));
+
     $server = DatabaseServer::factory()->create();
     updateFirstBackup($server, [
         'retention_policy' => 'gfs',

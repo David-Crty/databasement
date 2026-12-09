@@ -101,7 +101,7 @@ class ApplyRetentionPoliciesAction
         }
 
         $allSnapshots = $this->finishedSnapshots($backup)
-            ->with('job')
+            ->with(['job' => fn ($query) => $query->withoutLogs()])
             ->orderBy('created_at', 'desc')
             ->get();
 
