@@ -224,6 +224,8 @@ class BackupTask
                 'exception' => get_class($e),
             ]);
 
+            $this->deleteUploads([$volume], $filename);
+
             return new VolumeTransferResult(
                 volumeId: $volume->id,
                 volumeName: $volume->name,
