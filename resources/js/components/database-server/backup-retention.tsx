@@ -196,7 +196,14 @@ export function BackupRetention({ cardKey, entry, onChange, error, defaults }: O
                             </label>
                         ))}
                     </div>
-                    {error('gfs_keep_daily') && <p className="text-sm text-error">{error('gfs_keep_daily')}</p>}
+                    {tiers.map(
+                        (tier) =>
+                            error(tier.field) && (
+                                <p key={tier.field} className="text-sm text-error">
+                                    {error(tier.field)}
+                                </p>
+                            ),
+                    )}
 
                     <p className="border-t border-base-200 pt-3 text-xs leading-relaxed text-base-content/50">
                         {__('Snapshots matching multiple tiers are counted only once toward storage quotas.')}

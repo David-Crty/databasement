@@ -56,4 +56,18 @@ describe('database server form pages', () => {
         expect(flags).not.toHaveAttribute('aria-invalid');
         expect(within(flags.closest('fieldset')!).queryByText('The dump flags field is invalid.')).not.toBeInTheDocument();
     });
+
+    it('shows and focuses an invalid GFS tier other than daily', async () => {
+        answerJson({});
+        const { user, visit } = renderEdit();
+        visit.mockImplementation((_url, options) =>
+            options?.onError?.({ 'backups.0.gfs_keep_weekly': 'The weekly tier may not be greater than 52.' }),
+        );
+
+        await user.click(screen.getByRole('radio', { name: /GFS/ }));
+        await user.click(screen.getByRole('button', { name: 'Update Database Server' }));
+
+        expect(screen.getByText('The weekly tier may not be greater than 52.', { selector: 'p' })).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole('spinbutton', { name: /Weekly/ })).toHaveFocus());
+    });
 });

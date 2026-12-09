@@ -25,7 +25,8 @@ export function surfaceValidationErrors(errors: Record<string, string | undefine
 /**
  * The first message of this response in the page, once React has rendered it:
  * a frame may run before the new errors are committed, when only the previous
- * submit's messages are on screen.
+ * submit's messages are on screen. A form that renders no text for a field's
+ * error falls back to the first invalid control.
  */
 function revealFirstError(messages: Set<string>, framesLeft: number): void {
     requestAnimationFrame(() => {
@@ -33,19 +34,18 @@ function revealFirstError(messages: Set<string>, framesLeft: number): void {
             (element) => messages.has(element.textContent?.trim() ?? '') && !element.closest('[aria-live]'),
         );
 
-        if (!message) {
-            if (framesLeft > 0) {
-                revealFirstError(messages, framesLeft - 1);
-            }
+        if (!message && framesLeft > 0) {
+            revealFirstError(messages, framesLeft - 1);
 
             return;
         }
 
-        const field =
-            Array.from(document.querySelectorAll<HTMLElement>('[aria-describedby]')).find(
-                (element) => message.id !== '' && (element.getAttribute('aria-describedby') ?? '').split(' ').includes(message.id),
-            ) ?? message.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]');
+        const field = message ? fieldOf(message) : document.querySelector<HTMLElement>('[aria-invalid="true"]');
         const target = field ?? message;
+
+        if (!target) {
+            return;
+        }
 
         for (let node = target.parentElement; node; node = node.parentElement) {
             if (node instanceof HTMLDetailsElement) {
@@ -56,4 +56,12 @@ function revealFirstError(messages: Set<string>, framesLeft: number): void {
         target.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
         field?.focus({ preventScroll: true });
     });
+}
+
+function fieldOf(message: HTMLElement): HTMLElement | null | undefined {
+    return (
+        Array.from(document.querySelectorAll<HTMLElement>('[aria-describedby]')).find(
+            (element) => message.id !== '' && (element.getAttribute('aria-describedby') ?? '').split(' ').includes(message.id),
+        ) ?? message.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    );
 }
