@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { props as createProps, shared } from '@tests/fixtures/volume/create/default';
 import { props as editProps } from '@tests/fixtures/volume/edit/default';
@@ -98,5 +98,32 @@ describe('volume form', () => {
         expect(name).toHaveAttribute('aria-invalid', 'true');
         expect(within(name.closest('fieldset')!).getByText('The name field is required.')).toBeInTheDocument();
         expect(screen.getByText('1 field needs your attention')).toBeInTheDocument();
+    });
+
+    it('focuses the first field this response flagged, not one flagged before', async () => {
+        const { user, visit } = renderPage(VolumeCreate, { props: createProps, shared, url: '/volumes/create' });
+        visit.mockImplementationOnce((_url, options) => options?.onError?.({ name: 'The name field is required.' }));
+        await user.click(screen.getByRole('button', { name: 'Create Volume' }));
+
+        visit.mockImplementationOnce((_url, options) => options?.onError?.({ 'config.path': 'The config.path field is required.' }));
+        await user.click(screen.getByRole('button', { name: 'Create Volume' }));
+
+        await waitFor(() => expect(screen.getByRole('textbox', { name: 'Path' })).toHaveFocus());
+    });
+
+    it('clears an error once its field is edited, keeping the others', async () => {
+        const { user, visit } = renderPage(VolumeCreate, { props: createProps, shared, url: '/volumes/create' });
+        visit.mockImplementation((_url, options) =>
+            options?.onError?.({ name: 'The name field is required.', 'config.path': 'The config.path field is required.' }),
+        );
+        await user.click(screen.getByRole('button', { name: 'Create Volume' }));
+        await waitFor(() => expect(screen.getByRole('textbox', { name: 'Volume Name' })).toHaveFocus());
+
+        await user.type(screen.getByRole('textbox', { name: 'Path' }), '/data');
+
+        const path = screen.getByRole('textbox', { name: 'Path' });
+        expect(path).not.toHaveAttribute('aria-invalid');
+        expect(within(path.closest('fieldset')!).queryByText('The config.path field is required.')).not.toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Volume Name' })).toHaveAttribute('aria-invalid', 'true');
     });
 });

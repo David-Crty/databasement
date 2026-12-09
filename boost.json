@@ -19,7 +19,6 @@
         "socialite-development",
         "wayfinder-development",
         "ai-sdk-development",
-        "pest-testing",
         "inertia-react-development",
         "tailwindcss-development",
         "pest-plugin-agent",

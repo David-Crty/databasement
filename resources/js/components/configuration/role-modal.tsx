@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { __ } from '@/lib/i18n';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export interface RoleDraft {
     id: number | null;
@@ -18,6 +19,7 @@ export interface RoleDraft {
  */
 export function RoleModal({ role, abilityGroups, onClose }: { role: RoleDraft; abilityGroups: AbilityGroup[]; onClose: () => void }) {
     const form = useForm({ title: role.id ? role.title : '', abilities: role.abilityValues });
+    useClearErrorsOnChange(form);
 
     const save = () => form.submit(role.id ? update(role.id) : store(), { preserveState: true, preserveScroll: true, onSuccess: onClose });
 

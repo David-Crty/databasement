@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { __ } from '@/lib/i18n';
 import { update } from '@/routes/user-profile-information';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export type Props = Record<string, never>;
 
@@ -20,6 +21,7 @@ export default function Profile() {
     const user = usePage().props.auth.user;
     const isOAuth = user?.isOAuth ?? false;
     const form = useForm({ name: user?.name ?? '', email: user?.email ?? '' });
+    useClearErrorsOnChange(form);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();

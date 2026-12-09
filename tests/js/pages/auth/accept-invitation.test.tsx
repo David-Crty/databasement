@@ -21,4 +21,20 @@ describe('accept invitation', () => {
             data: { password: 'newpassword123', password_confirmation: 'newpassword123' },
         });
     });
+
+    it('keeps the error when the failed submit clears the password fields', async () => {
+        const { user, visit } = renderPage(AcceptInvitation, { props, shared, url: `/invitation/${props.token}` });
+        visit.mockImplementation((_url, options) => options?.onError?.({ password: 'The password field confirmation does not match.' }));
+
+        await user.type(screen.getByLabelText('Password'), 'newpassword123');
+        await user.type(screen.getByLabelText('Confirm password'), 'other');
+        await user.click(screen.getByRole('button', { name: 'Complete registration' }));
+
+        expect(screen.getByLabelText('Password')).toHaveValue('');
+        expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true');
+
+        await user.type(screen.getByLabelText('Password'), 'x');
+
+        expect(screen.getByLabelText('Password')).not.toHaveAttribute('aria-invalid');
+    });
 });

@@ -21,6 +21,7 @@ import type { ConnectionTestResult } from './connection-test-panel';
 import { FormSection } from './form-section';
 import { NotificationsSection } from './notifications-section';
 import type { BackupEntry, EditedServer, FormErrors, SelectionMode, ServerFormData, ServerFormOptions } from './types';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 /** A change to any of these makes a verified connection unverified. */
 const CONNECTION_FIELDS: (keyof ServerFormData)[] = ['database_type', 'use_agent', 'ssh_enabled', 'ssh_config_mode', 'ssh_config_id'];
@@ -90,6 +91,7 @@ interface ServerFormProps {
  */
 export function ServerForm({ options, action, submitLabel, server, returnUrl = '' }: ServerFormProps) {
     const form = useForm<ServerFormData>(() => (server ? editedServer(server, returnUrl) : newServer(options.newBackup)));
+    useClearErrorsOnChange(form);
     const discovery = useJsonAction<ConnectionPayload, { databases: string[] }>(discoverDatabases());
     const [testResult, setTestResult] = useState<ConnectionTestResult | null>(null);
     const [databases, setDatabases] = useState<string[]>([]);

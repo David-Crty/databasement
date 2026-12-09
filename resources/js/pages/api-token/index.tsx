@@ -20,6 +20,7 @@ import AppLayout from '@/layouts/app-layout';
 import { __ } from '@/lib/i18n';
 import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export interface ApiTokenRow {
     id: number;
@@ -188,6 +189,7 @@ function TokenItem({ token, onRevoke }: { token: ApiTokenRow; onRevoke: () => vo
 
 function CreateTokenModal({ open, abilityGroups, onClose }: { open: boolean; abilityGroups: AbilityGroup[]; onClose: () => void }) {
     const form = useForm<{ name: string; full_access: boolean; abilities: string[] }>({ name: '', full_access: true, abilities: [] });
+    useClearErrorsOnChange(form);
 
     const close = () => {
         form.reset();

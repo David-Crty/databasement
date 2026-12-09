@@ -13,6 +13,7 @@ import { surfaceValidationErrors } from '@/lib/validation-feedback';
 import { index } from '@/routes/users';
 
 import { RoleCards, type RoleOption } from './role-cards';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 export interface EditedUser {
     id: number;
@@ -56,6 +57,7 @@ export function UserForm({ roles, abilityGroups, can, action, submitLabel, user,
         abilities: user?.abilities ?? [],
         super_admin: user?.superAdmin ?? false,
     });
+    useClearErrorsOnChange(form);
     const isOAuth = user?.isOAuth ?? false;
 
     const submit = (event: FormEvent) => {

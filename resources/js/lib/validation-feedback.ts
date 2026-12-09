@@ -19,20 +19,49 @@ export function surfaceValidationErrors(errors: Record<string, string | undefine
         description: messages[0] ?? null,
     });
 
-    requestAnimationFrame(() => {
-        const field = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+    revealFirstError(new Set(messages), 10);
+}
 
-        if (!field) {
+/**
+ * The first message of this response in the page, once React has rendered it:
+ * a frame may run before the new errors are committed, when only the previous
+ * submit's messages are on screen. A form that renders no text for a field's
+ * error falls back to the first invalid control.
+ */
+function revealFirstError(messages: Set<string>, framesLeft: number): void {
+    requestAnimationFrame(() => {
+        const message = Array.from(document.querySelectorAll<HTMLElement>('.text-error')).find(
+            (element) => messages.has(element.textContent?.trim() ?? '') && !element.closest('[aria-live]'),
+        );
+
+        if (!message && framesLeft > 0) {
+            revealFirstError(messages, framesLeft - 1);
+
             return;
         }
 
-        for (let node = field.parentElement; node; node = node.parentElement) {
+        const field = message ? fieldOf(message) : document.querySelector<HTMLElement>('[aria-invalid="true"]');
+        const target = field ?? message;
+
+        if (!target) {
+            return;
+        }
+
+        for (let node = target.parentElement; node; node = node.parentElement) {
             if (node instanceof HTMLDetailsElement) {
                 node.open = true;
             }
         }
 
-        field.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-        field.focus({ preventScroll: true });
+        target.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+        field?.focus({ preventScroll: true });
     });
+}
+
+function fieldOf(message: HTMLElement): HTMLElement | null | undefined {
+    return (
+        Array.from(document.querySelectorAll<HTMLElement>('[aria-describedby]')).find(
+            (element) => message.id !== '' && (element.getAttribute('aria-describedby') ?? '').split(' ').includes(message.id),
+        ) ?? message.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    );
 }

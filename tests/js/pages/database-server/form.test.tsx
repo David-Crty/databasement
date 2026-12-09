@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { firstRequest } from '@tests/fake-http';
 import { lastVisit } from '@tests/render-page';
@@ -49,5 +49,25 @@ describe('database server form pages', () => {
 
         expect(screen.getByText('1 field needs your attention')).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Extra Dump Flags' })).toHaveAttribute('aria-invalid', 'true');
+
+        await user.type(screen.getByRole('textbox', { name: 'Extra Dump Flags' }), ' --quick');
+
+        const flags = screen.getByRole('textbox', { name: 'Extra Dump Flags' });
+        expect(flags).not.toHaveAttribute('aria-invalid');
+        expect(within(flags.closest('fieldset')!).queryByText('The dump flags field is invalid.')).not.toBeInTheDocument();
+    });
+
+    it('shows and focuses an invalid GFS tier other than daily', async () => {
+        answerJson({});
+        const { user, visit } = renderEdit();
+        visit.mockImplementation((_url, options) =>
+            options?.onError?.({ 'backups.0.gfs_keep_weekly': 'The weekly tier may not be greater than 52.' }),
+        );
+
+        await user.click(screen.getByRole('radio', { name: /GFS/ }));
+        await user.click(screen.getByRole('button', { name: 'Update Database Server' }));
+
+        expect(screen.getByText('The weekly tier may not be greater than 52.', { selector: 'p' })).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole('spinbutton', { name: /Weekly/ })).toHaveFocus());
     });
 });

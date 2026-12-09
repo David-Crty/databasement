@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { __ } from '@/lib/i18n';
+import { useClearErrorsOnChange } from '@/hooks/use-clear-errors-on-change';
 
 const visit = { preserveState: true, preserveScroll: true };
 
@@ -17,6 +18,7 @@ const visit = { preserveState: true, preserveScroll: true };
  */
 export function OrganizationNameModal({ organization, onClose }: { organization?: { id: string; name: string }; onClose: () => void }) {
     const form = useForm({ name: organization?.name ?? '' });
+    useClearErrorsOnChange(form);
     const save = () => form.submit(organization ? update(organization.id) : store(), { ...visit, onSuccess: onClose });
 
     return (
