@@ -39,6 +39,7 @@ class MysqlDatabase implements DatabaseInterface
         '--add-drop-table',     // Add DROP TABLE before each CREATE TABLE
         '--hex-blob',           // Encode binary data as hex for safer transport
         '--quote-names',        // Quote identifiers with backticks
+        '--events',             // Include scheduled events
     ];
 
     /** Server version from which the MariaDB client dumps stored packages. */
