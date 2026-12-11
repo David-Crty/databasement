@@ -19,11 +19,20 @@ use App\Services\Backup\DTO\VolumeTransferResult;
 use App\Services\Backup\Filesystems\FilesystemProvider;
 use App\Services\SshTunnelService;
 use App\Support\Formatters;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
 class BackupTask
 {
     use UsesSshTunnel;
+
+    /**
+     * Seconds to wait before each new upload attempt to a volume, so a
+     * transient storage or network error does not cost a fresh dump.
+     *
+     * @var array<int, int>
+     */
+    private const array UPLOAD_RETRY_DELAYS = [30, 120, 300];
 
     public function __construct(
         private readonly DatabaseProvider $databaseProvider,
@@ -188,6 +197,9 @@ class BackupTask
      * Upload the archive to one target volume, converting quota blocks and
      * transfer errors into a per-volume result instead of aborting the run —
      * every volume gets its attempt before the caller decides to fail the job.
+     *
+     * A failed upload is retried after each of the UPLOAD_RETRY_DELAYS. The
+     * log line before each retry is where a cancelled or revoked job stops.
      */
     private function transferToVolume(
         VolumeConfig $volume,
@@ -216,22 +228,39 @@ class BackupTask
         ]);
 
         $transferStart = microtime(true);
+        $maxAttempts = count(self::UPLOAD_RETRY_DELAYS) + 1;
 
-        try {
-            $this->filesystemProvider->transferFromConfig($volume, $archive, $filename);
-        } catch (\Throwable $e) {
-            $logger->log("Transfer to volume {$volume->name} failed: {$e->getMessage()}", 'error', [
-                'exception' => get_class($e),
-            ]);
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                $this->filesystemProvider->transferFromConfig($volume, $archive, $filename);
 
-            $this->deleteUploads([$volume], $filename);
+                break;
+            } catch (\Throwable $e) {
+                $delay = self::UPLOAD_RETRY_DELAYS[$attempt - 1] ?? null;
 
-            return new VolumeTransferResult(
-                volumeId: $volume->id,
-                volumeName: $volume->name,
-                status: SnapshotFileStatus::Failed,
-                error: $e->getMessage(),
-            );
+                if ($delay === null) {
+                    $logger->log("Transfer to volume {$volume->name} failed after {$maxAttempts} attempts: {$e->getMessage()}", 'error', [
+                        'exception' => get_class($e),
+                    ]);
+
+                    $this->deleteUploads([$volume], $filename);
+
+                    return new VolumeTransferResult(
+                        volumeId: $volume->id,
+                        volumeName: $volume->name,
+                        status: SnapshotFileStatus::Failed,
+                        error: $e->getMessage(),
+                    );
+                }
+
+                $logger->log("Transfer to volume {$volume->name} failed (attempt {$attempt}/{$maxAttempts}): {$e->getMessage()}. Retrying in {$delay}s.", 'warning', [
+                    'exception' => get_class($e),
+                ]);
+
+                Sleep::for($delay)->seconds();
+
+                $logger->log("Retrying transfer to volume {$volume->name} (attempt ".($attempt + 1)."/{$maxAttempts})", 'info');
+            }
         }
 
         $transferDuration = Formatters::humanDuration(Formatters::elapsedMs($transferStart));

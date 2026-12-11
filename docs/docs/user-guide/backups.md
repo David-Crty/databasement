@@ -87,6 +87,8 @@ If a backup fails, check:
 
 Failed backup reasons are logged and visible in the snapshot details.
 
+A failed upload to a volume is retried on its own, after 30 seconds, 2 minutes and 5 minutes, reusing the same backup file. If the last attempt fails too, the backup fails without dumping the database again; volumes that did receive the file keep their copy.
+
 ## Cancelling a Backup
 
 A pending or running backup can be cancelled from its row on the **Snapshots** page or from its job logs. The backup stops at its next step, or within 30 seconds while a dump or a script runs, and is not retried. An upload in progress finishes first, and the copies already uploaded are deleted. Cancelling requires the `run-backups` ability.
