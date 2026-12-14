@@ -32,7 +32,7 @@ PHP_ARTISAN    := $(PHP_EXEC) php artisan
 # Localization: target locales for `make update-translation`, and the gitignored
 # file holding the Anthropic key, a single `ANTHROPIC_API_KEY=...` line. It lives
 # in the main checkout, which is also where a worktree's Compose project runs.
-LOCALES   ?= fr es el zh_TW zh_CN
+LOCALES   ?= fr es el zh_TW zh_CN pt_BR
 ENV_LOCAL ?= $(if $(COMPOSE_ROOT),$(COMPOSE_ROOT),.)/.env.local
 
 # --locale is an array option and the JSON command does not split on commas: a

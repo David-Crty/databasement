@@ -16,6 +16,7 @@ $rules = [
     '- Only the noun stays in English. Where the source uses backup or restore as a verb, translate the verb naturally and keep the English noun: "Restore this snapshot to another server" becomes "Restaurer ce snapshot vers un autre serveur", never "Restore ce snapshot". Never leave an English verb sitting inside a sentence written in another language or script.',
     '- Follow the capitalization of the source term: "Download Snapshot" keeps a capital "Snapshot", while "the snapshot was deleted" keeps it lowercase.',
     '- Never translate product, protocol or technology names: MySQL, MariaDB, PostgreSQL, SQLite, Redis, Valkey, MongoDB, SQL Server, Firebird, S3, SFTP, SSH, SMB, Samba, Azure, Adminer, Docker, Kubernetes, Helm, Discord, Telegram, Slack, gzip, zstd.',
+    '- Keep values a user types into configuration verbatim: in "Default role for new OAuth users: viewer, member, or admin.", the role names viewer, member and admin are the only values the setting accepts, so they stay in English.',
 
     // Structure that Laravel reads back
     '- Preserve every :placeholder token exactly as written (:count, :name, :provider). Do not translate them, do not move the colon, and do not add spaces inside them.',
@@ -96,6 +97,13 @@ return [
             '- Use Simplified Chinese as written in mainland China, with full-width punctuation and “” for quotation marks.',
             '- Keep the English terms in Latin script. Never write 备份, 快照, 恢复 or 还原 for backup, snapshot or restore, not even in a button label such as "Backup Now".',
             '- Separate a Latin technical term from the surrounding Chinese characters with a single space, as in "Backup 文件" and "下载 Snapshot".',
+        ],
+        'pt_br' => [
+            ...$rules,
+            '- Use Brazilian Portuguese, not European Portuguese: "arquivo", "excluir", "tela", "usuário".',
+            '- Use “ ” for quotation marks.',
+            '- Address the user with "você".',
+            '- Give the English noun a Portuguese article and agreement: "o backup", "um snapshot", "os logs", "as queues".',
         ],
     ],
 ];

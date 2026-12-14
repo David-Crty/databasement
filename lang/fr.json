@@ -325,7 +325,7 @@
   "Date": "Date",
   "Days": "Jours",
   "days": "jours",
-  "Default role for new OAuth users: viewer, member, or admin.": "Rôle par défaut pour les nouveaux utilisateurs OAuth : lecteur, membre ou administrateur.",
+  "Default role for new OAuth users: viewer, member, or admin.": "Rôle par défaut pour les nouveaux utilisateurs OAuth : viewer, member ou admin.",
   "Define cron schedules that database servers can use for automated backups.": "Définissez des plannings cron que les serveurs de base de données peuvent utiliser pour les backups automatiques.",
   "Define what each role can do. Changes apply immediately, no redeploy needed.": "Définissez ce que chaque rôle peut faire. Les changements s’appliquent immédiatement, aucun redéploiement nécessaire.",
   "Delete": "Supprimer",
