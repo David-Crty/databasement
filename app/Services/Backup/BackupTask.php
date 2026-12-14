@@ -18,6 +18,7 @@ use App\Services\Backup\DTO\VolumeConfig;
 use App\Services\Backup\DTO\VolumeTransferResult;
 use App\Services\Backup\Filesystems\FilesystemProvider;
 use App\Services\SshTunnelService;
+use App\Support\FilesystemSupport;
 use App\Support\Formatters;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -189,7 +190,7 @@ class BackupTask
     private function deleteUploads(array $volumes, string $filename): void
     {
         foreach ($volumes as $volume) {
-            rescue(fn () => $this->filesystemProvider->getForVolumeConfig($volume)->delete($filename), report: false);
+            rescue(fn () => FilesystemSupport::deleteFile($this->filesystemProvider->getForVolumeConfig($volume), $filename), report: false);
         }
     }
 
@@ -217,7 +218,6 @@ class BackupTask
                 volumeName: $volume->name,
                 status: SnapshotFileStatus::Failed,
                 error: $e->getMessage(),
-                quotaExceeded: true,
             );
         }
 

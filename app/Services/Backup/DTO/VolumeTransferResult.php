@@ -18,13 +18,10 @@ readonly class VolumeTransferResult
         // mode: the file was still uploaded and this message describes the
         // overage so the job can notify the user.
         public ?string $storageWarning = null,
-        // True when the upload was skipped because it would exceed the
-        // volume's storage limit (block mode) — a failure retrying can't fix.
-        public bool $quotaExceeded = false,
     ) {}
 
     /**
-     * @return array{volume_id: string|null, volume_name: string, status: string, error: string|null, storage_warning: string|null, quota_exceeded: bool}
+     * @return array{volume_id: string|null, volume_name: string, status: string, error: string|null, storage_warning: string|null}
      */
     public function toPayload(): array
     {
@@ -34,12 +31,11 @@ readonly class VolumeTransferResult
             'status' => $this->status->value,
             'error' => $this->error,
             'storage_warning' => $this->storageWarning,
-            'quota_exceeded' => $this->quotaExceeded,
         ];
     }
 
     /**
-     * @param  array{volume_id?: string|null, volume_name?: string, status: string, error?: string|null, storage_warning?: string|null, quota_exceeded?: bool}  $payload
+     * @param  array{volume_id?: string|null, volume_name?: string, status: string, error?: string|null, storage_warning?: string|null}  $payload
      */
     public static function fromPayload(array $payload): self
     {
@@ -49,7 +45,6 @@ readonly class VolumeTransferResult
             status: SnapshotFileStatus::from($payload['status']),
             error: $payload['error'] ?? null,
             storageWarning: $payload['storage_warning'] ?? null,
-            quotaExceeded: (bool) ($payload['quota_exceeded'] ?? false),
         );
     }
 }

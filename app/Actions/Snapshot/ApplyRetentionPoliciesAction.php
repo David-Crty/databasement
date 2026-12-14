@@ -6,7 +6,6 @@ use App\Enums\BackupJobStatus;
 use App\Exceptions\Backup\SnapshotFilesNotDeletedException;
 use App\Models\Backup;
 use App\Models\Snapshot;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -76,7 +75,7 @@ class ApplyRetentionPoliciesAction
         $cutoffDate = now()->subDays($backup->retention_days);
         $serverName = $backup->databaseServer->name ?? 'Unknown Server';
 
-        $expiredSnapshots = $this->finishedSnapshots($backup)
+        $expiredSnapshots = Snapshot::where('backup_id', $backup->id)->deletable()
             ->where('created_at', '<', $cutoffDate)
             ->get();
 
@@ -100,7 +99,7 @@ class ApplyRetentionPoliciesAction
             return collect();
         }
 
-        $allSnapshots = $this->finishedSnapshots($backup)
+        $allSnapshots = Snapshot::where('backup_id', $backup->id)->deletable()
             ->with(['job' => fn ($query) => $query->withoutLogs()])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -148,26 +147,10 @@ class ApplyRetentionPoliciesAction
     }
 
     /**
-     * Unlocked snapshots of a backup whose job has finished, successfully or not.
-     *
-     * @return Builder<Snapshot>
-     */
-    private function finishedSnapshots(Backup $backup): Builder
-    {
-        return Snapshot::where('backup_id', $backup->id)
-            ->whereHas('job', fn (Builder $query) => $query->whereIn('status', [
-                BackupJobStatus::Completed,
-                BackupJobStatus::Failed,
-                BackupJobStatus::Cancelled,
-            ]))
-            ->where('locked', false)
-            ->where('deleting', false);
-    }
-
-    /**
      * Failed and cancelled snapshots no older than the oldest snapshot the
      * daily tier keeps. While fewer completed snapshots exist than the tier
-     * holds, they are all kept.
+     * holds, they are all kept. Without a daily tier the window is one slot,
+     * reaching back to the newest completed snapshot.
      *
      * @param  Collection<int, Snapshot>  $unsuccessfulSnapshots
      * @param  Collection<int, Snapshot>  $completedSnapshots  sorted newest first

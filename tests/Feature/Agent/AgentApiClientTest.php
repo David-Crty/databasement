@@ -140,7 +140,7 @@ describe('ack', function () {
         Http::fake(['http://server.test/api/v1/agent/jobs/job-1/ack' => Http::response()]);
         $logs = [['timestamp' => '2026-01-01T00:00:00+00:00', 'type' => 'log', 'level' => 'success', 'message' => 'Done']];
 
-        $volumeResults = [['volume_id' => 'vol-1', 'volume_name' => 'Local', 'status' => SnapshotFileStatus::Completed->value, 'error' => null, 'storage_warning' => null, 'quota_exceeded' => false]];
+        $volumeResults = [['volume_id' => 'vol-1', 'volume_name' => 'Local', 'status' => SnapshotFileStatus::Completed->value, 'error' => null, 'storage_warning' => null]];
 
         $this->client->ack('job-1', [
             'filename' => 'backup.sql.gz',

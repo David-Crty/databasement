@@ -456,6 +456,7 @@ test('execute deletes the uploaded copies of a job cancelled after its upload', 
             $uploaded = $destination;
         });
     $filesystem = Mockery::mock(\League\Flysystem\Filesystem::class);
+    $filesystem->shouldReceive('fileExists')->andReturnTrue();
     $filesystem->shouldReceive('delete')->once()->with(Mockery::on(function (string $path) use (&$uploaded) {
         return $path === $uploaded;
     }));
@@ -601,6 +602,7 @@ test('execute stops retrying an upload when the job is cancelled during the back
     test()->filesystemProvider->shouldReceive('transferFromConfig')->once()
         ->andThrow(new RuntimeException('Connection reset by peer'));
     $filesystem = Mockery::mock(\League\Flysystem\Filesystem::class);
+    $filesystem->shouldReceive('fileExists')->andReturnTrue();
     $filesystem->shouldReceive('delete')->once();
     test()->filesystemProvider->shouldReceive('getForVolumeConfig')->once()->andReturn($filesystem);
 
@@ -633,6 +635,7 @@ test('execute deletes the partial file a failed upload leaves on its volume once
             throw new RuntimeException('No space left on device');
         });
     $filesystem = Mockery::mock(\League\Flysystem\Filesystem::class);
+    $filesystem->shouldReceive('fileExists')->andReturnTrue();
     $filesystem->shouldReceive('delete')->once()->with(Mockery::on(function (string $path) use (&$uploaded) {
         return $path === $uploaded;
     }));

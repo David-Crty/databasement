@@ -110,6 +110,16 @@ class SnapshotFile extends Model
         ]);
     }
 
+    public function markPending(): void
+    {
+        $this->update([
+            'status' => SnapshotFileStatus::Pending,
+            'file_exists' => false,
+            'file_verified_at' => null,
+            'error' => null,
+        ]);
+    }
+
     public function markUploadFailed(?string $error): void
     {
         $this->update([
