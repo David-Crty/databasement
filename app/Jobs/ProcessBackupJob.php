@@ -24,6 +24,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class ProcessBackupJob implements ShouldQueue
 {
@@ -96,16 +97,13 @@ class ProcessBackupJob implements ShouldQueue
                 ? ($snapshot->backup->path ?? '')
                 : '';
 
-            // The snapshot's own file rows are the source of truth for the
-            // run's targets. On a retry, copies that already uploaded
-            // successfully are skipped instead of re-uploaded.
-            $targetFiles = $snapshot->files->filter(
-                fn (SnapshotFile $file) => $file->status !== SnapshotFileStatus::Completed,
-            )->whenEmpty(fn () => $snapshot->files);
+            $this->discardPreviousAttempt($snapshot);
 
+            // The snapshot's own file rows are the source of truth for the
+            // run's targets.
             $config = new BackupConfig(
                 database: DatabaseConnectionConfig::fromServer($databaseServer),
-                volumes: array_values($targetFiles->map(
+                volumes: array_values($snapshot->files->map(
                     fn (SnapshotFile $file) => VolumeConfig::fromVolume($file->volume, $file->volume->usedStorageBytes()),
                 )->all()),
                 databaseName: $snapshot->database_name,
@@ -147,6 +145,34 @@ class ProcessBackupJob implements ShouldQueue
             $job->markFailed($e);
 
             throw $e;
+        }
+    }
+
+    /**
+     * Remove the copies an earlier attempt uploaded. Every run dumps again
+     * under a new name and uploads to every volume, so those files would
+     * otherwise stay on their volumes with nothing tracking them.
+     *
+     * A copy that cannot be removed stops the run and stays recorded under
+     * the snapshot's current filename, so the next attempt or the retention
+     * cleanup can still find it.
+     *
+     * @throws RuntimeException When a copy could not be removed
+     */
+    private function discardPreviousAttempt(Snapshot $snapshot): void
+    {
+        $uploaded = $snapshot->files->filter(
+            fn (SnapshotFile $file) => $file->status === SnapshotFileStatus::Completed,
+        );
+
+        foreach ($uploaded as $file) {
+            try {
+                $file->removeFromVolume();
+            } catch (\Throwable $e) {
+                throw new RuntimeException("Could not remove the copy a previous attempt uploaded to volume {$file->volume->name}: {$e->getMessage()}", previous: $e);
+            }
+
+            $file->markPending();
         }
     }
 

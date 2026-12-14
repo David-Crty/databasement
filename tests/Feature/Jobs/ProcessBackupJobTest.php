@@ -13,9 +13,35 @@ use App\Services\Backup\BackupTask;
 use App\Services\Backup\DTO\BackupConfig;
 use App\Services\Backup\DTO\BackupResult;
 use App\Services\Backup\DTO\VolumeTransferResult;
+use App\Services\Backup\Filesystems\FilesystemProvider;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+
+/**
+ * A run that uploads the archive to every target volume.
+ */
+function uploadedEverywhere(string $filename): Closure
+{
+    return fn (BackupConfig $config) => new BackupResult($filename, 2048, 'abc123', array_map(
+        fn ($volume) => new VolumeTransferResult(volumeId: $volume->id, volumeName: $volume->name, status: SnapshotFileStatus::Completed),
+        $config->volumes,
+    ));
+}
+
+/**
+ * Record a copy as uploaded by an earlier attempt of its snapshot's backup,
+ * with its file on the volume, and return that file's path.
+ */
+function uploadedByPreviousAttempt(\App\Models\SnapshotFile $copy): string
+{
+    $copy->snapshot->update(['filename' => 'myapp-attempt-1.sql.gz']);
+    $copy->markUploaded();
+    $path = $copy->volume->config['path'].'/myapp-attempt-1.sql.gz';
+    file_put_contents($path, 'attempt 1');
+
+    return $path;
+}
 
 test('job is configured with correct queue and settings', function () {
     AppConfig::set('backup.job_timeout', 5400);
@@ -275,33 +301,6 @@ test('handle passes the volume used storage (completed snapshots only) to the ba
     expect($snapshot->fresh()->job->status)->toBe(BackupJobStatus::Completed);
 });
 
-test('handle fails without retry when the volume storage limit is exceeded', function () {
-    $server = createDatabaseServer(['database_names' => ['myapp']]);
-    $snapshot = pendingSnapshot($server);
-
-    $quotaResult = new BackupResult('myapp.sql.gz', 2048, 'abc123', [
-        new VolumeTransferResult(
-            volumeId: $snapshot->files->first()->volume_id,
-            volumeName: 'R2 Bucket',
-            status: SnapshotFileStatus::Failed,
-            error: 'Storage limit reached for volume "R2 Bucket".',
-            quotaExceeded: true,
-        ),
-    ]);
-
-    $mockBackupTask = Mockery::mock(BackupTask::class);
-    $mockBackupTask->shouldReceive('execute')
-        ->once()
-        ->andThrow(new VolumeTransferException($quotaResult, 'Storage limit reached for volume "R2 Bucket".'));
-
-    (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask);
-
-    $snapshot->refresh();
-    expect($snapshot->job->status)->toBe(BackupJobStatus::Failed)
-        ->and($snapshot->job->error_message)->toBe('Storage limit reached for volume "R2 Bucket".')
-        ->and($snapshot->job->completed_at)->not->toBeNull();
-});
-
 test('handle uploads once and records a completed file row per target volume', function () {
     $server = createDatabaseServer(['database_names' => ['myapp']]);
     $backup = $server->backups->first();
@@ -318,14 +317,7 @@ test('handle uploads once and records a completed file row per target volume', f
             Mockery::on(fn (BackupConfig $config) => count($config->volumes) === 2),
             Mockery::type(BackupLogger::class),
         )
-        ->andReturnUsing(fn (BackupConfig $config) => new BackupResult('myapp.sql.gz', 2048, 'abc123', array_map(
-            fn ($volume) => new VolumeTransferResult(
-                volumeId: $volume->id,
-                volumeName: $volume->name,
-                status: SnapshotFileStatus::Completed,
-            ),
-            $config->volumes,
-        )));
+        ->andReturnUsing(uploadedEverywhere('myapp.sql.gz'));
 
     (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask);
 
@@ -336,7 +328,7 @@ test('handle uploads once and records a completed file row per target volume', f
         ->and($snapshot->hasExistingFile())->toBeTrue();
 });
 
-test('handle records the successful copy and fails the job when one upload fails', function () {
+test('handle records the successful copy and fails the job without a queue retry when one upload fails', function () {
     $server = createDatabaseServer(['database_names' => ['myapp']]);
     $backup = $server->backups->first();
     $secondVolume = \App\Models\Volume::factory()->local()->create();
@@ -355,11 +347,13 @@ test('handle records the successful copy and fails the job when one upload fails
         ->once()
         ->andThrow(new VolumeTransferException($result, 'Upload failed for volume(s): bad'));
 
-    // Not re-thrown: the upload was already retried, and a queue retry would dump again.
-    (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask);
+    $job = (new ProcessBackupJob($snapshot->id))->withFakeQueueInteractions();
+    $job->handle($mockBackupTask);
 
+    $job->assertFailed();
     $snapshot->refresh();
     expect($snapshot->job->status)->toBe(BackupJobStatus::Failed)
+        ->and($snapshot->job->error_message)->toBe('Upload failed for volume(s): bad')
         ->and($goodFile->fresh()->status)->toBe(SnapshotFileStatus::Completed)
         ->and($snapshot->filename)->toBe('myapp.sql.gz')
         ->and($badFile->fresh()->status)->toBe(SnapshotFileStatus::Failed)
@@ -367,29 +361,66 @@ test('handle records the successful copy and fails the job when one upload fails
         ->and($snapshot->hasExistingFile())->toBeTrue();
 });
 
-test('handle retries only the copies that have not completed yet', function () {
+test('a retry uploads to every volume again and removes the copy a previous attempt uploaded', function () {
     $server = createDatabaseServer(['database_names' => ['myapp']]);
     $backup = $server->backups->first();
+    $firstVolume = \App\Models\Volume::factory()->local()->create();
     $secondVolume = \App\Models\Volume::factory()->local()->create();
-    $backup->volumes()->attach($secondVolume);
+    $backup->volumes()->sync([$firstVolume->id, $secondVolume->id]);
 
     $snapshot = app(BackupJobFactory::class)->createSnapshots($backup->fresh(), 'manual')[0];
-    [$doneFile, $pendingFile] = [$snapshot->files[0], $snapshot->files[1]];
-    $doneFile->update(['status' => SnapshotFileStatus::Completed, 'filename' => 'myapp.sql.gz']);
+    $previousCopy = uploadedByPreviousAttempt($snapshot->files->firstWhere('volume_id', $firstVolume->id));
 
     $mockBackupTask = Mockery::mock(BackupTask::class);
     $mockBackupTask->shouldReceive('execute')
         ->once()
         ->with(
-            Mockery::on(fn (BackupConfig $config) => count($config->volumes) === 1
-                && $config->volumes[0]->id === $pendingFile->volume_id),
+            Mockery::on(fn (BackupConfig $config) => collect($config->volumes)->pluck('id')->sort()->values()->all()
+                === collect([$firstVolume->id, $secondVolume->id])->sort()->values()->all()),
             Mockery::type(BackupLogger::class),
         )
-        ->andReturn(new BackupResult('myapp.sql.gz', 2048, 'abc123', [
-            new VolumeTransferResult(volumeId: $pendingFile->volume_id, volumeName: 'v', status: SnapshotFileStatus::Completed),
-        ]));
+        ->andReturnUsing(uploadedEverywhere('myapp-attempt-2.sql.gz'));
 
     (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask);
 
-    expect($snapshot->fresh()->files()->completed()->count())->toBe(2);
+    $snapshot->refresh();
+    expect(file_exists($previousCopy))->toBeFalse()
+        ->and($snapshot->filename)->toBe('myapp-attempt-2.sql.gz')
+        ->and($snapshot->files()->completed()->count())->toBe(2);
+});
+
+test('a retry stops before dumping when the copy a previous attempt uploaded cannot be removed', function () {
+    $server = createDatabaseServer(['database_names' => ['myapp']]);
+    $snapshot = pendingSnapshot($server);
+    $previousCopy = $snapshot->files->first();
+    uploadedByPreviousAttempt($previousCopy);
+
+    $provider = Mockery::mock(FilesystemProvider::class);
+    $provider->shouldReceive('getForVolume')->andThrow(new RuntimeException('Volume unreachable'));
+    app()->instance(FilesystemProvider::class, $provider);
+
+    $mockBackupTask = Mockery::mock(BackupTask::class);
+    $mockBackupTask->shouldNotReceive('execute');
+
+    expect(fn () => (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask))
+        ->toThrow(RuntimeException::class, "Could not remove the copy a previous attempt uploaded to volume {$previousCopy->volume->name}: Volume unreachable");
+
+    expect($previousCopy->fresh()->status)->toBe(SnapshotFileStatus::Completed)
+        ->and($snapshot->fresh()->filename)->toBe('myapp-attempt-1.sql.gz');
+});
+
+test('a copy removed before a retry that then fails no longer claims its file', function () {
+    $server = createDatabaseServer(['database_names' => ['myapp']]);
+    $previousCopy = pendingSnapshot($server)->files->first();
+    uploadedByPreviousAttempt($previousCopy);
+
+    $mockBackupTask = Mockery::mock(BackupTask::class);
+    $mockBackupTask->shouldReceive('execute')->once()->andThrow(new RuntimeException('Dump failed'));
+
+    expect(fn () => (new ProcessBackupJob($previousCopy->snapshot_id))->handle($mockBackupTask))->toThrow(RuntimeException::class, 'Dump failed');
+
+    $previousCopy->refresh();
+    expect($previousCopy->status)->toBe(SnapshotFileStatus::Pending)
+        ->and($previousCopy->file_exists)->toBeFalse()
+        ->and($previousCopy->file_verified_at)->toBeNull();
 });

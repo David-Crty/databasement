@@ -9,6 +9,7 @@ use App\Models\AgentJob;
 use App\Models\Snapshot;
 use App\Models\SnapshotFile;
 use App\Services\Agent\AgentJobPayloadBuilder;
+use Illuminate\Support\Facades\Log;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use Throwable;
@@ -86,7 +87,13 @@ class DeleteSnapshotAction
     private function removeFile(SnapshotFile $file): ?string
     {
         try {
-            $file->removeFromVolume();
+            if (! $file->removeFromVolume()) {
+                Log::warning('Snapshot file was already missing from its volume', [
+                    'snapshot_id' => $file->snapshot_id,
+                    'volume' => $file->volume->name,
+                    'filename' => $file->storedFilename(),
+                ]);
+            }
 
             return null;
         } catch (Throwable $e) {
