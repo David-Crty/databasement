@@ -97,5 +97,12 @@ return [
             '- Keep the English terms in Latin script. Never write 备份, 快照, 恢复 or 还原 for backup, snapshot or restore, not even in a button label such as "Backup Now".',
             '- Separate a Latin technical term from the surrounding Chinese characters with a single space, as in "Backup 文件" and "下载 Snapshot".',
         ],
+        'pt_br' => [
+            ...$rules,
+            '- Use Brazilian Portuguese, not European Portuguese: "arquivo", "excluir", "tela", "usuário".',
+            '- Use “ ” for quotation marks.',
+            '- Address the user with "você".',
+            '- Give the English noun a Portuguese article and agreement: "o backup", "um snapshot", "os logs", "as queues".',
+        ],
     ],
 ];

@@ -141,6 +141,7 @@ return [
         'el' => 'Ελληνικά',
         'zh_TW' => '繁體中文',
         'zh_CN' => '简体中文',
+        'pt_BR' => 'Português (Brasil)',
     ],
 
     /*
