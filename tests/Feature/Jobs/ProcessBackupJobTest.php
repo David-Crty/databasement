@@ -422,3 +422,22 @@ test('a retry stops before dumping when the copy a previous attempt uploaded can
     expect($previousCopy->fresh()->status)->toBe(SnapshotFileStatus::Completed)
         ->and($snapshot->fresh()->filename)->toBe('myapp-attempt-1.sql.gz');
 });
+
+test('a copy removed before a retry that then fails no longer claims its file', function () {
+    $server = createDatabaseServer(['database_names' => ['myapp']]);
+    $snapshot = pendingSnapshot($server);
+    $snapshot->update(['filename' => 'myapp-attempt-1.sql.gz']);
+    $previousCopy = $snapshot->files->first();
+    $previousCopy->markUploaded();
+    file_put_contents($previousCopy->volume->config['path'].'/myapp-attempt-1.sql.gz', 'attempt 1');
+
+    $mockBackupTask = Mockery::mock(BackupTask::class);
+    $mockBackupTask->shouldReceive('execute')->once()->andThrow(new RuntimeException('Dump failed'));
+
+    expect(fn () => (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask))->toThrow(RuntimeException::class, 'Dump failed');
+
+    $previousCopy->refresh();
+    expect($previousCopy->status)->toBe(SnapshotFileStatus::Pending)
+        ->and($previousCopy->file_exists)->toBeFalse()
+        ->and($previousCopy->file_verified_at)->toBeNull();
+});

@@ -172,7 +172,7 @@ class ProcessBackupJob implements ShouldQueue
                 throw new RuntimeException("Could not remove the copy a previous attempt uploaded to volume {$file->volume->name}: {$e->getMessage()}", previous: $e);
             }
 
-            $file->update(['status' => SnapshotFileStatus::Pending, 'error' => null]);
+            $file->update(['status' => SnapshotFileStatus::Pending, 'file_exists' => false, 'file_verified_at' => null, 'error' => null]);
         }
     }
 
