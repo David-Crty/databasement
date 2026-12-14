@@ -9,8 +9,8 @@
 
 <link rel="icon" type="image/svg+xml" href="/databasement/img/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/databasement/img/apple-touch-icon.png"><link rel="stylesheet" href="/databasement/assets/css/styles.8c70a603.css">
-<script src="/databasement/assets/js/runtime~main.051118f6.js" defer="defer"></script>
-<script src="/databasement/assets/js/main.44a24e86.js" defer="defer"></script>
+<script src="/databasement/assets/js/runtime~main.1b3eb8cb.js" defer="defer"></script>
+<script src="/databasement/assets/js/main.99419aa0.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -62,6 +62,7 @@
 <li class=""><strong>Timeout</strong>: Large databases may need more time</li>
 </ol>
 <p>Failed backup reasons are logged and visible in the snapshot details.</p>
+<p>A failed upload to a volume is retried on its own, after 30 seconds, 2 minutes and 5 minutes, reusing the same backup file. If the last attempt fails too, the backup fails without dumping the database again; volumes that did receive the file keep their copy.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="cancelling-a-backup">Cancelling a Backup<a href="#cancelling-a-backup" class="hash-link" aria-label="Direct link to Cancelling a Backup" title="Direct link to Cancelling a Backup" translate="no">​</a></h2>
 <p>A pending or running backup can be cancelled from its row on the <strong>Snapshots</strong> page or from its job logs. The backup stops at its next step, or within 30 seconds while a dump or a script runs, and is not retried. An upload in progress finishes first, and the copies already uploaded are deleted. Cancelling requires the <code>run-backups</code> ability.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="retention-policies">Retention Policies<a href="#retention-policies" class="hash-link" aria-label="Direct link to Retention Policies" title="Direct link to Retention Policies" translate="no">​</a></h2>
