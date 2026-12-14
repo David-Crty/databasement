@@ -13,6 +13,7 @@ use App\Services\Backup\BackupTask;
 use App\Services\Backup\DTO\BackupConfig;
 use App\Services\Backup\DTO\BackupResult;
 use App\Services\Backup\DTO\VolumeTransferResult;
+use App\Services\Backup\Filesystems\FilesystemProvider;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
@@ -399,4 +400,25 @@ test('a retry uploads to every volume again and removes the copy a previous atte
     expect(file_exists($previousCopy))->toBeFalse()
         ->and($snapshot->filename)->toBe('myapp-attempt-2.sql.gz')
         ->and($snapshot->files()->completed()->count())->toBe(2);
+});
+
+test('a retry stops before dumping when the copy a previous attempt uploaded cannot be removed', function () {
+    $server = createDatabaseServer(['database_names' => ['myapp']]);
+    $snapshot = pendingSnapshot($server);
+    $snapshot->update(['filename' => 'myapp-attempt-1.sql.gz']);
+    $previousCopy = $snapshot->files->first();
+    $previousCopy->markUploaded();
+
+    $provider = Mockery::mock(FilesystemProvider::class);
+    $provider->shouldReceive('getForVolume')->andThrow(new RuntimeException('Volume unreachable'));
+    app()->instance(FilesystemProvider::class, $provider);
+
+    $mockBackupTask = Mockery::mock(BackupTask::class);
+    $mockBackupTask->shouldNotReceive('execute');
+
+    expect(fn () => (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask))
+        ->toThrow(RuntimeException::class, "Could not remove the copy a previous attempt uploaded to volume {$previousCopy->volume->name}: Volume unreachable");
+
+    expect($previousCopy->fresh()->status)->toBe(SnapshotFileStatus::Completed)
+        ->and($snapshot->fresh()->filename)->toBe('myapp-attempt-1.sql.gz');
 });

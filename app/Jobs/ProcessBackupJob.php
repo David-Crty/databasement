@@ -9,7 +9,6 @@ use App\Enums\SnapshotFileStatus;
 use App\Exceptions\Backup\JobCancelledException;
 use App\Exceptions\Backup\VolumeTransferException;
 use App\Facades\AppConfig;
-use App\Models\BackupJob;
 use App\Models\Snapshot;
 use App\Models\SnapshotFile;
 use App\Services\Backup\BackupTask;
@@ -25,6 +24,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class ProcessBackupJob implements ShouldQueue
 {
@@ -97,7 +97,7 @@ class ProcessBackupJob implements ShouldQueue
                 ? ($snapshot->backup->path ?? '')
                 : '';
 
-            $this->discardPreviousAttempt($snapshot, $job);
+            $this->discardPreviousAttempt($snapshot);
 
             // The snapshot's own file rows are the source of truth for the
             // run's targets.
@@ -152,8 +152,14 @@ class ProcessBackupJob implements ShouldQueue
      * Remove the copies an earlier attempt uploaded. Every run dumps again
      * under a new name and uploads to every volume, so those files would
      * otherwise stay on their volumes with nothing tracking them.
+     *
+     * A copy that cannot be removed stops the run and stays recorded under
+     * the snapshot's current filename, so the next attempt or the retention
+     * cleanup can still find it.
+     *
+     * @throws RuntimeException When a copy could not be removed
      */
-    private function discardPreviousAttempt(Snapshot $snapshot, BackupJob $job): void
+    private function discardPreviousAttempt(Snapshot $snapshot): void
     {
         $uploaded = $snapshot->files->filter(
             fn (SnapshotFile $file) => $file->status === SnapshotFileStatus::Completed,
@@ -163,7 +169,7 @@ class ProcessBackupJob implements ShouldQueue
             try {
                 $file->removeFromVolume();
             } catch (\Throwable $e) {
-                $job->log("Could not remove the copy a previous attempt uploaded to volume {$file->volume->name}: {$e->getMessage()}", 'warning');
+                throw new RuntimeException("Could not remove the copy a previous attempt uploaded to volume {$file->volume->name}: {$e->getMessage()}", previous: $e);
             }
 
             $file->update(['status' => SnapshotFileStatus::Pending, 'error' => null]);
