@@ -9,6 +9,7 @@ use App\Enums\SnapshotFileStatus;
 use App\Exceptions\Backup\JobCancelledException;
 use App\Exceptions\Backup\VolumeTransferException;
 use App\Facades\AppConfig;
+use App\Models\BackupJob;
 use App\Models\Snapshot;
 use App\Models\SnapshotFile;
 use App\Services\Backup\BackupTask;
@@ -96,16 +97,13 @@ class ProcessBackupJob implements ShouldQueue
                 ? ($snapshot->backup->path ?? '')
                 : '';
 
-            // The snapshot's own file rows are the source of truth for the
-            // run's targets. On a retry, copies that already uploaded
-            // successfully are skipped instead of re-uploaded.
-            $targetFiles = $snapshot->files->filter(
-                fn (SnapshotFile $file) => $file->status !== SnapshotFileStatus::Completed,
-            )->whenEmpty(fn () => $snapshot->files);
+            $this->discardPreviousAttempt($snapshot, $job);
 
+            // The snapshot's own file rows are the source of truth for the
+            // run's targets.
             $config = new BackupConfig(
                 database: DatabaseConnectionConfig::fromServer($databaseServer),
-                volumes: array_values($targetFiles->map(
+                volumes: array_values($snapshot->files->map(
                     fn (SnapshotFile $file) => VolumeConfig::fromVolume($file->volume, $file->volume->usedStorageBytes()),
                 )->all()),
                 databaseName: $snapshot->database_name,
@@ -147,6 +145,28 @@ class ProcessBackupJob implements ShouldQueue
             $job->markFailed($e);
 
             throw $e;
+        }
+    }
+
+    /**
+     * Remove the copies an earlier attempt uploaded. Every run dumps again
+     * under a new name and uploads to every volume, so those files would
+     * otherwise stay on their volumes with nothing tracking them.
+     */
+    private function discardPreviousAttempt(Snapshot $snapshot, BackupJob $job): void
+    {
+        $uploaded = $snapshot->files->filter(
+            fn (SnapshotFile $file) => $file->status === SnapshotFileStatus::Completed,
+        );
+
+        foreach ($uploaded as $file) {
+            try {
+                $file->removeFromVolume();
+            } catch (\Throwable $e) {
+                $job->log("Could not remove the copy a previous attempt uploaded to volume {$file->volume->name}: {$e->getMessage()}", 'warning');
+            }
+
+            $file->update(['status' => SnapshotFileStatus::Pending, 'error' => null]);
         }
     }
 

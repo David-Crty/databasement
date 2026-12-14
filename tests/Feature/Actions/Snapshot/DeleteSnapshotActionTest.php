@@ -11,6 +11,7 @@ use App\Models\Snapshot;
 use App\Models\SnapshotFile;
 use App\Models\Volume;
 use App\Services\Backup\Filesystems\FilesystemProvider;
+use Illuminate\Support\Facades\Log;
 use League\Flysystem\Filesystem;
 
 function snapshotOfAgentBackedServer(Volume ...$volumes): Snapshot
@@ -47,6 +48,21 @@ test('it deletes the snapshot and its files', function () {
     expect(DeleteSnapshotAction::run($snapshot))->toBeTrue()
         ->and(Snapshot::find($snapshot->id))->toBeNull()
         ->and(file_exists($filePath))->toBeFalse();
+});
+
+test('a copy whose file is already gone is logged and the snapshot is still deleted', function () {
+    Log::spy();
+    $volume = Volume::factory()->local()->create();
+    $snapshot = Snapshot::factory()->onVolumes($volume)->create();
+
+    expect(DeleteSnapshotAction::run($snapshot))->toBeTrue()
+        ->and(Snapshot::find($snapshot->id))->toBeNull();
+
+    Log::shouldHaveReceived('warning')->once()->with('Snapshot file was already missing from its volume', [
+        'snapshot_id' => $snapshot->id,
+        'volume' => $volume->name,
+        'filename' => $snapshot->filename,
+    ]);
 });
 
 test('it can leave the files in place', function () {

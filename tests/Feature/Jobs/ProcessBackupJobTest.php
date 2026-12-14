@@ -367,29 +367,36 @@ test('handle records the successful copy and fails the job when one upload fails
         ->and($snapshot->hasExistingFile())->toBeTrue();
 });
 
-test('handle retries only the copies that have not completed yet', function () {
+test('a retry uploads to every volume again and removes the copy a previous attempt uploaded', function () {
     $server = createDatabaseServer(['database_names' => ['myapp']]);
     $backup = $server->backups->first();
+    $firstVolume = \App\Models\Volume::factory()->local()->create();
     $secondVolume = \App\Models\Volume::factory()->local()->create();
-    $backup->volumes()->attach($secondVolume);
+    $backup->volumes()->sync([$firstVolume->id, $secondVolume->id]);
 
     $snapshot = app(BackupJobFactory::class)->createSnapshots($backup->fresh(), 'manual')[0];
-    [$doneFile, $pendingFile] = [$snapshot->files[0], $snapshot->files[1]];
-    $doneFile->update(['status' => SnapshotFileStatus::Completed, 'filename' => 'myapp.sql.gz']);
+    $snapshot->update(['filename' => 'myapp-attempt-1.sql.gz']);
+    $snapshot->files->firstWhere('volume_id', $firstVolume->id)->markUploaded();
+    $previousCopy = $firstVolume->config['path'].'/myapp-attempt-1.sql.gz';
+    file_put_contents($previousCopy, 'attempt 1');
 
     $mockBackupTask = Mockery::mock(BackupTask::class);
     $mockBackupTask->shouldReceive('execute')
         ->once()
         ->with(
-            Mockery::on(fn (BackupConfig $config) => count($config->volumes) === 1
-                && $config->volumes[0]->id === $pendingFile->volume_id),
+            Mockery::on(fn (BackupConfig $config) => collect($config->volumes)->pluck('id')->sort()->values()->all()
+                === collect([$firstVolume->id, $secondVolume->id])->sort()->values()->all()),
             Mockery::type(BackupLogger::class),
         )
-        ->andReturn(new BackupResult('myapp.sql.gz', 2048, 'abc123', [
-            new VolumeTransferResult(volumeId: $pendingFile->volume_id, volumeName: 'v', status: SnapshotFileStatus::Completed),
-        ]));
+        ->andReturnUsing(fn (BackupConfig $config) => new BackupResult('myapp-attempt-2.sql.gz', 2048, 'abc123', array_map(
+            fn ($volume) => new VolumeTransferResult(volumeId: $volume->id, volumeName: $volume->name, status: SnapshotFileStatus::Completed),
+            $config->volumes,
+        )));
 
     (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask);
 
-    expect($snapshot->fresh()->files()->completed()->count())->toBe(2);
+    $snapshot->refresh();
+    expect(file_exists($previousCopy))->toBeFalse()
+        ->and($snapshot->filename)->toBe('myapp-attempt-2.sql.gz')
+        ->and($snapshot->files()->completed()->count())->toBe(2);
 });
