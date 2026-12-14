@@ -325,7 +325,7 @@
   "Date": "Ημερομηνία",
   "Days": "Ημέρες",
   "days": "ημέρες",
-  "Default role for new OAuth users: viewer, member, or admin.": "Προεπιλεγμένος ρόλος για νέους χρήστες OAuth: θεατής, μέλος ή διαχειριστής.",
+  "Default role for new OAuth users: viewer, member, or admin.": "Προεπιλεγμένος ρόλος για νέους χρήστες OAuth: viewer, member ή admin.",
   "Define cron schedules that database servers can use for automated backups.": "Ορίστε cron χρονοδιαγράμματα που οι διακομιστές βάσης δεδομένων μπορούν να χρησιμοποιήσουν για αυτοματοποιημένα backups.",
   "Define what each role can do. Changes apply immediately, no redeploy needed.": "Ορίστε τι μπορεί να κάνει κάθε ρόλος. Οι αλλαγές εφαρμόζονται αμέσως, χωρίς ανάγκη επανάπτυξης.",
   "Delete": "Διαγραφή",

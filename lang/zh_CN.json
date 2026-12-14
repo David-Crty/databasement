@@ -325,7 +325,7 @@
   "Date": "日期",
   "Days": "天",
   "days": "天",
-  "Default role for new OAuth users: viewer, member, or admin.": "新 OAuth 用户的默认角色：查看者、成员或管理员。",
+  "Default role for new OAuth users: viewer, member, or admin.": "新 OAuth 用户的默认角色：viewer、member 或 admin。",
   "Define cron schedules that database servers can use for automated backups.": "定义数据库服务器可用于自动 backup 的 cron 计划。",
   "Define what each role can do. Changes apply immediately, no redeploy needed.": "定义每个角色可以做什么。更改会立即生效，无需重新部署。",
   "Delete": "删除",
