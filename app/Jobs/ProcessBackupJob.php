@@ -126,8 +126,10 @@ class ProcessBackupJob implements ShouldQueue
                 'method' => $snapshot->method,
             ]);
         } catch (VolumeTransferException $e) {
-            // At least one upload failed. The successful copies are still
-            // recorded so their files stay tracked, then the job is failed.
+            // At least one upload was blocked by a quota or failed through all
+            // of BackupTask's own retries. The successful copies are recorded
+            // so their files stay tracked, and the job fails without a queue
+            // retry, which would dump the database again.
             RecordBackupResultAction::run($snapshot, $e->result);
 
             $job->log("Backup failed: {$e->getMessage()}", 'error', [
@@ -135,16 +137,7 @@ class ProcessBackupJob implements ShouldQueue
             ]);
             $job->markFailed($e);
 
-            if ($e->allFailuresAreQuota()) {
-                // Over-quota volumes won't free up on their own — fail
-                // immediately (no retry). The custom message reaches the user
-                // via the failure notification.
-                $this->fail($e);
-
-                return;
-            }
-
-            throw $e;
+            $this->fail($e);
         } catch (\Throwable $e) {
             $job->log("Backup failed: {$e->getMessage()}", 'error', [
                 'exception' => get_class($e),

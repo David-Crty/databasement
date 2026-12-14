@@ -20,7 +20,7 @@ Core application settings including database, timezone, proxy configuration, and
 
 Requests to the standard `/api/v1/*` endpoints (not the agent daemon endpoints, see below) are capped at `API_RATE_LIMIT` per minute. The budget is keyed by API token where one is present, falling back to the authenticated user and then the client IP for the rare request that carries neither. Exceeding it returns `429 Too Many Requests`.
 
-This only covers the API. The web UI is unaffected: Livewire requests, including auto-refreshing pages, go through the `web` routes and are never counted against this limit.
+This only covers the API. The web UI is unaffected: its requests, including auto-refreshing pages, go through the `web` routes and are never counted against this limit.
 
 ```bash
 API_RATE_LIMIT=600

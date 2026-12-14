@@ -146,8 +146,8 @@ return [
     'features' => array_values(array_filter([
         Features::registration(),
         env('OAUTH_ONLY_MODE', false) ? null : Features::resetPasswords(),
-        // Features::updateProfileInformation(),
-        // Features::updatePasswords(),
+        Features::updateProfileInformation(),
+        Features::updatePasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,

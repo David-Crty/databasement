@@ -1,0 +1,11 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest"],
+        "paths": {
+            "@/*": ["../../resources/js/*"],
+            "@tests/*": ["./*"]
+        }
+    },
+    "include": ["../../resources/js/**/*.ts", "../../resources/js/**/*.tsx", "./**/*.ts", "./**/*.tsx"]
+}

@@ -5,6 +5,7 @@ namespace App\Enums;
 use App\Enums\Concerns\HasSelectOptions;
 use App\Enums\Concerns\HasSensitiveConfigFields;
 use App\Rules\CommaSeparatedEmails;
+use App\Rules\SafeEndpointUrl;
 
 enum NotificationChannelType: string
 {
@@ -35,20 +36,6 @@ enum NotificationChannelType: string
         };
     }
 
-    public function icon(): string
-    {
-        return match ($this) {
-            self::Email => 'o-envelope',
-            self::Slack => 'o-chat-bubble-left-right',
-            self::Discord, self::DiscordWebhook => 'o-chat-bubble-oval-left',
-            self::Telegram => 'o-paper-airplane',
-            self::Pushover => 'o-device-phone-mobile',
-            self::Gotify => 'o-bell',
-            self::PushPlus => 'o-bell-alert',
-            self::Webhook => 'o-globe-alt',
-        };
-    }
-
     /**
      * Fields that should be encrypted when storing in the database.
      *
@@ -67,6 +54,63 @@ enum NotificationChannelType: string
             self::PushPlus => ['token'],
             self::Webhook => ['secret'],
         };
+    }
+
+    /**
+     * Validation rules of this type's config fields, keyed `config.<field>`.
+     * The keys are the fields a channel of this type stores. A sensitive
+     * field is required here; editing a channel that already stores it
+     * relaxes it (see self::relaxStoredSensitiveRules()).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public function configRules(): array
+    {
+        $url = ['string', 'url', 'max:500', new SafeEndpointUrl];
+        $secret = ['required', 'string', 'max:500'];
+
+        $rules = match ($this) {
+            self::Email => ['to' => ['required', 'string', 'max:1000', new CommaSeparatedEmails]],
+            self::Slack => ['webhook_url' => ['required', ...$url]],
+            self::Discord => ['token' => $secret, 'channel_id' => ['required', 'string', 'max:100']],
+            self::DiscordWebhook => ['url' => ['required', ...$url]],
+            self::Telegram => [
+                'bot_token' => $secret,
+                'chat_id' => ['required', 'string', 'max:100'],
+                'topic_id' => ['nullable', 'integer', 'min:1'],
+            ],
+            self::Pushover => ['token' => $secret, 'user_key' => $secret],
+            self::Gotify => ['url' => ['required', ...$url], 'token' => $secret],
+            self::PushPlus => [
+                'token' => $secret,
+                'channel' => ['nullable', 'string', 'alpha_dash', 'max:50'],
+                'topic' => ['nullable', 'string', 'max:100'],
+            ],
+            self::Webhook => ['url' => ['required', ...$url], 'secret' => ['nullable', 'string', 'max:500']],
+        };
+
+        return collect($rules)->mapWithKeys(fn (array $fieldRules, string $field) => ["config.{$field}" => $fieldRules])->all();
+    }
+
+    /**
+     * Make the sensitive fields a channel already stores optional: left blank,
+     * they keep their stored value.
+     *
+     * @param  array<string, list<mixed>>  $rules  As configRules() returns them
+     * @param  array<string, mixed>  $storedConfig
+     * @return array<string, list<mixed>>
+     */
+    public function relaxStoredSensitiveRules(array $rules, array $storedConfig): array
+    {
+        foreach ($this->sensitiveFields() as $field) {
+            $key = "config.{$field}";
+
+            if (isset($rules[$key]) && ! empty($storedConfig[$field])) {
+                $rules[$key] = array_map(fn ($rule) => $rule === 'required' ? 'nullable' : $rule, $rules[$key]);
+            }
+        }
+
+        return $rules;
     }
 
     /**

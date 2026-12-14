@@ -72,7 +72,6 @@ class ProcessRestoreJob implements ShouldQueue
     {
         $restore = Restore::with(['job', 'snapshot.files.volume', 'snapshot.databaseServer', 'snapshotFile.volume', 'targetServer.sshConfig'])
             ->findOrFail($this->restoreId);
-        $targetServer = $restore->targetServer;
         $snapshot = $restore->snapshot;
         $job = $restore->job;
 

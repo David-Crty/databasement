@@ -4,14 +4,25 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Actions\Fortify\UpdateUserPassword;
+use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Http\Responses\LogoutResponse;
+use App\Http\Responses\PasswordUpdateResponse;
+use App\Http\Responses\ProfileInformationUpdatedResponse;
 use App\Models\User;
+use App\Services\OAuthService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
+use Laravel\Fortify\Contracts\PasswordUpdateResponse as PasswordUpdateResponseContract;
+use Laravel\Fortify\Contracts\ProfileInformationUpdatedResponse as ProfileInformationUpdatedResponseContract;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -21,7 +32,9 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
+        $this->app->singleton(ProfileInformationUpdatedResponseContract::class, ProfileInformationUpdatedResponse::class);
+        $this->app->singleton(PasswordUpdateResponseContract::class, PasswordUpdateResponse::class);
     }
 
     /**
@@ -76,10 +89,13 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+        Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
+        Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
     }
 
     /**
-     * Configure Fortify views.
+     * Configure Fortify views: the React pages, behind the guards each one
+     * had as a Blade view.
      */
     private function configureViews(): void
     {
@@ -88,39 +104,70 @@ class FortifyServiceProvider extends ServiceProvider
                 return redirect()->route('register');
             }
 
-            return view('livewire.auth.login');
+            return Inertia::render('auth/login', $this->loginProps());
         });
-        Fortify::twoFactorChallengeView(fn () => view('livewire.auth.two-factor-challenge'));
+        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
         Fortify::confirmPasswordView(function () {
             // OAuth-only users have no password to confirm
             if (auth()->user()?->isOAuth()) {
                 abort(403, __('Password confirmation is not available for OAuth users.'));
             }
 
-            return view('livewire.auth.confirm-password');
+            return Inertia::render('auth/confirm-password', ['status' => session('status')]);
         });
-        Fortify::resetPasswordView(function () {
+        Fortify::resetPasswordView(function (Request $request) {
             if (config('oauth.only_mode')) {
                 abort(404);
             }
 
-            return view('livewire.auth.reset-password');
+            return Inertia::render('auth/reset-password', [
+                'token' => (string) $request->route('token'),
+                'email' => $request->string('email')->toString(),
+            ]);
         });
         Fortify::requestPasswordResetLinkView(function () {
             if (config('oauth.only_mode')) {
                 abort(404);
             }
 
-            return view('livewire.auth.forgot-password');
+            return Inertia::render('auth/forgot-password', ['status' => session('status')]);
         });
+        Fortify::verifyEmailView(fn () => Inertia::render('auth/verify-email', [
+            'status' => session('status'),
+            'resendUrl' => route('verification.send'),
+        ]));
 
         Fortify::registerView(function () {
             if (User::count() > 0) {
                 abort(401, __('Registration is disabled. Please contact an administrator for an invitation.'));
             }
 
-            return view('livewire.auth.register');
+            return Inertia::render('auth/register');
         });
+    }
+
+    /**
+     * @return array{oauthOnly: bool, providers: list<array{key: string, label: string, url: string}>, canResetPassword: bool, demoCredentials: array{email: string, password: string}|null, status: string|null, error: string|null}
+     */
+    private function loginProps(): array
+    {
+        $providers = [];
+
+        foreach (app(OAuthService::class)->getEnabledProviders() as $key => $provider) {
+            $providers[] = ['key' => (string) $key, 'label' => (string) $provider['label'], 'url' => (string) $provider['url']];
+        }
+
+        return [
+            'oauthOnly' => (bool) config('oauth.only_mode'),
+            'providers' => $providers,
+            'canResetPassword' => Route::has('password.request'),
+            // The demo credentials are public: the login form comes pre-filled.
+            'demoCredentials' => config('app.demo_mode')
+                ? ['email' => User::DEMO_EMAIL, 'password' => (string) config('app.demo_user_password')]
+                : null,
+            'status' => session('status'),
+            'error' => session('error'),
+        ];
     }
 
     /**

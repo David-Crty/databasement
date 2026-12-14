@@ -3,6 +3,7 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\Concerns\TestViews;
 
@@ -15,5 +16,6 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         $this->bootTestViews();
         Notification::fake();
+        Http::preventStrayRequests();
     }
 }

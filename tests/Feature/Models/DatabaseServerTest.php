@@ -134,3 +134,21 @@ test('backupToTrigger picks the named configuration, or the oldest one when none
         ->and($server->backupToTrigger(null)?->id)->toBe($oldest->id)
         ->and($server->backupToTrigger(DatabaseServer::factory()->create()->backups->first()->id))->toBeNull();
 });
+
+test('requiresSshTunnel returns correct value', function () {
+    expect(DatabaseServer::factory()->withSshTunnel()->create()->fresh()->requiresSshTunnel())->toBeTrue()
+        ->and(DatabaseServer::factory()->create()->requiresSshTunnel())->toBeFalse();
+});
+
+test('SSH config model provides accessor methods', function () {
+    $sshConfig = DatabaseServerSshConfig::factory()->create([
+        'host' => 'bastion.example.com',
+        'port' => 2222,
+        'username' => 'myuser',
+        'password' => 'test_password',
+    ]);
+
+    expect($sshConfig->getDecrypted())->host->toBe('bastion.example.com')->password->toBe('test_password')
+        ->and($sshConfig->getSafe())->toHaveKey('host')->not->toHaveKey('password')->not->toHaveKey('private_key')->not->toHaveKey('key_passphrase')
+        ->and($sshConfig->getDisplayName())->toBe('myuser@bastion.example.com:2222');
+});

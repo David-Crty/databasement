@@ -10,6 +10,7 @@ use App\Services\Backup\DTO\RestoreOptions;
 use App\Services\Backup\DTO\ScheduledRestoreResult;
 use App\Services\Backup\LatestSnapshotResolver;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -33,7 +34,8 @@ class RunScheduledRestoreAction
      *
      * A run whose restore is rejected (say, a snapshot its target's agent
      * cannot read) is recorded with the rejection as its skip reason, so a
-     * scheduled run does not fail unseen.
+     * scheduled run does not fail unseen. Runs of one scheduled restore are
+     * serialized on its row, so two of them never both start a restore.
      *
      * @throws ValidationException When the restore is rejected
      */
@@ -41,24 +43,28 @@ class RunScheduledRestoreAction
     {
         $scheduledRestore->loadMissing('targetServer');
 
-        if ($this->hasInflightRestore($scheduledRestore)) {
-            return $this->markSkipped($scheduledRestore, ScheduledRestore::SKIP_PREVIOUS_IN_FLIGHT);
-        }
-
-        $snapshot = $this->resolver->resolve($scheduledRestore);
-
-        if (! $snapshot) {
-            return $this->markSkipped($scheduledRestore, ScheduledRestore::SKIP_NO_SNAPSHOT);
-        }
-
         try {
-            $restore = TriggerRestoreAction::run(
-                snapshot: $snapshot,
-                targetServer: $scheduledRestore->targetServer,
-                schemaName: $scheduledRestore->schema_name,
-                options: RestoreOptions::fromArray($scheduledRestore->options ?? []),
-                scheduledRestoreId: $scheduledRestore->id,
-            );
+            $result = DB::transaction(function () use ($scheduledRestore): ScheduledRestoreResult {
+                ScheduledRestore::query()->whereKey($scheduledRestore->id)->lockForUpdate()->first();
+
+                if ($this->hasInflightRestore($scheduledRestore)) {
+                    return ScheduledRestoreResult::skipped(ScheduledRestore::SKIP_PREVIOUS_IN_FLIGHT);
+                }
+
+                $snapshot = $this->resolver->resolve($scheduledRestore);
+
+                if (! $snapshot) {
+                    return ScheduledRestoreResult::skipped(ScheduledRestore::SKIP_NO_SNAPSHOT);
+                }
+
+                return ScheduledRestoreResult::dispatched(TriggerRestoreAction::run(
+                    snapshot: $snapshot,
+                    targetServer: $scheduledRestore->targetServer,
+                    schemaName: $scheduledRestore->schema_name,
+                    options: RestoreOptions::fromArray($scheduledRestore->options ?? []),
+                    scheduledRestoreId: $scheduledRestore->id,
+                ));
+            });
         } catch (ValidationException $e) {
             $this->markSkipped($scheduledRestore, Str::limit(collect($e->errors())->flatten()->implode(' '), 255, ''));
 
@@ -67,10 +73,10 @@ class RunScheduledRestoreAction
 
         $scheduledRestore->forceFill([
             'last_executed_at' => now(),
-            'last_skip_reason' => null,
+            'last_skip_reason' => $result->skipReason,
         ])->save();
 
-        return ScheduledRestoreResult::dispatched($restore);
+        return $result;
     }
 
     private function hasInflightRestore(ScheduledRestore $scheduledRestore): bool

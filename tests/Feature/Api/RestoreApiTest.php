@@ -125,6 +125,22 @@ test('restore rejects nonexistent snapshot', function () {
         ->assertJsonValidationErrors(['snapshot_id']);
 });
 
+test('restoring another organization\'s snapshot via api returns 404', function () {
+    Queue::fake();
+    $user = User::factory()->withAbilities([Ability::OperateRestores->value])->create();
+    $server = DatabaseServer::factory()->create(['database_type' => 'mysql']);
+
+    $this->actingAs($user, 'sanctum')
+        ->postJson("/api/v1/database-servers/{$server->id}/restore", [
+            'snapshot_id' => foreignSnapshot()->id,
+            'schema_name' => 'exfil_db',
+        ])
+        ->assertNotFound();
+
+    expect(Restore::count())->toBe(0);
+    Queue::assertNothingPushed();
+});
+
 test('the owner_user option reaches the restore options', function () {
     $user = User::factory()->withAbilities([Ability::OperateRestores->value])->create();
     $server = DatabaseServer::factory()->create(['database_type' => 'postgres']);

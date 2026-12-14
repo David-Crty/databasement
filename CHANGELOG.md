@@ -8,6 +8,17 @@ Each section covers one minor version; every entry is prefixed with the patch re
 that shipped it. Releases before 1.0.0 are only listed on
 [GitHub Releases](https://github.com/David-Crty/databasement/releases).
 
+## [1.12] - 2026-12-09
+
+### Changed
+
+- `1.12.0` The web interface is rebuilt with Inertia, React and TypeScript in place of Livewire and Mary UI. Pages, URLs and translations stay the same and the look stays close, and the REST API's database server endpoints now also accept the optional `ssl_enabled`, `srv_enabled` and `connection_options` fields, like the form ([#817](https://github.com/David-Crty/databasement/pull/817))
+
+### Fixed
+
+- `1.12.0` Retention now also prunes failed and cancelled snapshots, so the copies that did upload when another volume failed no longer pile up. They expire with the days cutoff, or with the daily tier under GFS, and never take a keep slot. A failed upload also removes its partial file from the volume (agent-backed servers once their agent is updated). The first cleanup after upgrading prunes every old failed snapshot outside the window; partial files left by earlier versions must be removed by hand ([#845](https://github.com/David-Crty/databasement/pull/845))
+- `1.12.0` A form field's validation error disappears as soon as the field is edited, instead of staying until the next submit, and after a failed save the focus lands on the field the new error belongs to ([#840](https://github.com/David-Crty/databasement/pull/840))
+
 ## [1.11] - 2026-11-30
 
 ### Added
@@ -400,6 +411,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.0.5` An empty `TRUSTED_PROXIES` value falls back to the default private network ranges instead of trusting no proxy at all, which broke fresh Kubernetes installs ([#184](https://github.com/David-Crty/databasement/pull/184))
 - `1.0.2` SQLite backups no longer miss recent writes on databases in WAL mode: the SQLite client's online backup is used instead of copying the file, remote SQLite over SFTP also fetches the `-wal` and `-shm` companion files (flagged best-effort when present), and a missing source file fails the backup instead of producing an empty one ([#174](https://github.com/David-Crty/databasement/pull/174))
 
+[1.12]: https://github.com/David-Crty/databasement/compare/v1.11.0...v1.12.0
 [1.11]: https://github.com/David-Crty/databasement/compare/v1.10.12...v1.11.0
 [1.10]: https://github.com/David-Crty/databasement/compare/v1.9.3...v1.10.12
 [1.9]: https://github.com/David-Crty/databasement/compare/v1.8.4...v1.9.3

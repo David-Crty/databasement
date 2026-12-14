@@ -98,7 +98,6 @@ Install the dependencies and build the assets:
 composer install --no-dev --optimize-autoloader --no-interaction
 npm ci
 npm run build
-php artisan vendor:publish --force --tag=livewire:assets
 ```
 
 ### Configure the environment
@@ -436,7 +435,6 @@ git checkout "$VERSION"
 composer install --no-dev --optimize-autoloader --no-interaction
 npm ci
 npm run build
-php artisan vendor:publish --force --tag=livewire:assets
 
 sudo -u www-data php artisan migrate --force
 sudo -u www-data php artisan optimize

@@ -35,7 +35,7 @@ class RestoreQuery
     }
 
     /**
-     * Build query from manual parameters (for Livewire).
+     * Build query from manual parameters (for the web index pages).
      *
      * @return Builder<Restore>
      */
@@ -52,7 +52,7 @@ class RestoreQuery
             ->with(self::relationships());
 
         $query
-            ->when($search, function (Builder $query) use ($search) {
+            ->when($search !== null && $search !== '', function (Builder $query) use ($search) {
                 self::applySearch($query, $search);
             })
             ->when($statusFilter !== 'all' && $statusFilter !== '', function (Builder $query) use ($statusFilter) {

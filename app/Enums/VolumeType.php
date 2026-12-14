@@ -61,45 +61,34 @@ enum VolumeType: string
         };
     }
 
-    public function icon(): string
-    {
-        return match ($this) {
-            self::LOCAL => 'o-folder',
-            self::S3 => 'o-cloud',
-            self::SFTP => 'o-lock-closed',
-            self::FTP => 'o-arrow-up-tray',
-            self::AZURE => 'o-server-stack',
-            self::SMB => 'o-server',
-            self::GDRIVE => 'o-cloud-arrow-up',
-        };
-    }
-
-    /**
-     * Get the Livewire form property name for this volume type's config.
-     */
-    public function configPropertyName(): string
-    {
-        return $this->value.'Config';
-    }
-
     /**
      * Get the config connector class for this volume type.
      *
-     * @return class-string<\App\Livewire\Volume\Connectors\BaseConfig>
+     * @return class-string<\App\Support\VolumeConnectors\BaseConfig>
      */
     public function configClass(): string
     {
-        return '\\App\\Livewire\\Volume\\Connectors\\'.ucfirst($this->value).'Config';
+        return '\\App\\Support\\VolumeConnectors\\'.ucfirst($this->value).'Config';
     }
 
     /**
-     * Get the validation rules for this volume type's config.
+     * The validation rules of this type's config, nested under `config`.
      *
      * @return array<string, mixed>
      */
     public function configRules(): array
     {
-        return $this->configClass()::rules($this->configPropertyName());
+        return $this->configClass()::requestRules('config');
+    }
+
+    /**
+     * The field defaults of a new volume of this type.
+     *
+     * @return array<string, mixed>
+     */
+    public function defaultConfig(): array
+    {
+        return $this->configClass()::defaultConfig();
     }
 
     /**
@@ -143,12 +132,13 @@ enum VolumeType: string
      */
     public function makeRulesOptionalForSensitiveFields(array $rules): array
     {
-        $configPrefix = $this->configPropertyName();
-
         foreach ($this->sensitiveFields() as $field) {
-            $ruleKey = "{$configPrefix}.{$field}";
-            if (isset($rules[$ruleKey])) {
-                $rules[$ruleKey] = ['nullable', 'string', 'max:1000'];
+            $ruleKey = "config.{$field}";
+            if (isset($rules[$ruleKey]) && is_array($rules[$ruleKey])) {
+                $rules[$ruleKey] = [
+                    'nullable',
+                    ...array_filter($rules[$ruleKey], fn (mixed $rule): bool => ! is_string($rule) || ($rule !== 'nullable' && ! str_starts_with($rule, 'required'))),
+                ];
             }
         }
 

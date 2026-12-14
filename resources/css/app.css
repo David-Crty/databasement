@@ -6,12 +6,19 @@
 }
 
 @source '../views';
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../vendor/robsontenorio/mary/src/View/Components/**/*.php';
-@source '../../vendor/masmerise/livewire-toaster/resources/views/*.blade.php';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* The toaster's countdown bar (resources/js/components/ui/toaster.tsx). */
+@keyframes toast-progress {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
 }
 
 @media (width < 48rem) {
@@ -20,20 +27,61 @@
     }
 }
 
-/* Mary UI's pagination wrapper uses overflow-y-auto, which causes a brief
-   scrollbar flash during Livewire's DOM morph on page changes. */
-.mary-table-pagination > div:last-child {
-    overflow-y: visible;
-}
-
 /* daisyUI's bare .modal-box uses max-height: 100vh with no margin, which on
    mobile clips the close button and action row under the browser chrome. Use
    dvh + a 2rem buffer (1rem each side, ~matching the horizontal margin from
-   w-11/12) so spacing is symmetric. Remove once mary/pull/1091 lands. */
+   w-11/12) so spacing is symmetric. */
 .modal-box {
     max-height: calc(100dvh - 2rem);
 }
 
-[x-cloak] {
-    display: none !important;
+/* resources/js/lib/navigation-progress.ts */
+.navigation-progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 2000;
+    width: 100%;
+    height: 2px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: var(--color-primary);
+    box-shadow: 0 0 10px var(--color-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform 200ms linear,
+        opacity 300ms ease-out;
+}
+
+.navigation-progress.is-active {
+    opacity: 1;
+}
+
+.navigation-progress.is-done {
+    opacity: 0;
+}
+
+/* Fade the dialog's opacity, never its backdrop-blur radius, which is slow to
+   animate. The opacity must finish within daisyUI's 0.3s top-layer exit. */
+.modal {
+    transition:
+        overlay 0.3s allow-discrete,
+        visibility 0.3s allow-discrete,
+        background-color 0.3s ease-out,
+        opacity 0.25s ease-out;
+}
+
+.modal:not([open]) {
+    opacity: 0;
+}
+
+.modal[open] {
+    transition:
+        visibility 0s allow-discrete,
+        background-color 0.3s ease-out,
+        opacity 0.25s ease-out;
 }

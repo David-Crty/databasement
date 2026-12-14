@@ -9,13 +9,13 @@ use App\Models\Backup;
 use App\Models\DatabaseServer;
 use App\Models\Volume;
 use App\Rules\ExcludedTableNames;
-use App\Rules\MaxBytes;
 use App\Rules\SafeDatabaseName;
 use App\Rules\SafeDatabasePath;
 use App\Rules\SafeDumpFlags;
-use App\Rules\SafeHost;
 use App\Rules\SafePath;
 use App\Services\CurrentOrganization;
+use App\Support\DatabaseConnection\ConnectionInput;
+use App\Support\DatabaseConnection\ConnectionRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -69,23 +69,8 @@ class SaveDatabaseServerRequest extends FormRequest
             'dump_flags' => ['nullable', 'string', 'max:500', new SafeDumpFlags($databaseType)],
         ];
 
-        if ($databaseType !== null && $databaseType !== DatabaseType::SQLITE) {
-            $rules['host'] = ['required', 'string', 'max:255', new SafeHost($databaseType)];
-            $rules['port'] = 'required|integer|min:1|max:65535';
-            $rules['username'] = in_array($databaseType, [DatabaseType::MONGODB, DatabaseType::REDIS], true)
-                ? 'nullable|string|max:255'
-                : 'required|string|max:255';
-            $rules['password'] = 'nullable';
-        }
-
-        if ($databaseType === DatabaseType::POSTGRESQL) {
-            $rules['dump_format'] = ['nullable', 'string', Rule::in(['plain', 'custom'])];
-            $rules['dump_privileges'] = 'boolean';
-            $rules['connection_database'] = ['nullable', 'string', new MaxBytes(63), 'regex:'.DatabaseType::IDENTIFIER_PATTERN];
-        }
-
-        if ($databaseType === DatabaseType::MONGODB) {
-            $rules['auth_source'] = 'nullable|string|max:255';
+        if ($databaseType !== null) {
+            $rules = array_merge($rules, ConnectionRules::for($databaseType)->rules(ConnectionInput::fromArray($this->all())));
         }
 
         if ($this->backupsEnabled()) {

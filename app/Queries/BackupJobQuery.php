@@ -2,10 +2,12 @@
 
 namespace App\Queries;
 
+use App\Enums\BackupJobStatus;
 use App\Models\BackupJob;
 use App\Models\Snapshot;
 use App\Support\Formatters;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
@@ -58,7 +60,7 @@ class BackupJobQuery
     }
 
     /**
-     * Build query from manual parameters (for Livewire).
+     * Build query from manual parameters (for the web index pages).
      *
      * @param  array<string>  $statusFilter
      * @return Builder<BackupJob>
@@ -163,5 +165,35 @@ class BackupJobQuery
                     $sq->whereRaw('target_server_id = ?', [$serverId]);
                 });
         });
+    }
+
+    /**
+     * The latest jobs, running ones first, optionally of one status and of
+     * one server (its backups and the restores onto it).
+     *
+     * @return Collection<int, BackupJob>
+     */
+    public static function latest(?string $serverId = null, ?BackupJobStatus $status = null, int $limit = 12): Collection
+    {
+        $query = BackupJob::forCurrentOrg()
+            ->withoutLogs()
+            ->with([
+                'snapshot.databaseServer',
+                'restore.targetServer',
+                'restore.snapshot.databaseServer',
+            ])
+            ->orderByRaw("CASE WHEN status = 'running' THEN 0 ELSE 1 END")
+            ->orderBy('created_at', 'desc')
+            ->limit($limit);
+
+        if ($status !== null) {
+            $query->where('status', $status->value);
+        }
+
+        if ($serverId !== null) {
+            self::applyServerFilter($query, $serverId);
+        }
+
+        return $query->get();
     }
 }

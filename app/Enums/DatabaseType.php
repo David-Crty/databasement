@@ -32,19 +32,6 @@ enum DatabaseType: string
         };
     }
 
-    public function icon(): string
-    {
-        return match ($this) {
-            self::MYSQL => 'devicon.mysql',
-            self::POSTGRESQL => 'devicon.postgresql',
-            self::SQLITE => 'devicon.sqlite',
-            self::REDIS => 'devicon.redis',
-            self::MONGODB => 'devicon.mongodb',
-            self::MSSQL => 'devicon.microsoftsqlserver',
-            self::FIREBIRD => 'devicon.firebird',
-        };
-    }
-
     /**
      * Whether this type identifies databases by file path rather than by name.
      * SQLite stores everything in a local file; Firebird is networked but each
@@ -61,6 +48,16 @@ enum DatabaseType: string
             self::SQLITE, self::FIREBIRD => true,
             default => false,
         };
+    }
+
+    /**
+     * Whether the server can list its databases, so a backup configuration
+     * picks all of them, a selection or a pattern. Not for the types
+     * identified by path, and not for Redis, which is backed up whole.
+     */
+    public function discoversDatabases(): bool
+    {
+        return ! $this->identifiesDatabasesByPath() && $this !== self::REDIS;
     }
 
     /**

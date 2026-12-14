@@ -2,6 +2,9 @@
 
 use App\Enums\CompressionType;
 use App\Enums\DatabaseType;
+use App\Enums\SnapshotFileStatus;
+use App\Exceptions\Backup\JobCancelledException;
+use App\Exceptions\Backup\VolumeTransferException;
 use App\Facades\AppConfig;
 use App\Services\Backup\BackupTask;
 use App\Services\Backup\Compressors\CompressorFactory;
@@ -17,6 +20,7 @@ use App\Services\Backup\InMemoryBackupLogger;
 use App\Services\Backup\PostScriptRunner;
 use App\Services\Backup\ShellProcessor;
 use App\Services\SshTunnelService;
+use Illuminate\Support\Sleep;
 use Tests\Support\TestShellProcessor;
 
 beforeEach(function () {
@@ -27,7 +31,7 @@ beforeEach(function () {
     $this->sshTunnelService = Mockery::mock(SshTunnelService::class);
     $this->sshTunnelService->shouldReceive('isActive')->andReturn(false);
 
-    $this->tempDir = sys_get_temp_dir().'/backup-task-test-'.uniqid();
+    $this->tempDir = tempTestPath('backup-task-test');
     mkdir($this->tempDir, 0777, true);
     AppConfig::set('backup.working_directory', $this->tempDir);
     AppConfig::set('backup.compression', 'gzip');
@@ -570,4 +574,75 @@ test('execute uploads and returns a warning when over the limit in notify-only m
     expect($result)->toBeInstanceOf(BackupResult::class)
         ->and($result->storageWarnings())->toHaveCount(1)
         ->and($result->storageWarnings()[0]->storageWarning)->toContain('R2 Bucket');
+});
+
+test('execute retries a failed upload without dumping again', function () {
+    Sleep::fake();
+    $attempts = 0;
+    test()->filesystemProvider->shouldReceive('transferFromConfig')->times(3)
+        ->andReturnUsing(function () use (&$attempts) {
+            if (++$attempts < 3) {
+                throw new RuntimeException('Connection reset by peer');
+            }
+        });
+    test()->filesystemProvider->shouldReceive('getForVolumeConfig')->never();
+
+    $config = buildBackupConfig();
+    mkdir($config->workingDirectory, 0755, true);
+
+    $result = makeBackupTask(buildMockDatabaseProvider())->execute($config, new InMemoryBackupLogger);
+
+    expect($result->volumeResults[0]->status)->toBe(SnapshotFileStatus::Completed);
+    Sleep::assertSequence([Sleep::for(30)->seconds(), Sleep::for(2)->minutes()]);
+});
+
+test('execute stops retrying an upload when the job is cancelled during the backoff', function () {
+    Sleep::fake();
+    test()->filesystemProvider->shouldReceive('transferFromConfig')->once()
+        ->andThrow(new RuntimeException('Connection reset by peer'));
+    $filesystem = Mockery::mock(\League\Flysystem\Filesystem::class);
+    $filesystem->shouldReceive('delete')->once();
+    test()->filesystemProvider->shouldReceive('getForVolumeConfig')->once()->andReturn($filesystem);
+
+    $cancellingLogger = new class extends InMemoryBackupLogger
+    {
+        public function log(string $message, string $level = 'info', ?array $context = null): void
+        {
+            if (str_starts_with($message, 'Retrying transfer')) {
+                throw new JobCancelledException;
+            }
+
+            parent::log($message, $level, $context);
+        }
+    };
+
+    $config = buildBackupConfig();
+    mkdir($config->workingDirectory, 0755, true);
+
+    expect(fn () => makeBackupTask(buildMockDatabaseProvider())->execute($config, $cancellingLogger))
+        ->toThrow(JobCancelledException::class);
+});
+
+test('execute deletes the partial file a failed upload leaves on its volume once its retries run out', function () {
+    Sleep::fake();
+    $uploaded = null;
+    test()->filesystemProvider->shouldReceive('transferFromConfig')->times(4)
+        ->andReturnUsing(function ($volume, $source, string $destination) use (&$uploaded) {
+            $uploaded = $destination;
+
+            throw new RuntimeException('No space left on device');
+        });
+    $filesystem = Mockery::mock(\League\Flysystem\Filesystem::class);
+    $filesystem->shouldReceive('delete')->once()->with(Mockery::on(function (string $path) use (&$uploaded) {
+        return $path === $uploaded;
+    }));
+    test()->filesystemProvider->shouldReceive('getForVolumeConfig')->once()->andReturn($filesystem);
+
+    $config = buildBackupConfig();
+    mkdir($config->workingDirectory, 0755, true);
+
+    expect(fn () => makeBackupTask(buildMockDatabaseProvider())->execute($config, new InMemoryBackupLogger))
+        ->toThrow(VolumeTransferException::class);
+
+    Sleep::assertSequence([Sleep::for(30)->seconds(), Sleep::for(2)->minutes(), Sleep::for(5)->minutes()]);
 });

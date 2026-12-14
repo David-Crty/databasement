@@ -1,10 +1,8 @@
 <?php
 
-use App\Livewire\Agent\Index;
-use App\Livewire\Menu\AgentsMenuItem;
 use App\Models\Agent;
 use App\Models\User;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('version status compares major and minor with the server', function (?string $serverVersion, ?string $agentVersion, string $expected) {
     config(['app.version' => $serverVersion]);
@@ -27,17 +25,7 @@ test('an agent that never connected has no version status', function () {
     expect(Agent::factory()->make()->versionStatus())->toBe('never');
 });
 
-test('the agents page shows each agent version', function () {
-    config(['app.version' => 'v1.9.0']);
-    $user = User::factory()->withAbilities([])->create();
-    Agent::factory()->online()->create(['version' => '1.9.3']);
-
-    Livewire::actingAs($user)
-        ->test(Index::class)
-        ->assertSee('v1.9.3');
-});
-
-test('the agents menu item lists agents that need an update', function () {
+test('the sidebar lists the agents that need an update', function () {
     config(['app.version' => 'v1.9.0']);
     $user = User::factory()->withAbilities([])->create();
     Agent::factory()->online()->create(['name' => 'Current Agent', 'version' => '1.9.0']);
@@ -45,21 +33,21 @@ test('the agents menu item lists agents that need an update', function () {
     Agent::factory()->offline()->create(['name' => 'Legacy Agent']);
     Agent::factory()->create(['name' => 'Unused Agent']);
 
-    Livewire::actingAs($user)
-        ->test(AgentsMenuItem::class)
-        ->assertSee('2 agents need an update')
-        ->assertSee('Old Agent')
-        ->assertSee('Legacy Agent')
-        ->assertDontSee('Current Agent')
-        ->assertDontSee('Unused Agent');
+    $this->actingAs($user)
+        ->get(route('changelog'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('nav.outdatedAgents', 2)
+            ->where('nav.outdatedAgents.0.name', 'Legacy Agent')
+            ->where('nav.outdatedAgents.1.name', 'Old Agent')
+        );
 });
 
-test('the agents menu item shows no warning when every agent is current', function () {
+test('the sidebar warns about no agent when every agent is current', function () {
     config(['app.version' => 'v1.9.0']);
     $user = User::factory()->withAbilities([])->create();
     Agent::factory()->online()->create(['version' => '1.9.5']);
 
-    Livewire::actingAs($user)
-        ->test(AgentsMenuItem::class)
-        ->assertDontSee('need an update');
+    $this->actingAs($user)
+        ->get(route('changelog'))
+        ->assertInertia(fn (Assert $page) => $page->where('nav.outdatedAgents', []));
 });

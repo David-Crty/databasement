@@ -15,4 +15,12 @@ echo "🧪 Running tests (parallel)..."
 make test
 echo ""
 
+echo "🧹 Linting the front end..."
+make lint-js
+echo ""
+
+echo "🔎 Type-checking and testing the front end..."
+make types-js test-js
+echo ""
+
 echo "✅ Pre-commit checks passed!"

@@ -294,8 +294,6 @@ test('handle fails without retry when the volume storage limit is exceeded', fun
         ->once()
         ->andThrow(new VolumeTransferException($quotaResult, 'Storage limit reached for volume "R2 Bucket".'));
 
-    // Unlike an ordinary failure, the quota failure is not re-thrown — that is
-    // what stops the queue from retrying a backup that can never fit.
     (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask);
 
     $snapshot->refresh();
@@ -357,8 +355,8 @@ test('handle records the successful copy and fails the job when one upload fails
         ->once()
         ->andThrow(new VolumeTransferException($result, 'Upload failed for volume(s): bad'));
 
-    expect(fn () => (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask))
-        ->toThrow(VolumeTransferException::class);
+    // Not re-thrown: the upload was already retried, and a queue retry would dump again.
+    (new ProcessBackupJob($snapshot->id))->handle($mockBackupTask);
 
     $snapshot->refresh();
     expect($snapshot->job->status)->toBe(BackupJobStatus::Failed)

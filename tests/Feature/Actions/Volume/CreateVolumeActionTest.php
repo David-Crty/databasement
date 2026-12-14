@@ -23,3 +23,13 @@ test('it creates the volume in the organization with its secrets encrypted', fun
         ->and(Crypt::decryptString($volume->config['password']))->toBe('hunter2')
         ->and($volume->maxStorageBytes())->toBe(1_000_000);
 });
+
+test('it encrypts the secrets of each volume type', function (VolumeType $type, array $config) {
+    $volume = CreateVolumeAction::run(Organization::factory()->create(), $type, 'Storage', $config);
+
+    expect($volume->getDecryptedConfig())->toBe($config);
+
+    foreach ($type->sensitiveFields() as $field) {
+        expect($volume->config[$field])->not->toBe($config[$field]);
+    }
+})->with('volume types');

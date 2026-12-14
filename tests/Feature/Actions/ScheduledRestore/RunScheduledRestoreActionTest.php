@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Restore\DispatchRestoreAction;
 use App\Actions\Restore\TriggerRestoreAction;
 use App\Actions\ScheduledRestore\RunScheduledRestoreAction;
 use App\Jobs\ProcessRestoreJob;
@@ -84,4 +85,14 @@ test('a rejected restore is recorded as the reason the run was skipped', functio
     expect($scheduledRestore->fresh())
         ->last_skip_reason->toBe('The target server runs through a remote agent, which cannot read snapshots stored on a local volume.')
         ->last_executed_at->not->toBeNull();
+});
+
+test('a restore that cannot be handed over is kept, so its failure stays visible', function () {
+    $scheduledRestore = createScheduledRestore();
+    Snapshot::factory()->forServer($scheduledRestore->sourceServer)->create(['database_name' => 'app']);
+    DispatchRestoreAction::shouldRun()->andThrow(new RuntimeException('No agent payload.'));
+
+    expect(fn () => RunScheduledRestoreAction::run($scheduledRestore))->toThrow(RuntimeException::class);
+
+    expect(Restore::where('scheduled_restore_id', $scheduledRestore->id)->count())->toBe(1);
 });

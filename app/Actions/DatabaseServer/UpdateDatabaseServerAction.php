@@ -3,6 +3,7 @@
 namespace App\Actions\DatabaseServer;
 
 use App\Actions\Backup\SyncBackupConfigurationsAction;
+use App\Exceptions\Backup\EncryptionException;
 use App\Models\DatabaseServer;
 use App\Models\DatabaseServerSshConfig;
 use App\Support\DatabaseServerExtraConfig;
@@ -38,6 +39,16 @@ class UpdateDatabaseServerAction
             unset($attributes['password']);
         }
 
+        // An SRV connection resolves its port from DNS: the stored one stays.
+        if (array_key_exists('port', $attributes) && $attributes['port'] === null) {
+            unset($attributes['port']);
+        }
+
+        // A stored password the APP_KEY can no longer decrypt is of no use to keep.
+        if (! array_key_exists('password', $attributes) && ! $this->storedPasswordIsReadable($server)) {
+            $attributes['password'] = null;
+        }
+
         return DB::transaction(function () use ($server, $attributes, $backups, $sshConfig, $notificationChannelIds): DatabaseServer {
             if ($sshConfig !== null) {
                 $attributes['ssh_config_id'] = $this->saveSshConfig($server, $sshConfig);
@@ -57,6 +68,17 @@ class UpdateDatabaseServerAction
 
             return $server;
         });
+    }
+
+    private function storedPasswordIsReadable(DatabaseServer $server): bool
+    {
+        try {
+            $server->getDecryptedPassword();
+
+            return true;
+        } catch (EncryptionException) {
+            return false;
+        }
     }
 
     /**

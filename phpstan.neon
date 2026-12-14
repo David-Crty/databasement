@@ -50,7 +50,7 @@ parameters:
         # exact call sites so the same mistakes elsewhere still surface.
         -
             message: '#Builder<Silber\\Bouncer\\Database\\Role>::where\(\) expects .*, ''name'' given\.#'
-            path: app/Livewire/Configuration/Roles.php
+            path: app/Http/Requests/Web/Configuration/CreateRoleRequest.php
             count: 1
         -
             message: '#Builder<Silber\\Bouncer\\Database\\Role>::where\(\) expects .*, ''name'' given\.#'

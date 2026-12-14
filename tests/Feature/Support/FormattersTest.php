@@ -150,23 +150,19 @@ test('resolveDatePlaceholders replaces each placeholder globally', function () {
 });
 
 test('resolveDatePlaceholders defaults to the current date when none is provided', function () {
-    \Carbon\Carbon::setTestNow(\Carbon\Carbon::create(2026, 7, 8));
+    $this->travelTo(\Carbon\Carbon::create(2026, 7, 8));
 
     expect(Formatters::resolveDatePlaceholders('archive/{year}/{month}/{day}'))
         ->toBe('archive/2026/07/08');
-
-    \Carbon\Carbon::setTestNow();
 });
 
 test('resolveDatePlaceholders uses display timezone for "now"', function () {
     config(['app.display_timezone' => 'Asia/Tokyo']);
     // 2026-07-07 23:00 UTC = 2026-07-08 08:00 Tokyo — day boundary differs.
-    \Carbon\Carbon::setTestNow(\Carbon\Carbon::create(2026, 7, 7, 23, 0, 0, 'UTC'));
+    $this->travelTo(\Carbon\Carbon::create(2026, 7, 7, 23, 0, 0, 'UTC'));
 
     expect(Formatters::resolveDatePlaceholders('archive/{year}/{month}/{day}'))
         ->toBe('archive/2026/07/08');
-
-    \Carbon\Carbon::setTestNow();
 });
 
 test('sortColumn falls back when the requested column is not whitelisted', function (?string $requested, string $expected) {

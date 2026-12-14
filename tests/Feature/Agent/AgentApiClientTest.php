@@ -13,7 +13,7 @@ beforeEach(function () {
 
 describe('heartbeat', function () {
     test('sends POST to heartbeat endpoint with token', function () {
-        Http::fake();
+        Http::fake(['http://server.test/api/v1/agent/heartbeat' => Http::response()]);
 
         $this->client->heartbeat();
 
@@ -26,7 +26,7 @@ describe('heartbeat', function () {
 
     test('sends the version and commit headers', function (?string $version, string $expected) {
         config(['app.version' => $version, 'app.commit_hash' => 'a1b2c3d4e5']);
-        Http::fake();
+        Http::fake(['http://server.test/api/v1/agent/heartbeat' => Http::response()]);
 
         $this->client->heartbeat();
 
@@ -104,7 +104,7 @@ describe('claimJob', function () {
 
 describe('jobHeartbeat', function () {
     test('sends logs with heartbeat', function () {
-        Http::fake();
+        Http::fake(['http://server.test/api/v1/agent/jobs/job-1/heartbeat' => Http::response()]);
         $logs = [
             ['timestamp' => '2026-01-01T00:00:00+00:00', 'type' => 'log', 'level' => 'info', 'message' => 'Dump done'],
         ];
@@ -137,7 +137,7 @@ describe('jobHeartbeat', function () {
 
 describe('ack', function () {
     test('sends the result fields flat alongside the logs', function () {
-        Http::fake();
+        Http::fake(['http://server.test/api/v1/agent/jobs/job-1/ack' => Http::response()]);
         $logs = [['timestamp' => '2026-01-01T00:00:00+00:00', 'type' => 'log', 'level' => 'success', 'message' => 'Done']];
 
         $volumeResults = [['volume_id' => 'vol-1', 'volume_name' => 'Local', 'status' => SnapshotFileStatus::Completed->value, 'error' => null, 'storage_warning' => null, 'quota_exceeded' => false]];
@@ -163,7 +163,7 @@ describe('ack', function () {
 
 describe('fail', function () {
     test('sends error message and logs to fail endpoint', function () {
-        Http::fake();
+        Http::fake(['http://server.test/api/v1/agent/jobs/job-1/fail' => Http::response()]);
         $logs = [['timestamp' => '2026-01-01T00:00:00+00:00', 'type' => 'log', 'level' => 'error', 'message' => 'Failed']];
 
         $this->client->fail('job-1', 'Connection refused', $logs);
@@ -176,7 +176,7 @@ describe('fail', function () {
     });
 
     test('truncates long error messages', function () {
-        Http::fake();
+        Http::fake(['http://server.test/api/v1/agent/jobs/job-1/fail' => Http::response()]);
         $longMessage = str_repeat('x', 20000);
 
         $this->client->fail('job-1', $longMessage);

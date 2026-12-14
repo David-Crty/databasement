@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Models\User;
+
 /**
  * The curated, code-defined catalogue of abilities surfaced in the role
  * management UI as per-role toggles. Admins never free-type ability names;
@@ -98,6 +100,16 @@ enum Ability: string
     public static function names(): array
     {
         return array_map(fn (self $ability) => $ability->value, self::cases());
+    }
+
+    /**
+     * The catalogue abilities a user holds in the current organization.
+     *
+     * @return list<string>
+     */
+    public static function heldBy(User $user): array
+    {
+        return array_values(array_filter(self::names(), fn (string $ability) => $user->can($ability)));
     }
 
     /**

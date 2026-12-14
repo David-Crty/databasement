@@ -41,8 +41,6 @@ readonly class SafePath implements ValidationRule
         // Reject absolute paths if not allowed
         if (! $this->allowAbsolute && $this->isAbsolutePath($value)) {
             $fail(__('The :attribute must be a relative path.'));
-
-            return;
         }
     }
 

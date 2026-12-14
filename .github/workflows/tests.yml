@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  backend:
     runs-on: ubuntu-latest
     container:
       image: davidcrty/databasement-php:latest
@@ -124,14 +124,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: /tmp/composer-cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
+        env:
+          COMPOSER_CACHE_DIR: /tmp/composer-cache
 
       - name: Generate Application Key
         run: php artisan key:generate
 
       - name: Run Pint
-        run: vendor/bin/pint
+        run: vendor/bin/pint --test
 
       - name: Migrate database
         run: php artisan migrate --force
@@ -156,5 +165,64 @@ jobs:
           path: |
             coverage.xml
             junit.xml
+          retention-days: 1
+          if-no-files-found: ignore
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/composer-cache
+          key: composer-frontend-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-frontend-
+
+      # The PHP image is Alpine without Node, so it runs as a one-off container
+      # instead of the job container. The web edge tests that export the page
+      # fixtures use in-memory SQLite and need none of the backend's services.
+      - name: Generate route helpers and page fixtures
+        run: |
+          mkdir -p "$RUNNER_TEMP/composer-cache"
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e EXPORT_PAGE_FIXTURES=1 \
+            -e COMPOSER_CACHE_DIR=/composer-cache -v "$RUNNER_TEMP/composer-cache:/composer-cache" \
+            -v "$PWD:/app" -w /app davidcrty/databasement-php:latest sh -ec '
+              composer install --no-interaction --prefer-dist --optimize-autoloader
+              php artisan key:generate
+              php artisan wayfinder:generate --with-form
+              php artisan test --parallel tests/Feature/Web
+            '
+
+      - name: ESLint and Prettier
+        run: npm run lint
+
+      - name: TypeScript
+        run: npm run types
+
+      - name: Vitest
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
+        env:
+          SKIP_WAYFINDER: "1"
+
+      - name: Upload front-end coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-reports-js
+          path: coverage/js/lcov.info
           retention-days: 1
           if-no-files-found: ignore
