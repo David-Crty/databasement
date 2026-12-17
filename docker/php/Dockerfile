@@ -8,13 +8,13 @@ FROM mysql:26.7 AS mysqlclient
 # x64 zip (no arm64 build), so for multi-arch we install the framework-dependent
 # dotnet tool, which runs on the .NET runtime present in the final image. The Alpine
 # SDK produces a musl apphost matching the final stage. Bump the version to update.
-FROM mcr.microsoft.com/dotnet/sdk:8.0-alpine AS sqlpackage
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS sqlpackage
 ARG SQLPACKAGE_VERSION=170.6.60
 RUN dotnet tool install --tool-path /opt/sqlpackage microsoft.sqlpackage --version "${SQLPACKAGE_VERSION}"
 
 # Pinned to the PHP patch so a PHP bump is a deliberate change. Upstream only publishes new PHP patches
 # for the latest FrankenPHP minor, so the minor has to move along with them.
-FROM dunglas/frankenphp:1.14-php8.5.13-alpine
+FROM dunglas/frankenphp:1.14-php8.5.14-alpine
 
 RUN install-php-extensions \
     ctype \
@@ -49,7 +49,7 @@ COPY --from=composer/composer:latest-bin /composer /usr/bin/composer
 RUN apk upgrade --no-cache \
     && apk add --no-cache git \
         mariadb-client mariadb-connector-c \
-        postgresql16-client postgresql18-client \
+        postgresql18-client \
         supervisor \
         gzip zstd 7zip \
         tzdata \
@@ -68,15 +68,16 @@ RUN apk upgrade --no-cache \
         procps-ng \
         ncurses-libs
 
-# PostgreSQL 19 client, run only against PostgreSQL 19 servers (the 18 client
-# stays on PATH). Alpine stable does not package it yet; edge/community is listed
-# so the build keeps working once it leaves edge/testing. Move it into the list
-# above once the base image's Alpine release carries it.
-RUN apk add --no-cache \
-        --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community \
-        --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing \
-        postgresql19-client \
-    && /usr/libexec/postgresql19/pg_dump --version
+# Installed after the 18 client so that one stays the default on PATH. The 16
+# client is run against servers older than 17 and is no longer packaged in
+# Alpine 3.25, so it comes from the 3.24 repository.
+RUN apk add --no-cache postgresql19-client \
+    && apk add --no-cache \
+        --repository=https://dl-cdn.alpinelinux.org/alpine/v3.24/community \
+        postgresql16-client \
+    && /usr/libexec/postgresql16/pg_dump --version \
+    && /usr/libexec/postgresql19/pg_dump --version \
+    && pg_dump --version | grep -q ' 18\.'
 
 # Install MongoDB tools — only mongodump + mongorestore, the binaries the app
 # uses. From MongoDB's official archive (newer than Alpine's edge package); the
@@ -97,14 +98,12 @@ RUN case "${TARGETARCH}" in \
     && chmod +x /usr/local/bin/mongodump /usr/local/bin/mongorestore \
     && rm -rf /tmp/mtools.tgz /tmp/mongodb-database-tools-*
 
-# Install .NET 8 runtime — required by the framework-dependent sqlpackage tool
-# (base Microsoft.NETCore.App only; no ASP.NET Core needed). Pulled from
-# edge/community because Alpine stable repos lag behind the .NET LTS Microsoft
-# supports for musl.
-RUN apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community dotnet8-runtime
+# Install .NET 10 runtime — required by the framework-dependent sqlpackage tool
+# (base Microsoft.NETCore.App only; no ASP.NET Core needed).
+RUN apk add --no-cache dotnet10-runtime
 
 # sqlpackage (Microsoft SQL Server export tool) — the framework-dependent dotnet
-# tool built in the sqlpackage stage above. Runs on the .NET 8 runtime installed
+# tool built in the sqlpackage stage above. Runs on the .NET 10 runtime installed
 # above and works on both amd64 and arm64. Bump SQLPACKAGE_VERSION in that stage.
 COPY --from=sqlpackage /opt/sqlpackage /opt/sqlpackage
 RUN ln -s /opt/sqlpackage/sqlpackage /usr/local/bin/sqlpackage
