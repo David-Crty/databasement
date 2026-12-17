@@ -2,10 +2,6 @@
 
 > Version 1.10 changes how the queue worker starts. Only **Docker Compose** installations that run a separate `worker` service need to update their `docker-compose.yml`:
 
-# Migrate to 1.10
-
-Version 1.10 changes how the queue worker starts. Only **Docker Compose** installations that run a separate `worker` service need to update their `docker-compose.yml`:
-
 - **Single container** (`docker run` with `ENABLE_QUEUE_WORKER=true`): nothing to do.
 - **Helm**: chart 1.10 applies the change for you. If you set `worker.command` in your values, remove it: it is now ignored.
 

@@ -2,10 +2,6 @@
 
 > Databasement includes a built-in [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that lets AI assistants manage your database backups through natural language.
 
-# MCP Server
-
-Databasement includes a built-in [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that lets AI assistants manage your database backups through natural language.
-
 ## What is MCP?
 
 MCP is an open protocol that allows AI clients (Claude Code, Cursor, VS Code Copilot, etc.) to discover and call tools exposed by your application. Instead of clicking through the UI, you can say things like:
@@ -27,7 +23,7 @@ The MCP server wraps the same services that power the web UI and REST API, so be
 | **trigger-restore-tool** | Restore a snapshot to a target server. Drops and recreates the target database. | **Yes** |
 | **get-job-status-tool** | Check the status of a backup or restore job (pending, running, completed, failed, cancelled). | No |
 
-Tools run with the permissions of the token's user: triggering a backup needs the **run-backups** ability and a restore needs **operate-restores** (see [Permissions](./permissions.md)).
+Tools run with the permissions of the token's user: triggering a backup needs the **run-backups** ability and a restore needs **operate-restores** (see [Permissions](https://david-crty.github.io/databasement/user-guide/permissions.md)).
 
 ## Setup
 
@@ -41,8 +37,7 @@ Open **API Tokens** from the left menu and create a new token.
 
 In the examples below, replace `https://databasement.example.com` with your instance address and `YOUR_API_TOKEN` with the token from step 1.
 
-<Tabs groupId="mcp-client">
-<TabItem value="claude-code" label="Claude Code" default>
+**Claude Code**
 
 ```bash
 claude mcp add --transport http --scope user databasement https://databasement.example.com/mcp \
@@ -51,8 +46,7 @@ claude mcp add --transport http --scope user databasement https://databasement.e
 
 `--scope user` makes Databasement available in every project, since your backups are not tied to any one codebase.
 
-</TabItem>
-<TabItem value="cursor" label="Cursor">
+**Cursor**
 
 ```json title="~/.cursor/mcp.json"
 {
@@ -67,8 +61,7 @@ claude mcp add --transport http --scope user databasement https://databasement.e
 }
 ```
 
-</TabItem>
-<TabItem value="vscode" label="VS Code">
+**VS Code**
 
 Run **MCP: Open User Configuration** from the Command Palette so the server is available in every workspace. VS Code prompts for the token once and stores it securely, so it never lands in the file:
 
@@ -96,8 +89,7 @@ Run **MCP: Open User Configuration** from the Command Palette so the server is a
 
 This applies to regular (extension host) chat sessions. VS Code does not forward servers that need interactive input to Agent Host sessions, so for those, configure Databasement in `~/.copilot/mcp-config.json` instead.
 
-</TabItem>
-<TabItem value="codex" label="Codex CLI">
+**Codex CLI**
 
 ```toml title="~/.codex/config.toml"
 [mcp_servers.databasement]
@@ -107,8 +99,7 @@ bearer_token_env_var = "DATABASEMENT_TOKEN"
 
 Export `DATABASEMENT_TOKEN` in the shell that starts Codex.
 
-</TabItem>
-<TabItem value="gemini" label="Gemini CLI">
+**Gemini CLI**
 
 ```json title="~/.gemini/settings.json"
 {
@@ -123,8 +114,7 @@ Export `DATABASEMENT_TOKEN` in the shell that starts Codex.
 }
 ```
 
-</TabItem>
-<TabItem value="other" label="Claude Desktop / other">
+**Claude Desktop / other**
 
 Clients that only support local (stdio) servers, or remote servers authenticated by OAuth only, such as Claude Desktop, can reach Databasement through [mcp-remote](https://www.npmjs.com/package/mcp-remote), a stdio-to-HTTP bridge that requires Node.js:
 
@@ -149,9 +139,6 @@ Clients that only support local (stdio) servers, or remote servers authenticated
 ```
 
 The header value goes through `env`, with no space after `Authorization:`, because some clients (Cursor, Claude Desktop on Windows) split arguments on spaces, which would break a header written as `Authorization: Bearer …`.
-
-</TabItem>
-</Tabs>
 
 ### 3. Choose an Organization
 

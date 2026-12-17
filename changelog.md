@@ -1,20 +1,14 @@
 # Changelog
 
 > All notable changes to Databasement are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-# Changelog
-
-All notable changes to Databasement are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+> [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
+> [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Each section covers one minor version; every entry is prefixed with the patch release
 that shipped it. Releases before 1.0.0 are only listed on
 [GitHub Releases](https://github.com/David-Crty/databasement/releases).
 
-## [1.12] - 2026-12-14 {#v1-12}
+## [1.12] - 2026-12-17 {#v1-12}
 
 ### Added
 
@@ -30,6 +24,10 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.12.1` A retried backup no longer leaves behind the copy its failed attempt uploaded, which verification reported as missing and which stayed on the volume after the snapshot was deleted. Deleting a snapshot whose copy is already gone from its volume now logs a warning ([#850](https://github.com/David-Crty/databasement/pull/850))
 - `1.12.0` Retention now also prunes failed and cancelled snapshots, so the copies that did upload when another volume failed no longer pile up. They expire with the days cutoff, or with the daily tier under GFS, and never take a keep slot. A failed upload also removes its partial file from the volume (agent-backed servers once their agent is updated). The first cleanup after upgrading prunes every old failed snapshot outside the window; partial files left by earlier versions must be removed by hand ([#845](https://github.com/David-Crty/databasement/pull/845))
 - `1.12.0` A form field's validation error disappears as soon as the field is edited, instead of staying until the next submit, and after a failed save the focus lands on the field the new error belongs to ([#840](https://github.com/David-Crty/databasement/pull/840))
+
+### Security
+
+- `1.12.2` The Docker image runs PHP 8.5.14, which fixes 15 CVEs, including shell escaping bypasses with legacy charsets (CVE-2026-128988, CVE-2026-150185), mysqlnd over-reads on server packets (CVE-2026-151083) and OPcache/JIT memory corruption (CVE-2026-150690, CVE-2026-150691). The image moves to Alpine 3.25 and sqlpackage now runs on .NET 10, as .NET 8 is end of life; the PostgreSQL 16 and 19 clients are still included ([#853](https://github.com/David-Crty/databasement/pull/853))
 
 ## [1.11] - 2026-11-30 {#v1-11}
 
@@ -423,7 +421,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.0.5` An empty `TRUSTED_PROXIES` value falls back to the default private network ranges instead of trusting no proxy at all, which broke fresh Kubernetes installs ([#184](https://github.com/David-Crty/databasement/pull/184))
 - `1.0.2` SQLite backups no longer miss recent writes on databases in WAL mode: the SQLite client's online backup is used instead of copying the file, remote SQLite over SFTP also fetches the `-wal` and `-shm` companion files (flagged best-effort when present), and a missing source file fails the backup instead of producing an empty one ([#174](https://github.com/David-Crty/databasement/pull/174))
 
-[1.12]: https://github.com/David-Crty/databasement/compare/v1.11.0...v1.12.1
+[1.12]: https://github.com/David-Crty/databasement/compare/v1.11.0...v1.12.2
 [1.11]: https://github.com/David-Crty/databasement/compare/v1.10.12...v1.11.0
 [1.10]: https://github.com/David-Crty/databasement/compare/v1.9.3...v1.10.12
 [1.9]: https://github.com/David-Crty/databasement/compare/v1.8.4...v1.9.3

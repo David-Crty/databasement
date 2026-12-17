@@ -2,10 +2,6 @@
 
 > This guide covers setting up a local development environment for contributing to Databasement.
 
-# Development Guide
-
-This guide covers setting up a local development environment for contributing to Databasement.
-
 ## Requirements
 
 - PHP 8.4+

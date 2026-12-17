@@ -2,10 +2,6 @@
 
 > Database servers are the source of your backups. Databasement can connect to and backup MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, and Redis/Valkey servers.
 
-# Database Servers
-
-Database servers are the source of your backups. Databasement can connect to and backup MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, and Redis/Valkey servers.
-
 ## Supported Versions
 
 Databasement uses standard CLI tools to perform backup and restore operations. The table below shows which database engine versions are supported, based on the CLI tools shipped in the Docker image.
@@ -210,7 +206,7 @@ SQLite has no server to connect to, so Databasement reads the database file itse
 | Database paths | One or more absolute paths to SQLite database files, on the host running the backup or, with the SSH tunnel enabled, on the remote server |
 
 :::tip Consistent backups of SQLite files on another machine
-Run a [remote agent](./agents.md) on the machine that holds the databases and register the server on that agent with the SSH tunnel disabled. The agent then takes the `sqlite3 .backup` snapshot locally, with no SFTP race. Mount the directory containing the databases into the agent container read-write (SQLite writes the `-shm` file even when only reading a WAL database), and enter the paths as they appear inside the container.
+Run a [remote agent](https://david-crty.github.io/databasement/user-guide/agents.md) on the machine that holds the databases and register the server on that agent with the SSH tunnel disabled. The agent then takes the `sqlite3 .backup` snapshot locally, with no SFTP race. Mount the directory containing the databases into the agent container read-write (SQLite writes the `-shm` file even when only reading a WAL database), and enter the paths as they appear inside the container.
 :::
 
 :::note
@@ -390,4 +386,4 @@ Ensure your firewall allows connections:
 
 Connect to databases that aren't directly reachable from Databasement — in private networks, behind a bastion/jump host, or on a remote Docker host whose database ports aren't exposed. Databasement opens the tunnel before each backup/restore and closes it afterward, with credentials encrypted at rest.
 
-See [SSH Tunnel](./ssh-tunnel.md) for configuration and for backing up databases on a remote host.
+See [SSH Tunnel](https://david-crty.github.io/databasement/user-guide/ssh-tunnel.md) for configuration and for backing up databases on a remote host.

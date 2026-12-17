@@ -2,20 +2,16 @@
 
 > This guide installs Databasement directly on Ubuntu, without Docker: Nginx and PHP-FPM serve the app, and two systemd services run the queue worker and the scheduler.
 
-# Native Ubuntu Installation
-
-This guide installs Databasement directly on Ubuntu, without Docker: Nginx and PHP-FPM serve the app, and two systemd services run the queue worker and the scheduler.
-
 It is split in two. The [core installation](#core-installation) is required and gets the web app running. The [database client tools](#database-client-tools) and [optional features](#optional-features) only need to be installed for the engines and storage types you actually use.
 
 :::tip
-The [Docker image](./docker.md) ships every client tool for every supported engine and is the simplest way to run Databasement. A native install is worth it when Docker is not available, or when you only back up one or two engines.
+The [Docker image](https://david-crty.github.io/databasement/self-hosting/docker.md) ships every client tool for every supported engine and is the simplest way to run Databasement. A native install is worth it when Docker is not available, or when you only back up one or two engines.
 :::
 
 ## Prerequisites
 
 - Ubuntu 24.04 LTS or 22.04 LTS, and a regular user account with sudo access (the commands below are run as that user, not as root)
-- A [supported application database](./intro.md#supported-application-database-versions) for Databasement itself: SQLite (simplest), MySQL, MariaDB or PostgreSQL
+- A [supported application database](https://david-crty.github.io/databasement/self-hosting/intro.md#supported-application-database-versions) for Databasement itself: SQLite (simplest), MySQL, MariaDB or PostgreSQL
 
 ## Core installation
 
@@ -207,7 +203,7 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-To serve HTTPS, add a certificate (for example with `certbot --nginx`). If Databasement sits behind another reverse proxy instead, see [Reverse Proxy / Trusted Proxies](./configuration/application.md#reverse-proxy--trusted-proxies).
+To serve HTTPS, add a certificate (for example with `certbot --nginx`). If Databasement sits behind another reverse proxy instead, see [Reverse Proxy / Trusted Proxies](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#reverse-proxy--trusted-proxies).
 
 ### Configure the queue worker
 
@@ -386,11 +382,11 @@ sudo systemctl restart php8.5-fpm databasement-queue
 
 | Feature | Install |
 |---|---|
-| [SMB volumes](../user-guide/volumes.md) | `sudo apt install -y php8.5-smbclient` |
-| [SSH tunnels](../user-guide/ssh-tunnel.md) | `sudo apt install -y openssh-client sshpass` |
+| [SMB volumes](https://david-crty.github.io/databasement/user-guide/volumes.md) | `sudo apt install -y php8.5-smbclient` |
+| [SSH tunnels](https://david-crty.github.io/databasement/user-guide/ssh-tunnel.md) | `sudo apt install -y openssh-client sshpass` |
 | S3, Azure Blob, SFTP and FTP volumes | Nothing: built into the core installation |
 
-[Hook scripts](./configuration/backup.md#hook-scripts) run on this host, so any command they call (`jq`, `rclone`, `aws`, ...) must be installed here too.
+[Hook scripts](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md#hook-scripts) run on this host, so any command they call (`jq`, `rclone`, `aws`, ...) must be installed here too.
 
 ## Troubleshooting
 
@@ -419,11 +415,11 @@ sudo -u www-data php artisan migrate:status
 sudo -u www-data php artisan config:show database
 ```
 
-For debug mode and other options, see the [Configuration troubleshooting](./configuration/application.md#troubleshooting) section.
+For debug mode and other options, see the [Configuration troubleshooting](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#troubleshooting) section.
 
 ## Updating Databasement
 
-Check the [GitHub Releases](https://github.com/David-Crty/databasement/releases) page and the [changelog](../changelog.md) for the new version, then:
+Check the [GitHub Releases](https://github.com/David-Crty/databasement/releases) page and the [changelog](https://david-crty.github.io/databasement/changelog.md) for the new version, then:
 
 ```bash
 cd /var/www/databasement

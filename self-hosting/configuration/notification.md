@@ -2,10 +2,6 @@
 
 > Notification settings (enable/disable, channels, recipients) can be configured directly from the **Configuration** page in the web UI.
 
-# Notification
-
-Notification settings (enable/disable, channels, recipients) can be configured directly from the **Configuration** page in the web UI.
-
 This page covers additional setup guides for each channel.
 
 ## Email {#email}

@@ -2,10 +2,6 @@
 
 > Databasement provides a REST API for managing database servers, backups, snapshots, and storage volumes programmatically.
 
-# REST API
-
-Databasement provides a REST API for managing database servers, backups, snapshots, and storage volumes programmatically.
-
 ## Authentication
 
 All API requests require a Bearer token. Create one from **API Tokens** in the left menu.

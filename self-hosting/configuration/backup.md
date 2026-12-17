@@ -2,10 +2,6 @@
 
 > Backup settings (compression, schedules, timeouts, etc.) can be configured directly from the **Configuration** page in the web UI.
 
-# Backup
-
-Backup settings (compression, schedules, timeouts, etc.) can be configured directly from the **Configuration** page in the web UI.
-
 This page covers additional setup that requires environment variables.
 
 ## Encrypted Backups
@@ -23,7 +19,7 @@ echo "base64:$(openssl rand -base64 32)"
 ```
 
 :::warning
-If you change the encryption key, you will not be able to restore backups that were encrypted with the previous key. Keep your encryption key safe and backed up separately. When `BACKUP_ENCRYPTION_KEY` is unset this includes rotating `APP_KEY`: see [Rotating the Application Key](./application.md#rotating-the-application-key).
+If you change the encryption key, you will not be able to restore backups that were encrypted with the previous key. Keep your encryption key safe and backed up separately. When `BACKUP_ENCRYPTION_KEY` is unset this includes rotating `APP_KEY`: see [Rotating the Application Key](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#rotating-the-application-key).
 :::
 
 ### Decrypting a Backup Manually
@@ -52,7 +48,7 @@ Typical uses: send a custom notification, trigger an off-site sync, ping a healt
 - **stdout/stderr stream into the job log**, so you can inspect output from the snapshot/restore detail view.
 - A non-zero exit code is logged as a **warning** but does **not** fail the backup or restore.
 
-The post-backup script runs wherever the backup runs — the server/queue worker, or the **agent** in [agent mode](../intro) (the script is sent inside the job's work order). Restores are never delegated to agents, so the post-restore script only runs on the server/queue worker.
+The post-backup script runs wherever the backup runs — the server/queue worker, or the **agent** in [agent mode](https://david-crty.github.io/databasement/self-hosting/intro.md) (the script is sent inside the job's work order). Restores are never delegated to agents, so the post-restore script only runs on the server/queue worker.
 
 :::warning
 Scripts run with the same privileges as the worker process and can only be edited by administrators. Treat them like any other server-side automation.
@@ -132,7 +128,7 @@ You can find a server's ID in its detail page.
 
 Databasement supports AWS S3 and S3-compatible storage (MinIO, DigitalOcean Spaces, etc.) for backup volumes.
 
-All S3 settings (region, credentials, endpoints) are configured **per-volume** in the web UI when creating or editing an S3 volume. See the [Volumes user guide](../../user-guide/volumes#s3-storage) for field descriptions.
+All S3 settings (region, credentials, endpoints) are configured **per-volume** in the web UI when creating or editing an S3 volume. See the [Volumes user guide](https://david-crty.github.io/databasement/user-guide/volumes.md#s3-storage) for field descriptions.
 
 ### S3 IAM Permissions
 

@@ -2,10 +2,6 @@
 
 > Databasement allows you to create on-demand backups of your databases. Backups are processed asynchronously, so you can continue using the application while they run.
 
-# Backups
-
-Databasement allows you to create on-demand backups of your databases. Backups are processed asynchronously, so you can continue using the application while they run.
-
 ## How Backups Work
 
 When you create a backup, Databasement:

@@ -2,14 +2,10 @@
 
 > This guide will help you deploy Databasement using Docker Compose. This method is ideal when you want to run Databasement alongside its own dedicated database container.
 
-# Docker Compose
-
-This guide will help you deploy Databasement using Docker Compose. This method is ideal when you want to run Databasement alongside its own dedicated database container.
-
 ## Prerequisites
 
 - [Docker](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/)
-- A [supported application database](intro#supported-application-database-versions) (SQLite, MySQL, MariaDB, or PostgreSQL)
+- A [supported application database](https://david-crty.github.io/databasement/self-hosting/intro.md#supported-application-database-versions) (SQLite, MySQL, MariaDB, or PostgreSQL)
 
 ## Quick Start
 
@@ -73,7 +69,7 @@ DB_PASSWORD=your-secure-password
 ```
 
 :::tip S3 Storage
-To store backups in AWS S3 or S3-compatible storage (MinIO, DigitalOcean Spaces, etc.), see the [S3 Storage Configuration](./configuration/backup#s3-storage) section.
+To store backups in AWS S3 or S3-compatible storage (MinIO, DigitalOcean Spaces, etc.), see the [S3 Storage Configuration](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md#s3-storage) section.
 :::
 
 ### 4. Create docker-compose.yml
@@ -230,7 +226,7 @@ services:
 ```
 
 :::tip Pin a version
-See [Versioning](versioning) for available tags.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available tags.
 :::
 
 :::tip
@@ -327,9 +323,9 @@ docker compose pull
 docker compose up -d
 ```
 
-See [Versioning](versioning) for available versions.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available versions.
 
-Upgrading from 1.9 or earlier? The `worker` service changed in 1.10, see [Migrate to 1.10](./migrate-to-1-10.md).
+Upgrading from 1.9 or earlier? The `worker` service changed in 1.10, see [Migrate to 1.10](https://david-crty.github.io/databasement/self-hosting/migrate-to-1-10.md).
 
 ## Troubleshooting
 
@@ -369,7 +365,7 @@ docker compose logs -f worker
 
 **Cause:** Before 1.10, the `worker` service ran as root, so the backups it wrote are owned by root and the app cannot delete them.
 
-**Solution:** See [Migrate to 1.10](./migrate-to-1-10.md#files-written-by-an-older-worker).
+**Solution:** See [Migrate to 1.10](https://david-crty.github.io/databasement/self-hosting/migrate-to-1-10.md#files-written-by-an-older-worker).
 
 ### Database tables are empty after startup
 
@@ -384,6 +380,6 @@ You should see: `All migrations have been run!`
 
 ### More troubleshooting
 
-For additional troubleshooting options including debug mode, trusted proxy configuration, and artisan commands, see the [Configuration Troubleshooting](./configuration/application#troubleshooting) section.
+For additional troubleshooting options including debug mode, trusted proxy configuration, and artisan commands, see the [Configuration Troubleshooting](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#troubleshooting) section.
 
-See also [Docker Networking](../user-guide/database-servers#docker-networking) if you're having issues connecting to your database server.
+See also [Docker Networking](https://david-crty.github.io/databasement/user-guide/database-servers.md#docker-networking) if you're having issues connecting to your database server.

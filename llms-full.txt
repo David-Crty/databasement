@@ -1,34 +1,35 @@
 # Databasement Documentation
 
 > Simple and powerful database backup management — self-hosting and user documentation for Databasement.
+> 
+> Version: 1.12.2
 
 This file contains all documentation content in a single document following the llmstxt.org standard.
 
 ## Introduction
 
-
 Welcome to the **Self-Hosting** section of the **Databasement documentation**!
 
 Databasement is a web application for managing database server backups. It allows you to register database servers (MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, Redis/Valkey), test connections, schedule automated backups, and restore snapshots to any registered server.
 
-## Getting Started
+### Getting Started
 
 We provide guides to deploy Databasement using:
 
-- [**Docker**](./docker.md) - Single container deployment, the quickest way to get started
-- [**Docker Compose**](./docker-compose.md) - Multi-container setup with a dedicated database container (recommended for production)
-- [**Kubernetes + Helm**](./kubernetes-helm.md) - For Kubernetes clusters
-- [**Native Ubuntu**](./native-ubuntu.md) - Traditional installation without Docker
+- [**Docker**](https://david-crty.github.io/databasement/self-hosting/docker.md) - Single container deployment, the quickest way to get started
+- [**Docker Compose**](https://david-crty.github.io/databasement/self-hosting/docker-compose.md) - Multi-container setup with a dedicated database container (recommended for production)
+- [**Kubernetes + Helm**](https://david-crty.github.io/databasement/self-hosting/kubernetes-helm.md) - For Kubernetes clusters
+- [**Native Ubuntu**](https://david-crty.github.io/databasement/self-hosting/native-ubuntu.md) - Traditional installation without Docker
 
-See [Versioning](./versioning.md) for available Docker image tags and Helm chart versions.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available Docker image tags and Helm chart versions.
 
-## Requirements
+### Requirements
 
 The only external requirement is a database for the application itself:
 - **SQLite** (simplest, built into the container)
 - **MySQL/MariaDB** or **PostgreSQL** (recommended for production)
 
-### Supported Application Database Versions
+#### Supported Application Database Versions
 
 | Engine     | Minimum Version | Recommended |
 |------------|-----------------|-------------|
@@ -37,9 +38,9 @@ The only external requirement is a database for the application itself:
 | MariaDB    | 10.3+           | 11.x        |
 | PostgreSQL | 10.0+           | 16+         |
 
-These are the databases Databasement uses to store its own configuration, users, and backup metadata – not the databases you back up (see [Supported Versions](../user-guide/database-servers.md#supported-versions) for that).
+These are the databases Databasement uses to store its own configuration, users, and backup metadata – not the databases you back up (see [Supported Versions](https://david-crty.github.io/databasement/user-guide/database-servers.md#supported-versions) for that).
 
-## Quick Start
+### Quick Start
 
 The fastest way to try Databasement:
 
@@ -57,10 +58,10 @@ docker run -d \
 Then open http://localhost:2226 in your browser and create your first admin account.
 
 :::note
-This quick start uses SQLite for the application database. For production deployments, see the [Docker Compose guide](./docker-compose.md) for recommended configurations.
+This quick start uses SQLite for the application database. For production deployments, see the [Docker Compose guide](https://david-crty.github.io/databasement/self-hosting/docker-compose.md) for recommended configurations.
 :::
 
-## Support
+### Support
 
 If you encounter issues with self-hosting, please open an issue on [GitHub](https://github.com/David-Crty/databasement/issues).
 
@@ -68,23 +69,22 @@ If you encounter issues with self-hosting, please open an issue on [GitHub](http
 
 ## Docker Compose
 
-
 This guide will help you deploy Databasement using Docker Compose. This method is ideal when you want to run Databasement alongside its own dedicated database container.
 
-## Prerequisites
+### Prerequisites
 
 - [Docker](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/)
-- A [supported application database](intro#supported-application-database-versions) (SQLite, MySQL, MariaDB, or PostgreSQL)
+- A [supported application database](https://david-crty.github.io/databasement/self-hosting/intro.md#supported-application-database-versions) (SQLite, MySQL, MariaDB, or PostgreSQL)
 
-## Quick Start
+### Quick Start
 
-### 1. Create Project Directory
+#### 1. Create Project Directory
 
 ```bash
 mkdir databasement && cd databasement
 ```
 
-### 2. Generate Application Key
+#### 2. Generate Application Key
 
 ```bash
 docker run --rm davidcrty/databasement:1 php artisan key:generate --show
@@ -92,11 +92,11 @@ docker run --rm davidcrty/databasement:1 php artisan key:generate --show
 
 Save this key for the next step.
 
-### 3. Create Environment File
+#### 3. Create Environment File
 
 Create a `.env` file with your configuration. This file is shared between the `app` and `worker` services to ensure consistent settings.
 
-#### SQLite
+##### SQLite
 
 ```bash title=".env"
 APP_URL=http://localhost:2226
@@ -107,7 +107,7 @@ DB_CONNECTION=sqlite
 DB_DATABASE=/data/database.sqlite
 ```
 
-#### MySQL
+##### MySQL
 
 ```bash title=".env"
 APP_URL=http://localhost:2226
@@ -122,7 +122,7 @@ DB_USERNAME=databasement
 DB_PASSWORD=your-secure-password
 ```
 
-#### PostgreSQL
+##### PostgreSQL
 
 ```bash title=".env"
 APP_URL=http://localhost:2226
@@ -138,12 +138,12 @@ DB_PASSWORD=your-secure-password
 ```
 
 :::tip S3 Storage
-To store backups in AWS S3 or S3-compatible storage (MinIO, DigitalOcean Spaces, etc.), see the [S3 Storage Configuration](./configuration/backup#s3-storage) section.
+To store backups in AWS S3 or S3-compatible storage (MinIO, DigitalOcean Spaces, etc.), see the [S3 Storage Configuration](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md#s3-storage) section.
 :::
 
-### 4. Create docker-compose.yml
+#### 4. Create docker-compose.yml
 
-#### SQLite
+##### SQLite
 
 ```yaml title="docker-compose.yml"
 services:
@@ -179,7 +179,7 @@ services:
         condition: service_healthy
 ```
 
-#### MySQL
+##### MySQL
 
 ```yaml title="docker-compose.yml"
 services:
@@ -237,7 +237,7 @@ services:
       retries: 5
 ```
 
-#### PostgreSQL
+##### PostgreSQL
 
 ```yaml title="docker-compose.yml"
 services:
@@ -295,7 +295,7 @@ services:
 ```
 
 :::tip Pin a version
-See [Versioning](versioning) for available tags.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available tags.
 :::
 
 :::tip
@@ -306,13 +306,13 @@ Remember to restart both the `app` and `worker` services whenever you change the
 The `worker` service runs the Laravel queue worker as a separate container. This provides better stability and allows independent restarts without affecting the web application. The worker processes backup and restore jobs from the queue.
 :::
 
-### 5. Start the Services
+#### 5. Start the Services
 
 ```bash
 docker compose up -d
 ```
 
-### 6. Verify the Setup
+#### 6. Verify the Setup
 
 Wait for all services to be healthy, then verify the application is running:
 
@@ -324,7 +324,7 @@ docker compose ps
 curl http://localhost:2226/health
 ```
 
-### 7. Access the Application
+#### 7. Access the Application
 
 Open http://localhost:2226 in your browser.
 
@@ -337,7 +337,7 @@ The image listens on port `2226`. Because it also inherits ports from its Franke
 explicitly with `traefik.http.services.<name>.loadbalancer.server.port=2226` so it routes to the right one.
 :::
 
-## Custom User ID (PUID/PGID)
+### Custom User ID (PUID/PGID)
 
 By default, the application runs as PUID/PGID `1000`. You can customize this using the `PUID` and `PGID` environment variables:
 
@@ -362,7 +362,7 @@ services:
 Find your user's PUID/PGID with `id username`. The container will automatically set the correct permissions on `/data` for the specified PUID/PGID.
 :::
 
-### Rootless Containers
+#### Rootless Containers
 
 For rootless Docker or Podman environments, use the `user` directive. When using this method, the container runs entirely as the specified user and skips the automatic permission fix:
 
@@ -383,7 +383,7 @@ services:
 When using `user`, you must manually set `/data` directory volume permissions before starting the container since the automatic permission fix requires root: `sudo chown 1010:1010 /path/to/databasement/data`
 :::
 
-## Updating
+### Updating
 
 Update the image tag in your `docker-compose.yml`, then pull and recreate. Migrations run automatically on startup.
 
@@ -392,13 +392,13 @@ docker compose pull
 docker compose up -d
 ```
 
-See [Versioning](versioning) for available versions.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available versions.
 
-Upgrading from 1.9 or earlier? The `worker` service changed in 1.10, see [Migrate to 1.10](./migrate-to-1-10.md).
+Upgrading from 1.9 or earlier? The `worker` service changed in 1.10, see [Migrate to 1.10](https://david-crty.github.io/databasement/self-hosting/migrate-to-1-10.md).
 
-## Troubleshooting
+### Troubleshooting
 
-### Database connection errors
+#### Database connection errors
 ```
 SQLSTATE[HY000] [2002] No such file or directory
 # or 
@@ -412,7 +412,7 @@ SQLSTATE[HY000] [2002] Connection refused
 2. Verify `DB_PORT` matches your database (MySQL: `3306`, PostgreSQL: `5432`)
 3. Ensure `DB_HOST` matches your Docker Compose service name exactly (e.g. `mysql` or `postgres`)
 
-### Container keeps restarting
+#### Container keeps restarting
 
 **Cause:** Application error during startup.
 
@@ -422,7 +422,7 @@ docker compose logs -f app
 docker compose logs -f worker
 ```
 
-### Permission denied on /data
+#### Permission denied on /data
 
 **Cause:** The container user doesn't have write access to the mounted volume.
 
@@ -430,13 +430,13 @@ docker compose logs -f worker
 1. Set `PUID`/`PGID` to match your host user (see [Custom User ID](#custom-user-id-puidpgid))
 2. Or fix permissions manually: `sudo chown -R 1000:1000 ./data` (replace `1000` with your PUID/PGID)
 
-### Snapshots cannot be deleted ("Unable to delete file")
+#### Snapshots cannot be deleted ("Unable to delete file")
 
 **Cause:** Before 1.10, the `worker` service ran as root, so the backups it wrote are owned by root and the app cannot delete them.
 
-**Solution:** See [Migrate to 1.10](./migrate-to-1-10.md#files-written-by-an-older-worker).
+**Solution:** See [Migrate to 1.10](https://david-crty.github.io/databasement/self-hosting/migrate-to-1-10.md#files-written-by-an-older-worker).
 
-### Database tables are empty after startup
+#### Database tables are empty after startup
 
 **Cause:** This is expected on first run. Migrations run automatically when the app starts.
 
@@ -447,39 +447,38 @@ docker compose logs app | grep -i migration
 
 You should see: `All migrations have been run!`
 
-### More troubleshooting
+#### More troubleshooting
 
-For additional troubleshooting options including debug mode, trusted proxy configuration, and artisan commands, see the [Configuration Troubleshooting](./configuration/application#troubleshooting) section.
+For additional troubleshooting options including debug mode, trusted proxy configuration, and artisan commands, see the [Configuration Troubleshooting](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#troubleshooting) section.
 
-See also [Docker Networking](../user-guide/database-servers#docker-networking) if you're having issues connecting to your database server.
+See also [Docker Networking](https://david-crty.github.io/databasement/user-guide/database-servers.md#docker-networking) if you're having issues connecting to your database server.
 
 ---
 
 ## Docker
 
-
 This guide will help you deploy Databasement using Docker. This is the simplest deployment method, using a single container that includes everything you need.
 
-## Prerequisites
+### Prerequisites
 
 - [Docker](https://docs.docker.com/engine/install/) installed on your system
-- A [supported application database](intro#supported-application-database-versions) (SQLite, MySQL, MariaDB, or PostgreSQL)
+- A [supported application database](https://david-crty.github.io/databasement/self-hosting/intro.md#supported-application-database-versions) (SQLite, MySQL, MariaDB, or PostgreSQL)
 
-## Quick Start (SQLite)
+### Quick Start (SQLite)
 
-### 1. Create Project Directory
+#### 1. Create Project Directory
 
 ```bash
 mkdir databasement && cd databasement
 ```
 
-### 2. Generate Application Key
+#### 2. Generate Application Key
 
 ```bash
 APP_KEY=$(docker run --rm davidcrty/databasement:1 php artisan key:generate --show)
 ```
 
-### 3. Create Environment File
+#### 3. Create Environment File
 
 Create a `.env` file with your configuration:
 
@@ -495,7 +494,7 @@ DB_DATABASE=/data/database.sqlite
 ENABLE_QUEUE_WORKER=true
 ```
 
-### 4. Run the Container
+#### 4. Run the Container
 
 ```bash
 docker run -d \
@@ -513,10 +512,10 @@ The `ENABLE_QUEUE_WORKER=true` environment variable enables the background queue
 Access the application at http://localhost:2226
 
 :::tip Pin a version
-See [Versioning](versioning) for available tags.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available tags.
 :::
 
-## Custom User ID (PUID/PGID)
+### Custom User ID (PUID/PGID)
 
 By default, the application runs as PUID/PGID `1000`. You can customize this by adding `PUID` and `PGID` to your `.env` file:
 
@@ -529,7 +528,7 @@ PGID=1001
 Find your user's PUID/PGID with `id username`. The container will automatically set the correct permissions on `/data` for the specified PUID/PGID.
 :::
 
-### Rootless Containers
+#### Rootless Containers
 
 For rootless Docker or Podman environments, use the `--user` flag. When using this method, the container runs entirely as the specified user and skips the automatic permission fix:
 
@@ -548,7 +547,7 @@ docker run -d \
 When using `--user`, you must manually set `/data` directory volume permissions before starting the container since the automatic permission fix requires root: `sudo chown 499:499 /path/to/databasement/data`
 :::
 
-## Updating
+### Updating
 
 Pull the new image and recreate the container. Migrations run automatically on startup.
 
@@ -563,35 +562,34 @@ docker run -d \
   davidcrty/databasement:1
 ```
 
-See [Versioning](versioning) for available versions.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available versions.
 
-## Troubleshooting
+### Troubleshooting
 
-If you encounter issues, see the [Docker Compose Troubleshooting](./docker-compose#troubleshooting) section for common problems and solutions.
+If you encounter issues, see the [Docker Compose Troubleshooting](https://david-crty.github.io/databasement/self-hosting/docker-compose.md#troubleshooting) section for common problems and solutions.
 
-For additional troubleshooting options including debug mode and configuration issues, see the [Configuration Troubleshooting](./configuration/application#troubleshooting) section.
+For additional troubleshooting options including debug mode and configuration issues, see the [Configuration Troubleshooting](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#troubleshooting) section.
 
-See also [Docker Networking](../user-guide/database-servers#docker-networking) if you're having issues connecting to your database server.
+See also [Docker Networking](https://david-crty.github.io/databasement/user-guide/database-servers.md#docker-networking) if you're having issues connecting to your database server.
 
 ---
 
 ## Kubernetes + Helm
 
-
 This guide will help you deploy Databasement on Kubernetes using Helm.
 
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/databasement)](https://artifacthub.io/packages/search?repo=databasement)
 
-## Installation
+### Installation
 
-### 1. Add the Helm Repository
+#### 1. Add the Helm Repository
 
 ```bash
 helm repo add databasement https://david-crty.github.io/databasement
 helm repo update
 ```
 
-### 2. Generate an Application Key
+#### 2. Generate an Application Key
 
 Before deploying, generate an application encryption key:
 
@@ -601,9 +599,9 @@ docker run --rm davidcrty/databasement:1 php artisan key:generate --show
 
 Copy the output (e.g., `base64:abc123...`) for use in your values file.
 
-### 3. Create a Values File
+#### 3. Create a Values File
 
-#### Minimal Configuration (SQLite)
+##### Minimal Configuration (SQLite)
 
 For simple deployments using SQLite:
 
@@ -623,9 +621,9 @@ ingress:
   #   cert-manager.io/cluster-issuer: letsencrypt-prod
 ```
 
-#### Production Configuration (External Database)
+##### Production Configuration (External Database)
 
-For production, we recommend using MySQL or PostgreSQL instead of SQLite (see [supported versions](intro#supported-application-database-versions)):
+For production, we recommend using MySQL or PostgreSQL instead of SQLite (see [supported versions](https://david-crty.github.io/databasement/self-hosting/intro.md#supported-application-database-versions)):
 
 ```yaml title="values.yaml"
 # ... other app config
@@ -645,7 +643,7 @@ ingress:
   host: backup.yourdomain.com
 ```
 
-#### Using Existing Secrets
+##### Using Existing Secrets
 
 For sensitive values, you can reference existing Kubernetes secrets instead of storing them in your values file:
 
@@ -667,21 +665,21 @@ database:
       secretKey: "password"
 ```
 
-### 4. Install the Chart
+#### 4. Install the Chart
 
 ```bash
 helm upgrade --install databasement databasement/databasement -f values.yaml
 ```
 
-See [Versioning](versioning) for available chart versions. The chart version matches the application version.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available chart versions. The chart version matches the application version.
 
-## Configuration
+### Configuration
 
 For the full list of configurable parameters, see the [values.yaml](https://github.com/david-crty/databasement/blob/main/helm/databasement/values.yaml) file.
 
 For all available environment variables, see the [Configuration](./configuration) page.
 
-### Custom Environment Variables
+#### Custom Environment Variables
 
 Use `extraEnv` to pass additional environment variables:
 
@@ -693,10 +691,10 @@ extraEnv:
 ```
 
 :::tip S3 Storage
-To store backups in AWS S3 or S3-compatible storage (MinIO, DigitalOcean Spaces, etc.), see the [S3 Storage Configuration](./configuration/backup#s3-storage) section for all available options.
+To store backups in AWS S3 or S3-compatible storage (MinIO, DigitalOcean Spaces, etc.), see the [S3 Storage Configuration](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md#s3-storage) section for all available options.
 :::
 
-### Environment Variables from Secrets/ConfigMaps
+#### Environment Variables from Secrets/ConfigMaps
 
 Use `extraEnvFrom` to load environment variables from existing secrets or configmaps:
 
@@ -710,7 +708,7 @@ extraEnvFrom:
 
 This is useful for injecting credentials managed by external secret management tools (e.g., External Secrets Operator, Sealed Secrets).
 
-### Persistence
+#### Persistence
 
 By default, persistence is enabled with a 10Gi volume:
 
@@ -723,7 +721,7 @@ persistence:
     - ReadWriteOnce
 ```
 
-### Worker Configuration
+#### Worker Configuration
 
 The queue worker runs as a sidecar container by default. You can customize its resources:
 
@@ -751,9 +749,9 @@ worker:
 Separate worker deployment requires either ReadWriteMany storage or AWS S3 storage + an external database (MySQL/PostgreSQL).
 :::
 
-### Remote Agents
+#### Remote Agents
 
-The chart can also run [remote agents](../user-guide/agents.md), one Deployment per enabled entry under `agents`. Set `app.enabled: false` to deploy only the agents, for example in the cluster that hosts your databases:
+The chart can also run [remote agents](https://david-crty.github.io/databasement/user-guide/agents.md), one Deployment per enabled entry under `agents`. Set `app.enabled: false` to deploy only the agents, for example in the cluster that hosts your databases:
 
 ```yaml title="values.yaml"
 app:
@@ -779,7 +777,7 @@ agents:
 
 Agents do not inherit the top-level `extraEnv`, `extraEnvFrom`, `extraVolumeMounts` or `extraVolumes`, which configure the app and worker and often carry their credentials. Set them per agent instead.
 
-## Updating
+### Updating
 
 Update the `--version` flag and run the same install command. Migrations run automatically on startup.
 
@@ -788,33 +786,32 @@ helm repo update
 helm upgrade --install databasement databasement/databasement --version 1.0.1 -f values.yaml
 ```
 
-See [Versioning](versioning) for available versions.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available versions.
 
-## Troubleshooting
+### Troubleshooting
 
-For additional troubleshooting options including debug mode and configuration issues, see the [Configuration Troubleshooting](./configuration/application#troubleshooting) section.
+For additional troubleshooting options including debug mode and configuration issues, see the [Configuration Troubleshooting](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#troubleshooting) section.
 
 ---
 
 ## Native Ubuntu Installation
-
 
 This guide installs Databasement directly on Ubuntu, without Docker: Nginx and PHP-FPM serve the app, and two systemd services run the queue worker and the scheduler.
 
 It is split in two. The [core installation](#core-installation) is required and gets the web app running. The [database client tools](#database-client-tools) and [optional features](#optional-features) only need to be installed for the engines and storage types you actually use.
 
 :::tip
-The [Docker image](./docker.md) ships every client tool for every supported engine and is the simplest way to run Databasement. A native install is worth it when Docker is not available, or when you only back up one or two engines.
+The [Docker image](https://david-crty.github.io/databasement/self-hosting/docker.md) ships every client tool for every supported engine and is the simplest way to run Databasement. A native install is worth it when Docker is not available, or when you only back up one or two engines.
 :::
 
-## Prerequisites
+### Prerequisites
 
 - Ubuntu 24.04 LTS or 22.04 LTS, and a regular user account with sudo access (the commands below are run as that user, not as root)
-- A [supported application database](./intro.md#supported-application-database-versions) for Databasement itself: SQLite (simplest), MySQL, MariaDB or PostgreSQL
+- A [supported application database](https://david-crty.github.io/databasement/self-hosting/intro.md#supported-application-database-versions) for Databasement itself: SQLite (simplest), MySQL, MariaDB or PostgreSQL
 
-## Core installation
+### Core installation
 
-### Install PHP 8.5
+#### Install PHP 8.5
 
 Databasement requires PHP 8.5, which Ubuntu does not ship, so it comes from the `ondrej/php` PPA.
 
@@ -838,7 +835,7 @@ sudo apt install -y \
 
 All of these are required, even if you never use the matching engine: `composer install` refuses to run without `mongodb`, and `ftp`, `pcntl` and `opcache` are already built into the packages above.
 
-### Install system tools
+#### Install system tools
 
 ```bash
 sudo apt install -y git unzip curl gzip zstd p7zip-full nginx
@@ -846,7 +843,7 @@ sudo apt install -y git unzip curl gzip zstd p7zip-full nginx
 
 `gzip` and `zstd` compress backups, and `7z` (from `p7zip-full`) encrypts them when **Configuration → Backup → Compression** is set to encrypted.
 
-### Install Composer and Node.js
+#### Install Composer and Node.js
 
 Node.js is only needed to build the front-end assets.
 
@@ -858,7 +855,7 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 ```
 
-### Download Databasement
+#### Download Databasement
 
 The code belongs to your own account, with `www-data` (which runs PHP-FPM and the workers) as its group. Only creating the directory needs root: everything inside it runs as you, so Composer and npm never run their package scripts as root. The setgid bit (the `2` in `2775`) puts the files you clone into it in the `www-data` group, so you never need to be a member of that group or run `chgrp`:
 
@@ -895,7 +892,7 @@ npm ci
 npm run build
 ```
 
-### Configure the environment
+#### Configure the environment
 
 Create `/var/www/databasement/.env`:
 
@@ -932,7 +929,7 @@ DB_DATABASE=/var/www/databasement/database/database.sqlite
 
 For every other setting (timezone, logging, trusted proxies, SSO), see the [Configuration](./configuration/index.md) page. Settings such as the backup working directory, compression and S3 storage are managed in the web UI under **Configuration → Backup**.
 
-### Initialise the application
+#### Initialise the application
 
 `.env` holds secrets, so only you and `www-data` may read it. Generate the key as yourself, then run the commands that write to the database and caches as `www-data`, so every file the app later rewrites (logs, caches, the SQLite database) is one it owns:
 
@@ -952,7 +949,7 @@ sudo -u www-data php artisan optimize
 `APP_KEY` also encrypts the stored database credentials and, by default, encrypted backups. Keep a copy of it: without it, those backups cannot be restored.
 :::
 
-### Configure Nginx
+#### Configure Nginx
 
 ```bash
 sudo nano /etc/nginx/sites-available/databasement
@@ -1002,9 +999,9 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-To serve HTTPS, add a certificate (for example with `certbot --nginx`). If Databasement sits behind another reverse proxy instead, see [Reverse Proxy / Trusted Proxies](./configuration/application.md#reverse-proxy--trusted-proxies).
+To serve HTTPS, add a certificate (for example with `certbot --nginx`). If Databasement sits behind another reverse proxy instead, see [Reverse Proxy / Trusted Proxies](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#reverse-proxy--trusted-proxies).
 
-### Configure the queue worker
+#### Configure the queue worker
 
 The queue worker is **required**: it runs every backup and restore.
 
@@ -1029,7 +1026,7 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
-### Configure the scheduler
+#### Configure the scheduler
 
 The scheduler triggers scheduled backups, retention cleanup and the other periodic jobs.
 
@@ -1062,17 +1059,17 @@ sudo systemctl enable --now databasement-queue databasement-scheduler
 sudo systemctl status databasement-queue databasement-scheduler
 ```
 
-### First login
+#### First login
 
 1. Open `APP_URL` in your browser and create the first user account. It becomes the administrator.
 2. Install the [client tools](#database-client-tools) for the engines you back up.
 3. Add a database server, run **Test connection**, then trigger a first backup to check that the worker picks it up.
 
-## Database client tools
+### Database client tools
 
 Databasement runs each engine's own dump and restore tools. Install only the sections for the engines you back up: a server whose tool is missing fails its connection test or its backup.
 
-### MySQL and MariaDB
+#### MySQL and MariaDB
 
 ```bash
 sudo apt install -y mariadb-client
@@ -1083,7 +1080,7 @@ The MariaDB client (`mariadb-dump`, `mariadb`) handles both MariaDB and MySQL se
 - **MySQL servers on the year-based version scheme** (26.x and later): stored routines are left out of the backup, and the job log says so. MySQL 8.x and 9.x keep them.
 - **MariaDB servers older than 10.2** cannot be backed up.
 
-### PostgreSQL
+#### PostgreSQL
 
 `pg_dump` refuses to back up a server newer than itself, and Ubuntu's own `postgresql-client` is version 16 on 24.04 and 14 on 22.04. Install the current client from the PostgreSQL project's repository instead:
 
@@ -1095,13 +1092,13 @@ sudo apt install -y postgresql-client-19 postgresql-client-18 postgresql-client-
 
 Databasement runs the client whose version matches the server when it is installed (version 16 for PostgreSQL 16 and older), so a backup can be restored into a server of the same version, and falls back to the `pg_dump` on PATH otherwise (the Docker image does the same). Version 19 is needed for PostgreSQL 19 servers; 18 and 16 are optional if you have none older.
 
-### Redis and Valkey
+#### Redis and Valkey
 
 ```bash
 sudo apt install -y redis-tools
 ```
 
-### SQLite
+#### SQLite
 
 ```bash
 sudo apt install -y sqlite3
@@ -1109,7 +1106,7 @@ sudo apt install -y sqlite3
 
 Remote SQLite files are reached over SFTP, which needs nothing more.
 
-### MongoDB
+#### MongoDB
 
 Install `mongodump` and `mongorestore` from MongoDB's Database Tools package:
 
@@ -1122,7 +1119,7 @@ sudo apt install -y "./mongodb-database-tools-ubuntu${VERSION_ID//./}-${ARCH}-10
 
 Check the [MongoDB download page](https://www.mongodb.com/try/download/database-tools) for a newer version.
 
-### Microsoft SQL Server
+#### Microsoft SQL Server
 
 SQL Server needs Microsoft's ODBC driver and PHP extensions for connection tests, and `sqlpackage` for backups and restores:
 
@@ -1155,7 +1152,7 @@ sudo dotnet tool install microsoft.sqlpackage --tool-path /opt/sqlpackage
 sudo ln -sf /opt/sqlpackage/sqlpackage /usr/local/bin/sqlpackage
 ```
 
-### Firebird
+#### Firebird
 
 Databasement needs the Firebird 5 `gbak` and `isql`, which back up Firebird 3, 4 and 5 servers. Ubuntu only packages Firebird 3, so take the client from the official release:
 
@@ -1177,17 +1174,17 @@ After installing new tools or PHP extensions, restart PHP-FPM and the worker so 
 sudo systemctl restart php8.5-fpm databasement-queue
 ```
 
-## Optional features
+### Optional features
 
 | Feature | Install |
 |---|---|
-| [SMB volumes](../user-guide/volumes.md) | `sudo apt install -y php8.5-smbclient` |
-| [SSH tunnels](../user-guide/ssh-tunnel.md) | `sudo apt install -y openssh-client sshpass` |
+| [SMB volumes](https://david-crty.github.io/databasement/user-guide/volumes.md) | `sudo apt install -y php8.5-smbclient` |
+| [SSH tunnels](https://david-crty.github.io/databasement/user-guide/ssh-tunnel.md) | `sudo apt install -y openssh-client sshpass` |
 | S3, Azure Blob, SFTP and FTP volumes | Nothing: built into the core installation |
 
-[Hook scripts](./configuration/backup.md#hook-scripts) run on this host, so any command they call (`jq`, `rclone`, `aws`, ...) must be installed here too.
+[Hook scripts](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md#hook-scripts) run on this host, so any command they call (`jq`, `rclone`, `aws`, ...) must be installed here too.
 
-## Troubleshooting
+### Troubleshooting
 
 Logs:
 
@@ -1214,11 +1211,11 @@ sudo -u www-data php artisan migrate:status
 sudo -u www-data php artisan config:show database
 ```
 
-For debug mode and other options, see the [Configuration troubleshooting](./configuration/application.md#troubleshooting) section.
+For debug mode and other options, see the [Configuration troubleshooting](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#troubleshooting) section.
 
-## Updating Databasement
+### Updating Databasement
 
-Check the [GitHub Releases](https://github.com/David-Crty/databasement/releases) page and the [changelog](../changelog.md) for the new version, then:
+Check the [GitHub Releases](https://github.com/David-Crty/databasement/releases) page and the [changelog](https://david-crty.github.io/databasement/changelog.md) for the new version, then:
 
 ```bash
 cd /var/www/databasement
@@ -1244,10 +1241,9 @@ sudo systemctl restart php8.5-fpm databasement-scheduler
 
 ## Application
 
-
 Core application settings including database, timezone, proxy configuration, and logging.
 
-## Application Settings
+### Application Settings
 
 | Variable                | Description                                      | Default                 |
 | ----------------------- | ------------------------------------------------ | ----------------------- |
@@ -1257,7 +1253,7 @@ Core application settings including database, timezone, proxy configuration, and
 | `APP_DISPLAY_TIMEZONE`  | Timezone for UI, backup filenames, and crons     | `UTC`                   |
 | `API_RATE_LIMIT`        | Max API requests per minute, per token           | `300`                   |
 
-### API Rate Limit
+#### API Rate Limit
 
 Requests to the standard `/api/v1/*` endpoints (not the agent daemon endpoints, see below) are capped at `API_RATE_LIMIT` per minute. The budget is keyed by API token where one is present, falling back to the authenticated user and then the client IP for the rare request that carries neither. Exceeding it returns `429 Too Many Requests`.
 
@@ -1271,7 +1267,7 @@ Set it to `0` to turn throttling off, for instance when a reverse proxy or API g
 
 Agent daemon endpoints (`/api/v1/agent/*`) are excluded from `API_RATE_LIMIT` entirely: agents poll on a fixed interval and have their own protection against repeated authentication failures.
 
-### Generating the Application Key
+#### Generating the Application Key
 
 The `APP_KEY` is required for encryption. Generate one with:
 
@@ -1281,7 +1277,7 @@ docker run --rm davidcrty/databasement:1 php artisan key:generate --show
 
 Copy the output (e.g., `base64:xxxx...`) and set it as `APP_KEY`.
 
-### Rotating the Application Key
+#### Rotating the Application Key
 
 `APP_KEY` encrypts every stored credential (database server and SSH passwords, SSH keys, volume and notification secrets, SSO tokens, two-factor secrets). Replacing it outright makes all of them unreadable, so rotate it in this order:
 
@@ -1293,7 +1289,7 @@ Copy the output (e.g., `base64:xxxx...`) and set it as `APP_KEY`.
    APP_PREVIOUS_KEYS=base64:old-key
    ```
 
-3. If `BACKUP_ENCRYPTION_KEY` is not set, set it to the **old** key. Encrypted backups use `APP_KEY` by default, and `APP_PREVIOUS_KEYS` does not apply to them, so without this step existing encrypted backups can no longer be restored. See [Encrypted Backups](./backup.md#encrypted-backups).
+3. If `BACKUP_ENCRYPTION_KEY` is not set, set it to the **old** key. Encrypted backups use `APP_KEY` by default, and `APP_PREVIOUS_KEYS` does not apply to them, so without this step existing encrypted backups can no longer be restored. See [Encrypted Backups](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md#encrypted-backups).
 4. Restart the application and the queue worker. Users are logged out once.
 5. Re-encrypt the stored values with the new key:
 
@@ -1316,7 +1312,7 @@ If backups were encrypted before rotating `APP_KEY`, keep the old key safe. To r
 If the old key leaked, set `BACKUP_ENCRYPTION_KEY` to a newly generated key so future backups use a safe key.
 :::
 
-### Timezone Configuration
+#### Timezone Configuration
 
 Set `APP_DISPLAY_TIMEZONE` to display dates, backup filenames, and schedule times in your local timezone. A cron like `0 2 * * *` will then fire at 02:00 in that zone.
 
@@ -1328,11 +1324,11 @@ See the [list of supported timezones](https://www.php.net/manual/en/timezones.ph
 
 Data is always stored in UTC internally. If you previously set `TZ`, it is migrated automatically — no action needed.
 
-## Database Configuration
+### Database Configuration
 
 Databasement needs a database to store its own data (users, servers, backup configurations).
 
-### SQLite (Simplest)
+#### SQLite (Simplest)
 
 ```bash
 DB_CONNECTION=sqlite
@@ -1343,7 +1339,7 @@ DB_DATABASE=/data/database.sqlite
 When using SQLite, make sure to mount a volume for `/data` to persist data.
 :::
 
-### MySQL / MariaDB
+#### MySQL / MariaDB
 
 Create a database and user for Databasement on your MySQL server:
 
@@ -1364,7 +1360,7 @@ DB_USERNAME=databasement
 DB_PASSWORD=your-secure-password
 ```
 
-### PostgreSQL
+#### PostgreSQL
 
 Create a database and user for Databasement on your PostgreSQL server:
 
@@ -1384,7 +1380,7 @@ DB_USERNAME=databasement
 DB_PASSWORD=your-secure-password
 ```
 
-## Reverse Proxy / Trusted Proxies
+### Reverse Proxy / Trusted Proxies
 
 When running behind a reverse proxy (nginx, Traefik, Kubernetes Ingress), configure trusted proxies so Laravel can
 correctly determine the client IP and protocol. See the [Troubleshooting section](#troubleshooting) if you have issues
@@ -1403,7 +1399,7 @@ with proxy configuration.
 Checks the [Troubleshooting section](#troubleshooting) for help with proxy configuration.
 :::
 
-## Analytics
+### Analytics
 
 Databasement sends no analytics. To track visits with your own tool, set `ANALYTICS_SNIPPET` to the HTML its
 setup page gives you: it is added as-is to the `<head>` of every page, and nothing is added when it is unset.
@@ -1425,9 +1421,9 @@ The snippet is trusted HTML and runs on every page, including for logged-in user
 provider you trust.
 :::
 
-## Private CA / Self-Signed Certificates
+### Private CA / Self-Signed Certificates
 
-Connections to OAuth providers, and from a [remote agent](../../user-guide/agents.md) to the Databasement server,
+Connections to OAuth providers, and from a [remote agent](https://david-crty.github.io/databasement/user-guide/agents.md) to the Databasement server,
 verify TLS certificates against the system CAs. When your identity provider or server uses a certificate signed by a
 private CA, point `TLS_CA_BUNDLE` to that CA in PEM format, mounted into the container (on the agents too).
 
@@ -1446,7 +1442,7 @@ need: append your CA to the system bundle if you also sign in with Google, GitHu
 `TLS_VERIFY=false` accepts any certificate, including one presented by an attacker on the network path. Prefer
 `TLS_CA_BUNDLE`, and keep `TLS_VERIFY=false` for testing.
 
-## Logging
+### Logging
 
 | Variable               | Description                                | Default                             |
 | ---------------------- | ------------------------------------------ | ----------------------------------- |
@@ -1464,7 +1460,7 @@ For one JSON object per entry (stack traces included), set the following. The He
 LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter
 ```
 
-## Complete Example
+### Complete Example
 
 Here's a complete `.env` file for a production deployment with MySQL:
 
@@ -1488,9 +1484,9 @@ LOG_CHANNEL=stdio
 LOG_LEVEL=warning
 ```
 
-## Troubleshooting
+### Troubleshooting
 
-### Enable Debug Mode
+#### Enable Debug Mode
 
 Enable debug mode to access detailed diagnostics:
 
@@ -1503,7 +1499,7 @@ Then visit `https://your-domain.com/health/debug` to view:
 - Request headers (including `X-Forwarded-For`, `X-Forwarded-Proto`)
 - Application configuration
 
-### Debugging Trusted Proxies
+#### Debugging Trusted Proxies
 
 If your application shows HTTP instead of HTTPS, or shows the wrong client IP:
 
@@ -1519,20 +1515,20 @@ If your application shows HTTP instead of HTTPS, or shows the wrong client IP:
 
 4. **Quick fix:** Set `TRUSTED_PROXIES=*` to trust all proxies
 
-### More troubleshooting
+#### More troubleshooting
 
-If you encounter issues, see the [Docker Compose Troubleshooting](../docker-compose#troubleshooting) section for common problems and solutions.
+If you encounter issues, see the [Docker Compose Troubleshooting](https://david-crty.github.io/databasement/self-hosting/docker-compose.md#troubleshooting) section for common problems and solutions.
 
-See also [Docker Networking](../../user-guide/database-servers#docker-networking) if you're having issues connecting to your database server.
+See also [Docker Networking](https://david-crty.github.io/databasement/user-guide/database-servers.md#docker-networking) if you're having issues connecting to your database server.
 
-### Run Artisan Commands
+#### Run Artisan Commands
 
 ```bash
 php artisan migrate:status # Check database migrations
 php artisan config:show database # View database configuration
 ```
 
-### Reset a User Password
+#### Reset a User Password
 
 If you lose access to an account and email delivery is not configured (so the **Forgot password?** link cannot send a reset email), reset the password directly from the container. Run this from the directory that holds your `docker-compose.yml`:
 
@@ -1542,7 +1538,7 @@ docker compose exec app php artisan user:reset-password you@example.com
 
 The command prompts for the new password (hidden input) and validates it against the app's password rules. Omit the email to be prompted for it as well.
 
-### Get Help
+#### Get Help
 
 - Check the logs: `docker compose logs app`
 - Report issues on [GitHub](https://github.com/david-crty/databasement/issues)
@@ -1551,12 +1547,11 @@ The command prompts for the new password (hidden input) and validates it against
 
 ## Backup
 
-
 Backup settings (compression, schedules, timeouts, etc.) can be configured directly from the **Configuration** page in the web UI.
 
 This page covers additional setup that requires environment variables.
 
-## Encrypted Backups
+### Encrypted Backups
 
 When using `encrypted` compression, backups are encrypted with AES-256 using 7-Zip. The encryption key defaults to `APP_KEY`, but you can set a dedicated key:
 
@@ -1571,10 +1566,10 @@ echo "base64:$(openssl rand -base64 32)"
 ```
 
 :::warning
-If you change the encryption key, you will not be able to restore backups that were encrypted with the previous key. Keep your encryption key safe and backed up separately. When `BACKUP_ENCRYPTION_KEY` is unset this includes rotating `APP_KEY`: see [Rotating the Application Key](./application.md#rotating-the-application-key).
+If you change the encryption key, you will not be able to restore backups that were encrypted with the previous key. Keep your encryption key safe and backed up separately. When `BACKUP_ENCRYPTION_KEY` is unset this includes rotating `APP_KEY`: see [Rotating the Application Key](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#rotating-the-application-key).
 :::
 
-### Decrypting a Backup Manually
+#### Decrypting a Backup Manually
 
 The 7-Zip password is not the key as written. When the key starts with `base64:`, Databasement decodes it and uses the hexadecimal form of the raw bytes as the password. A key without the `base64:` prefix is used as-is.
 
@@ -1589,7 +1584,7 @@ For a key without the `base64:` prefix, pass it directly instead: `7z x -p"$KEY"
 
 The archive headers are encrypted too, so a wrong password shows up as `Headers Error` or `Cannot open encrypted archive. Wrong password?` rather than a password prompt.
 
-## Hook Scripts
+### Hook Scripts
 
 Run a shell script after **every successful backup** and after **every successful restore**. Configure both from **Configuration → Backup → Hook Scripts** in the web UI — that screen also lists every variable available to each script.
 
@@ -1600,13 +1595,13 @@ Typical uses: send a custom notification, trigger an off-site sync, ping a healt
 - **stdout/stderr stream into the job log**, so you can inspect output from the snapshot/restore detail view.
 - A non-zero exit code is logged as a **warning** but does **not** fail the backup or restore.
 
-The post-backup script runs wherever the backup runs — the server/queue worker, or the **agent** in [agent mode](../intro) (the script is sent inside the job's work order). Restores are never delegated to agents, so the post-restore script only runs on the server/queue worker.
+The post-backup script runs wherever the backup runs — the server/queue worker, or the **agent** in [agent mode](https://david-crty.github.io/databasement/self-hosting/intro.md) (the script is sent inside the job's work order). Restores are never delegated to agents, so the post-restore script only runs on the server/queue worker.
 
 :::warning
 Scripts run with the same privileges as the worker process and can only be edited by administrators. Treat them like any other server-side automation.
 :::
 
-### Available binaries
+#### Available binaries
 
 Commands must exist on the host that runs the script. The **official Docker image** is Alpine-based and ships:
 
@@ -1622,7 +1617,7 @@ Commands must exist on the host that runs the script. The **official Docker imag
 `jq`, `python`, `aws`, and `rclone` are **not** in the official image — install them into a custom image (or your native/agent host) first.
 :::
 
-### Examples
+#### Examples
 
 Notify a webhook with the backup details:
 
@@ -1676,13 +1671,13 @@ curl -fsS -X POST https://example.com/hooks/restore \
 You can find a server's ID in its detail page.
 :::
 
-## S3 Storage
+### S3 Storage
 
 Databasement supports AWS S3 and S3-compatible storage (MinIO, DigitalOcean Spaces, etc.) for backup volumes.
 
-All S3 settings (region, credentials, endpoints) are configured **per-volume** in the web UI when creating or editing an S3 volume. See the [Volumes user guide](../../user-guide/volumes#s3-storage) for field descriptions.
+All S3 settings (region, credentials, endpoints) are configured **per-volume** in the web UI when creating or editing an S3 volume. See the [Volumes user guide](https://david-crty.github.io/databasement/user-guide/volumes.md#s3-storage) for field descriptions.
 
-### S3 IAM Permissions
+#### S3 IAM Permissions
 
 The AWS credentials used by each S3 volume need these permissions:
 
@@ -1707,7 +1702,7 @@ The AWS credentials used by each S3 volume need these permissions:
 }
 ```
 
-### Credentials
+#### Credentials
 
 You can provide explicit **Access Key ID** and **Secret Access Key** in the volume form. However, credentials are optional — when left blank, the AWS SDK uses its [default credential chain](https://docs.aws.amazon.com/sdk-for-php/v3/developer-guide/guide_credentials.html):
 
@@ -1717,7 +1712,7 @@ You can provide explicit **Access Key ID** and **Secret Access Key** in the volu
 
 This means deployments on AWS infrastructure can work without storing any credentials in the database.
 
-### S3-Compatible Storage (MinIO, etc.)
+#### S3-Compatible Storage (MinIO, etc.)
 
 For S3-compatible providers, set the **Custom Endpoint** and enable **Use Path-Style Endpoint** in the Advanced S3 Settings section of the volume form.
 
@@ -1725,7 +1720,7 @@ For S3-compatible providers, set the **Custom Endpoint** and enable **Use Path-S
 If your internal endpoint differs from the public URL (e.g., `http://minio:9000` vs `http://localhost:9000`), set the **Public Endpoint** field so presigned download URLs work correctly in your browser.
 :::
 
-### Migration from Environment Variables
+#### Migration from Environment Variables
 
 If you previously configured S3 via environment variables (`AWS_ACCESS_KEY_ID`, `AWS_REGION`, etc.), the migration automatically copies those values into each existing S3 volume's config. After upgrading, you can remove the AWS environment variables from your `.env` file.
 
@@ -1733,18 +1728,17 @@ If you previously configured S3 via environment variables (`AWS_ACCESS_KEY_ID`, 
 
 ## Notification
 
-
 Notification settings (enable/disable, channels, recipients) can be configured directly from the **Configuration** page in the web UI.
 
 This page covers additional setup guides for each channel.
 
-## Email {#email}
+### Email {#email}
 
 Databasement uses Laravel's mail system (Symfony Mailer). Configure your mail driver with these environment variables:
 
 ---
 
-### Basic SMTP configuration (STARTTLS – typical 587)
+#### Basic SMTP configuration (STARTTLS – typical 587)
 
 ```bash
 MAIL_MAILER=smtp
@@ -1761,7 +1755,7 @@ MAIL_FROM_NAME="Databasement"
 
 ---
 
-### SMTPS (implicit TLS – typical 465)
+#### SMTPS (implicit TLS – typical 465)
 
 ```bash
 MAIL_MAILER=smtp
@@ -1778,7 +1772,7 @@ MAIL_FROM_NAME="Databasement"
 
 ---
 
-### Unencrypted SMTP / no forced encryption (port 25)
+#### Unencrypted SMTP / no forced encryption (port 25)
 
 ```bash
 MAIL_MAILER=smtp
@@ -1798,7 +1792,7 @@ MAIL_URL=smtp://smtp.example.com:25?auto_tls=false
 
 ---
 
-### Using a DSN (advanced configuration)
+#### Using a DSN (advanced configuration)
 
 You may configure the full connection using `MAIL_URL`:
 
@@ -1820,13 +1814,13 @@ When `MAIL_URL` is defined, it overrides `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAM
 
 ---
 
-### Removed option
+#### Removed option
 
 `MAIL_ENCRYPTION` is no longer used.
 
 Encryption behavior is controlled exclusively by the DSN scheme (`smtp` or `smtps`) and optional DSN parameters.
 
-## Slack {#slack}
+### Slack {#slack}
 
 To receive failure notifications in Slack, you need to create an Incoming Webhook:
 
@@ -1838,7 +1832,7 @@ To receive failure notifications in Slack, you need to create an Incoming Webhoo
 6. Select the channel where you want notifications
 7. Copy the webhook URL and paste it in the Configuration page
 
-## Discord Webhook {#discord-webhook}
+### Discord Webhook {#discord-webhook}
 
 The simplest way to receive failure notifications in Discord — no bot required.
 
@@ -1851,11 +1845,11 @@ Paste the **Webhook URL** on the Configuration page (select the **Discord (Webho
 
 > **Tip:** If you just need notifications in a single channel, Discord Webhook is easier to set up than the bot-based integration below.
 
-## Discord Bot {#discord}
+### Discord Bot {#discord}
 
 To receive failure notifications in Discord via a bot, you need a bot token and a channel ID. This gives more flexibility (e.g., sending to multiple channels) but requires more setup.
 
-### Creating a Discord Bot
+#### Creating a Discord Bot
 
 1. Go to [Discord Developer Portal](https://discord.com/developers/applications)
 2. Click **New Application** and give it a name (e.g., "Databasement")
@@ -1866,7 +1860,7 @@ To receive failure notifications in Discord via a bot, you need a bot token and 
 7. Select bot permissions: `Send Messages`, `Embed Links`
 8. Copy the generated URL and open it to invite the bot to your server
 
-### Getting a Channel ID
+#### Getting a Channel ID
 
 1. Open Discord and go to **User Settings** > **Advanced**
 2. Enable **Developer Mode**
@@ -1875,17 +1869,17 @@ To receive failure notifications in Discord via a bot, you need a bot token and 
 
 Enter both the **Bot Token** and **Channel ID** on the Configuration page (select the **Discord (Bot)** channel).
 
-## Telegram {#telegram}
+### Telegram {#telegram}
 
 To receive failure notifications via Telegram, you need a bot token and a chat ID.
 
-### Creating a Telegram Bot
+#### Creating a Telegram Bot
 
 1. Open Telegram and search for **@BotFather**
 2. Send `/newbot` and follow the prompts to name your bot
 3. BotFather will give you a **Bot Token** — copy it
 
-### Getting a Chat ID
+#### Getting a Chat ID
 
 1. Add your bot to the group or start a direct chat with it
 2. Send a message to the bot
@@ -1894,7 +1888,7 @@ To receive failure notifications via Telegram, you need a bot token and a chat I
 
 Enter both the **Bot Token** and **Chat ID** on the Configuration page.
 
-### Sending to a Topic (optional)
+#### Sending to a Topic (optional)
 
 For forum-style groups that have **Topics** enabled, you can route notifications to a specific topic by setting the optional **Topic ID** field.
 
@@ -1905,7 +1899,7 @@ For forum-style groups that have **Topics** enabled, you can route notifications
 
 Leave **Topic ID** empty to send to the group's default (General) topic.
 
-## Pushover {#pushover}
+### Pushover {#pushover}
 
 [Pushover](https://pushover.net/) delivers push notifications to your phone and desktop.
 
@@ -1916,7 +1910,7 @@ Leave **Topic ID** empty to send to the group's default (General) topic.
 
 Enter both the **App Token** and **User Key** on the Configuration page.
 
-## Gotify {#gotify}
+### Gotify {#gotify}
 
 [Gotify](https://gotify.net/) is a self-hosted push notification server.
 
@@ -1926,7 +1920,7 @@ Enter both the **App Token** and **User Key** on the Configuration page.
 
 Enter your **Gotify Server URL** (e.g., `https://gotify.example.com`) and the **App Token** on the Configuration page.
 
-## PushPlus {#pushplus}
+### PushPlus {#pushplus}
 
 [PushPlus](https://www.pushplus.plus/) delivers notifications to WeChat and other channels, and is widely used in China.
 
@@ -1940,13 +1934,13 @@ Enter the **Token** on the Configuration page. Two fields are optional:
 
 PushPlus limits how often an account can send (5 requests per minute for real-name users), and test notifications count towards that limit.
 
-## Webhook {#webhook}
+### Webhook {#webhook}
 
 Send failure notifications as JSON payloads to any HTTP endpoint.
 
 Enter your **Webhook URL** on the Configuration page. Optionally, provide a **Webhook Secret** to authenticate requests via the `X-Webhook-Token` header.
 
-### Request Format
+#### Request Format
 
 Notifications are sent as `POST` requests with a JSON body:
 
@@ -1965,18 +1959,18 @@ Notifications are sent as `POST` requests with a JSON body:
 }
 ```
 
-### Headers
+#### Headers
 
 | Header | Description |
 |--------|-------------|
 | `Content-Type` | `application/json` |
 | `X-Webhook-Token` | The configured secret (only if a secret is configured) |
 
-### Tip: Using with Apprise
+#### Tip: Using with Apprise
 
 The webhook channel can be pointed at an [Apprise](https://github.com/caronc/apprise) API endpoint to relay notifications to 100+ services (Ntfy, Matrix, Mattermost, etc.). Set the Apprise stateless endpoint (e.g., `https://apprise.example.com/notify/`) as your Webhook URL.
 
-## What Gets Notified
+### What Gets Notified
 
 Notifications are sent only for **failures**:
 
@@ -1986,7 +1980,7 @@ Notifications are sent only for **failures**:
 
 Successful operations do not trigger notifications.
 
-## Notification Content
+### Notification Content
 
 Each notification includes:
 
@@ -2000,10 +1994,9 @@ Each notification includes:
 
 ## SSO
 
-
 Databasement supports OAuth authentication, allowing users to log in using external identity providers. This can be used alongside or instead of traditional password authentication.
 
-## Supported Providers
+### Supported Providers
 
 - **Google** - Google Workspace and personal accounts
 - **GitHub** - GitHub accounts
@@ -2014,11 +2007,11 @@ Databasement supports OAuth authentication, allowing users to log in using exter
 Laravel Socialite supports [many more providers](https://socialiteproviders.com/) including Facebook, Microsoft, Apple, Slack, and 100+ others. Feel free to submit a PR to add support for additional providers.
 :::
 
-## Configuration
+### Configuration
 
 OAuth is configured via environment variables. Each provider can be enabled independently.
 
-### Google
+#### Google
 
 1. Create OAuth credentials in [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
 2. Set authorized redirect URI to: `https://your-domain.com/oauth/google/callback`
@@ -2030,7 +2023,7 @@ OAUTH_GOOGLE_CLIENT_ID=your-client-id
 OAUTH_GOOGLE_CLIENT_SECRET=your-client-secret
 ```
 
-### GitHub
+#### GitHub
 
 1. Create an OAuth App in [GitHub Developer Settings](https://github.com/settings/developers)
 2. Set authorization callback URL to: `https://your-domain.com/oauth/github/callback`
@@ -2042,7 +2035,7 @@ OAUTH_GITHUB_CLIENT_ID=your-client-id
 OAUTH_GITHUB_CLIENT_SECRET=your-client-secret
 ```
 
-### GitLab
+#### GitLab
 
 1. Create an OAuth application in GitLab (Admin Area > Applications or User Settings > Applications)
 2. Set redirect URI to: `https://your-domain.com/oauth/gitlab/callback`
@@ -2055,7 +2048,7 @@ OAUTH_GITLAB_CLIENT_SECRET=your-secret
 OAUTH_GITLAB_HOST=https://gitlab.com  # Or your self-hosted GitLab URL
 ```
 
-### Generic OIDC (Keycloak, Authentik, etc.)
+#### Generic OIDC (Keycloak, Authentik, etc.)
 
 For any OpenID Connect compatible provider:
 
@@ -2071,9 +2064,9 @@ OAUTH_OIDC_BASE_URL=https://your-idp.com/realms/your-realm  # The OIDC base URL
 OAUTH_OIDC_LABEL=SSO  # Button label on login page
 ```
 
-If your identity provider uses a self-signed certificate or one from a private CA, see [Private CA / Self-Signed Certificates](./application.md#private-ca--self-signed-certificates).
+If your identity provider uses a self-signed certificate or one from a private CA, see [Private CA / Self-Signed Certificates](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#private-ca--self-signed-certificates).
 
-#### Keycloak Setup
+##### Keycloak Setup
 
 1. In Keycloak Admin Console, go to **Clients** and click **Create client**
 2. Configure the client:
@@ -2107,7 +2100,7 @@ OAUTH_OIDC_LABEL=Keycloak
 The issuer URL follows the pattern `https://your-keycloak-server/realms/your-realm-name`. You can find it in **Realm Settings** > **General** > **Endpoints** > **OpenID Endpoint Configuration**.
 :::
 
-#### Authentik Example
+##### Authentik Example
 
 ```env
 OAUTH_OIDC_ENABLED=true
@@ -2117,7 +2110,7 @@ OAUTH_OIDC_BASE_URL=https://authentik.example.com/application/o/databasement/
 OAUTH_OIDC_LABEL=Authentik
 ```
 
-## OAuth-Only Mode
+### OAuth-Only Mode
 
 To enforce OAuth/SSO as the only sign-in method, hide the password login form, and reject password authentication on the server:
 
@@ -2136,9 +2129,9 @@ When enabled:
 Make sure at least one OAuth provider is configured and working before enabling `OAUTH_ONLY_MODE` — otherwise no one will be able to sign in.
 :::
 
-## User Creation Settings
+### User Creation Settings
 
-### Auto-Create Users
+#### Auto-Create Users
 
 Whether a first OAuth login creates a Databasement user depends on the provider. Generic OIDC and self-hosted GitLab, whose accounts you control, follow `OAUTH_AUTO_CREATE_USERS`:
 
@@ -2158,7 +2151,7 @@ OAUTH_GITLAB_AUTO_CREATE_USERS=true  # Default: false on gitlab.com, OAUTH_AUTO_
 
 Only do this when access is restricted on the provider side (for example a Google Workspace app with an *Internal* consent screen), since every new account gets `OAUTH_DEFAULT_ROLE`.
 
-### Default Role
+#### Default Role
 
 New users created via OAuth are assigned this role:
 
@@ -2166,7 +2159,7 @@ New users created via OAuth are assigned this role:
 OAUTH_DEFAULT_ROLE=member  # Options: viewer, member, admin
 ```
 
-### Default Organization
+#### Default Organization
 
 By default, auto-created OAuth users join the default organization. To assign them to a different organization instead, set:
 
@@ -2174,9 +2167,9 @@ By default, auto-created OAuth users join the default organization. To assign th
 OAUTH_DEFAULT_ORGANIZATION_ID=01JA2B3C4D5E6F7G8H9J0KMNPQ  # Organization ULID
 ```
 
-You can find the organization ID in **Configuration > Organizations**. See the [Organizations guide](../../user-guide/organizations.md) for more details on multi-org setups.
+You can find the organization ID in **Configuration > Organizations**. See the [Organizations guide](https://david-crty.github.io/databasement/user-guide/organizations.md) for more details on multi-org setups.
 
-### Auto-Link by Email
+#### Auto-Link by Email
 
 When enabled (default), OAuth logins are automatically linked to existing users with matching email addresses:
 
@@ -2194,18 +2187,18 @@ OAUTH_OIDC_TRUST_EMAIL_WITHOUT_VERIFIED_CLAIM=true  # Default: false
 
 Only set it when users cannot choose or change their own email address on the provider. Users already linked keep signing in either way, since returning logins are matched on the provider's user ID, not the email.
 
-## OIDC Group-Based Role Mapping
+### OIDC Group-Based Role Mapping
 
 When using a Generic OIDC provider (Keycloak, Authentik, Dex, etc.), you can map IdP groups to Databasement roles automatically. This lets you control who can access Databasement and what role they get — all from your identity provider.
 
-### How It Works
+#### How It Works
 
 1. Your IdP includes a `groups` claim in the OIDC token (e.g., `["devops", "databasement-admins"]`)
 2. Databasement checks the user's groups against your configured mappings
 3. The user gets the highest-priority matching role: **admin > member > viewer**
 4. Roles are synced on every login, so changes in the IdP take effect immediately
 
-### Configuration
+#### Configuration
 
 First, make sure your IdP sends groups in the token. Most IdPs require requesting the `groups` scope:
 
@@ -2223,7 +2216,7 @@ OAUTH_OIDC_ROLE_MAP_VIEWER=databasement-viewers,interns
 
 When at least one `ROLE_MAP` is set, mapping is active. Users whose groups don't match any mapping get the `OAUTH_DEFAULT_ROLE`.
 
-### Strict Mode
+#### Strict Mode
 
 To deny access to users without a matching group (instead of falling back to the default role):
 
@@ -2233,7 +2226,7 @@ OAUTH_OIDC_ROLE_STRICT=true
 
 With strict mode, users who don't have any matching group are rejected at login — even returning users whose groups have been revoked in the IdP.
 
-### Custom Claim Name
+#### Custom Claim Name
 
 By default, Databasement reads the `groups` claim. If your IdP uses a different claim name (e.g., `roles` or `realm_access`):
 
@@ -2241,7 +2234,7 @@ By default, Databasement reads the `groups` claim. If your IdP uses a different 
 OAUTH_OIDC_ROLE_CLAIM=roles
 ```
 
-### Full Example (Keycloak)
+#### Full Example (Keycloak)
 
 ```env
 OAUTH_OIDC_ENABLED=true
@@ -2261,7 +2254,7 @@ OAUTH_OIDC_ROLE_STRICT=true
 In Keycloak, go to your client > **Client scopes** > **databasement-dedicated** > **Mappers** > **Add mapper** > **Group Membership**. Set the token claim name to `groups` and disable "Full group path" to get flat group names.
 :::
 
-### Environment Variables Reference
+#### Environment Variables Reference
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -2272,18 +2265,17 @@ In Keycloak, go to your client > **Client scopes** > **databasement-dedicated** 
 | `OAUTH_OIDC_ROLE_MAP_VIEWER` | *(empty)* | IdP groups that map to the **viewer** role (comma-separated) |
 | `OAUTH_OIDC_ROLE_STRICT` | `false` | Deny login when no group matches (instead of using default role) |
 
-For local development OAuth testing, see the [Development Guide](../../contributing/development.md#oauth--sso-testing).
+For local development OAuth testing, see the [Development Guide](https://david-crty.github.io/databasement/contributing/development.md#oauth--sso-testing).
 
 ---
 
 ## Versioning
 
-
 Databasement follows [semantic versioning](https://semver.org/). The Docker images, Helm chart, and application all share the same version number — version `1.0.1` means the same release everywhere.
 
-Every change is listed on the [Changelog](../changelog.md) page, which is also shown inside the application (linked from the sidebar and the update dialog). Available versions are listed on [GitHub Releases](https://github.com/David-Crty/databasement/releases).
+Every change is listed on the [Changelog](https://david-crty.github.io/databasement/changelog.md) page, which is also shown inside the application (linked from the sidebar and the update dialog). Available versions are listed on [GitHub Releases](https://github.com/David-Crty/databasement/releases).
 
-## Docker Image Tags
+### Docker Image Tags
 
 Docker images are available on [Docker Hub](https://hub.docker.com/r/davidcrty/databasement). When a new version is released (e.g., `1.0.1`), the following tags are published:
 
@@ -2296,11 +2288,11 @@ Use an exact version tag for production deployments. Use `latest` or a major/min
 
 There is also `davidcrty/databasement:edge`, rebuilt from every push to `main`. It contains unreleased changes and carries no version number, so use it to try something out, never in production.
 
-## Helm Chart
+### Helm Chart
 
 The Helm chart uses the same version as the application — installing chart version `1.0.1` deploys app version `1.0.1`.
 
-### Install
+#### Install
 
 ```bash
 helm repo add databasement https://david-crty.github.io/databasement
@@ -2308,14 +2300,14 @@ helm repo update
 helm install databasement databasement/databasement --version 1.0.1
 ```
 
-### Update
+#### Update
 
 ```bash
 helm repo update
 helm upgrade databasement databasement/databasement --version 1.0.1
 ```
 
-### Use as a dependency
+#### Use as a dependency
 
 In your `Chart.yaml`:
 
@@ -2328,23 +2320,22 @@ dependencies:
 
 Then run `helm dependency update`.
 
-For full Helm configuration options, see the [Kubernetes + Helm](./kubernetes-helm) guide.
+For full Helm configuration options, see the [Kubernetes + Helm](https://david-crty.github.io/databasement/self-hosting/kubernetes-helm.md) guide.
 
 ---
 
 ## Migrate to 1.10
-
 
 Version 1.10 changes how the queue worker starts. Only **Docker Compose** installations that run a separate `worker` service need to update their `docker-compose.yml`:
 
 - **Single container** (`docker run` with `ENABLE_QUEUE_WORKER=true`): nothing to do.
 - **Helm**: chart 1.10 applies the change for you. If you set `worker.command` in your values, remove it: it is now ignored.
 
-## Why
+### Why
 
 The old `command:` made the worker run as **root**, so the app could not delete the backups it wrote (`Unable to delete file`). From 1.10 the worker starts like the app, as the application user.
 
-## Update your docker-compose.yml
+### Update your docker-compose.yml
 
 In the `worker` service, remove the `command:` line and add the `environment:` block:
 
@@ -2373,11 +2364,11 @@ docker compose pull
 docker compose up -d
 ```
 
-## If you keep the old command
+### If you keep the old command
 
 A 1.10 image still recognises the old `command:` and starts the worker the new way, but it logs a warning on every start and **ignores the arguments** of that command. If you customised them (for example a different `--queue`), move to the environment variables above.
 
-## Files written by an older worker
+### Files written by an older worker
 
 Backup files the old worker wrote under `/data` are handed back to the application user automatically when the app container starts.
 
@@ -2393,7 +2384,6 @@ The same applies to SQLite databases you back up from a path outside `/data`: th
 
 ## Changelog
 
-
 All notable changes to Databasement are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -2402,37 +2392,41 @@ Each section covers one minor version; every entry is prefixed with the patch re
 that shipped it. Releases before 1.0.0 are only listed on
 [GitHub Releases](https://github.com/David-Crty/databasement/releases).
 
-## [1.12] - 2026-12-14 {#v1-12}
+### [1.12] - 2026-12-17 {#v1-12}
 
-### Added
+#### Added
 
 - `1.12.1` A failed backup upload is retried after 30 seconds, 2 minutes and 5 minutes from the archive already on disk, so a network or storage hiccup no longer means dumping the database again. If every attempt fails, the backup fails until its next scheduled run instead of being retried by the queue, which still retries dump failures. Agent-backed servers get this once their agent is updated ([#847](https://github.com/David-Crty/databasement/pull/847))
 - `1.12.1` The interface can be used in Brazilian Portuguese, picked as Português (Brasil) in Preferences ([#818](https://github.com/David-Crty/databasement/pull/818))
 
-### Changed
+#### Changed
 
 - `1.12.0` The web interface is rebuilt with Inertia, React and TypeScript in place of Livewire and Mary UI. Pages, URLs and translations stay the same and the look stays close, and the REST API's database server endpoints now also accept the optional `ssl_enabled`, `srv_enabled` and `connection_options` fields, like the form ([#817](https://github.com/David-Crty/databasement/pull/817))
 
-### Fixed
+#### Fixed
 
 - `1.12.1` A retried backup no longer leaves behind the copy its failed attempt uploaded, which verification reported as missing and which stayed on the volume after the snapshot was deleted. Deleting a snapshot whose copy is already gone from its volume now logs a warning ([#850](https://github.com/David-Crty/databasement/pull/850))
 - `1.12.0` Retention now also prunes failed and cancelled snapshots, so the copies that did upload when another volume failed no longer pile up. They expire with the days cutoff, or with the daily tier under GFS, and never take a keep slot. A failed upload also removes its partial file from the volume (agent-backed servers once their agent is updated). The first cleanup after upgrading prunes every old failed snapshot outside the window; partial files left by earlier versions must be removed by hand ([#845](https://github.com/David-Crty/databasement/pull/845))
 - `1.12.0` A form field's validation error disappears as soon as the field is edited, instead of staying until the next submit, and after a failed save the focus lands on the field the new error belongs to ([#840](https://github.com/David-Crty/databasement/pull/840))
 
-## [1.11] - 2026-11-30 {#v1-11}
+#### Security
 
-### Added
+- `1.12.2` The Docker image runs PHP 8.5.14, which fixes 15 CVEs, including shell escaping bypasses with legacy charsets (CVE-2026-128988, CVE-2026-150185), mysqlnd over-reads on server packets (CVE-2026-151083) and OPcache/JIT memory corruption (CVE-2026-150690, CVE-2026-150691). The image moves to Alpine 3.25 and sqlpackage now runs on .NET 10, as .NET 8 is end of life; the PostgreSQL 16 and 19 clients are still included ([#853](https://github.com/David-Crty/databasement/pull/853))
+
+### [1.11] - 2026-11-30 {#v1-11}
+
+#### Added
 
 - `1.11.0` PostgreSQL 19 servers can be backed up and restored: the image ships the PostgreSQL 19 client, and each server is handled by the client of its own major when one is installed ([#795](https://github.com/David-Crty/databasement/pull/795))
 - `1.11.0` The SSL toggle now applies to Redis servers, so endpoints that only accept TLS (ElastiCache, Redis Cloud, Upstash) can be tested and backed up. The connection is encrypted but the certificate is not verified, as with MySQL and PostgreSQL, and client certificates are not supported ([#796](https://github.com/David-Crty/databasement/pull/796), [#797](https://github.com/David-Crty/databasement/pull/797))
 
-### Security
+#### Security
 
 - `1.11.0` The Docker image picks up fixes for Snyk findings in the Symfony filesystem and http-foundation packages, the MongoDB tools (rebuilt with a patched Go toolchain), sqlpackage, FrankenPHP and the Alpine base packages ([#794](https://github.com/David-Crty/databasement/pull/794))
 
-## [1.10] - 2026-11-17 {#v1-10}
+### [1.10] - 2026-11-17 {#v1-10}
 
-### Added
+#### Added
 
 - `1.10.12` Google Drive can be used as a backup volume, with OAuth credentials (client ID, client secret and refresh token) and an optional target folder ([#761](https://github.com/David-Crty/databasement/pull/761))
 - `1.10.12` The credentials of a volume that holds snapshots can be updated, so a rotated key or a revoked Google Drive token no longer strands its snapshots. The location stays locked, and new credentials are only saved if a connection test with them succeeds ([#786](https://github.com/David-Crty/databasement/pull/786))
@@ -2449,15 +2443,15 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.10.1` API tokens can be limited to chosen abilities when created from Settings → API Tokens, and the token list shows each token's access. A scoped token can only do what its abilities cover, even for a super admin; existing tokens keep full access ([#526](https://github.com/David-Crty/databasement/pull/526))
 - `1.10.0` Snapshots of a server run through a remote agent can be deleted, by hand or through retention, when the app cannot reach their volume: the files it cannot delete are handed to the agent, and the snapshot shows as Deleting until the agent reports. Agents older than 1.10.0 are never handed these deletions, which fail after waiting the backup job timeout, so upgrade agents along with the server ([#695](https://github.com/David-Crty/databasement/pull/695))
 
-### Changed
+#### Changed
 
 - `1.10.0` Artisan commands no longer read the database while booting, so `php artisan key:generate --show` from the install docs returns at once where the database is unreachable, instead of after more than 100 seconds ([#697](https://github.com/David-Crty/databasement/pull/697))
 
-### Removed
+#### Removed
 
 - `1.10.6` The startup log and the Volumes page no longer warn about deprecated `AWS_*` variables when `AWS_REGION` or `AWS_DEFAULT_REGION` is set. On EKS with IRSA, Pod Identity or ECS, the platform injects them and S3 volumes without access keys rely on them, so the advice to remove them was wrong. The `BACKUP_*` warning on the Backup configuration page is gone too ([#714](https://github.com/David-Crty/databasement/pull/714))
 
-### Fixed
+#### Fixed
 
 - `1.10.12` GFS retention keeps the right snapshot for each month in its monthly tier when it runs at the end of a month, instead of skipping a shorter month, such as September on October 31, and deleting its snapshot ([#780](https://github.com/David-Crty/databasement/pull/780))
 - `1.10.12` A local SQLite restore keeps the existing database file's permissions instead of resetting them to 0640, so an application relying on group write access keeps it. A failed copy no longer leaves a partial new file behind ([#785](https://github.com/David-Crty/databasement/pull/785))
@@ -2485,7 +2479,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.10.0` A snapshot whose file could not be deleted from its volume is kept, with the error shown on the copy left, so deleting it again or the next retention run retries instead of leaving an untracked file behind. One failed deletion no longer stops retention from cleaning up the other snapshots ([#694](https://github.com/David-Crty/databasement/pull/694))
 - `1.10.0` Registering the first user creates the demo database server and backup again, instead of failing silently and leaving the new install empty ([#698](https://github.com/David-Crty/databasement/pull/698))
 
-### Security
+#### Security
 
 - `1.10.10` In the Docker image, supervisord, which runs as root, can no longer be controlled or reconfigured by the application user: its unused control socket is gone and its configuration ships root-owned and read-only in `/etc/supervisor` instead of the app-writable `/config`. The image can now also start with a read-only root filesystem ([#763](https://github.com/David-Crty/databasement/pull/763))
 - `1.10.9` With generic OIDC, a login is only linked by email to an existing user when the provider sends `email_verified: true`, so nobody can take over an account by registering its email address on the provider ([GHSA-mh6w-2cch-w8v8](https://github.com/David-Crty/databasement/security/advisories/GHSA-mh6w-2cch-w8v8)). A provider that sends no such claim, such as Microsoft Entra ID, gets an explanatory error instead: set `OAUTH_OIDC_TRUST_EMAIL_WITHOUT_VERIFIED_CLAIM=true` only if users cannot change their own email there. Linking no longer clears the user's password, and if OIDC was enabled, check the `oauth_identities` table for identities you do not recognise
@@ -2493,9 +2487,9 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.10.6` The Docker image ships PHP 8.5.12, which fixes CVE-2026-109618 and CVE-2026-109619. The base image moves from FrankenPHP 1.12 to 1.13, as upstream no longer rebuilds the 1.12 tags ([#716](https://github.com/David-Crty/databasement/pull/716))
 - `1.10.2` The social login library (`laravel/socialite`) is updated to 5.30.0, which fixes a token replay in its Facebook OIDC provider (CWE-294). Databasement only uses the generic OIDC provider, so it was not exploitable ([#707](https://github.com/David-Crty/databasement/pull/707))
 
-## [1.9] - 2026-10-11 {#v1-9}
+### [1.9] - 2026-10-11 {#v1-9}
 
-### Added
+#### Added
 
 - `1.9.1` Snapshots can be deleted in bulk from the Snapshots page, by selecting a page or every snapshot matching the current filters, and the API gains single and bulk delete endpoints. Bulk deletes run on the queue worker, and the list shows queued snapshots as Deleting until they are gone ([#686](https://github.com/David-Crty/databasement/pull/686))
 - `1.9.1` The Helm chart can run any number of remote agents under `agents.<name>`, alongside the server or on their own with `app.enabled: false`, and the agent token dialog shows the environment variables plus Docker Compose, Helm and Docker snippets pinned to the server's minor version. The chart's Service now routes web traffic only to app pods, never to worker pods ([#685](https://github.com/David-Crty/databasement/pull/685))
@@ -2506,11 +2500,11 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.9.0` Command output from jobs run by a remote agent shows live in the job logs, as it already did for jobs on the app's own queue ([#672](https://github.com/David-Crty/databasement/pull/672))
 - `1.9.0` A backup whose remote agent goes silent for 10 minutes while a dump runs is retried, instead of waiting out the whole job timeout, and an agent whose job was taken away stops its dump. The job logs show the last heartbeat of a running command and warn once it is two minutes old. Agents older than 1.9.0 keep the previous behaviour ([#671](https://github.com/David-Crty/databasement/pull/671))
 
-### Changed
+#### Changed
 
 - `1.9.2` Backups of MySQL, MariaDB, PostgreSQL, MongoDB, Redis/Valkey and Firebird stream the dump straight into the compressor, so only the archive lands on disk and large databases need about half the temporary space. SQLite and SQL Server keep writing the dump to a file first. Archives keep the same format, so restores and agents of any version are unaffected ([#689](https://github.com/David-Crty/databasement/pull/689))
 
-### Fixed
+#### Fixed
 
 - `1.9.3` Updating a database server through the API keeps every backup configuration whose `id` is sent back, instead of deleting it and creating a new one. An `id` belonging to another server is rejected and nothing is changed ([#692](https://github.com/David-Crty/databasement/pull/692))
 - `1.9.3` Snapshots left without a backup configuration by earlier API updates are linked back to their server's configuration when the server has exactly one, so retention applies to them again. Snapshots kept on purpose after removing a configuration from such a server are linked too, so the next cleanup may delete them ([#693](https://github.com/David-Crty/databasement/pull/693))
@@ -2524,14 +2518,14 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.9.1` A MySQL, MariaDB or PostgreSQL server can use a Unix socket path as its host again: the form had rejected the `/` since host validation was tightened, so socket-based PostgreSQL servers could no longer be saved. MySQL and MariaDB backups, restores and connection tests now connect through the socket ([#684](https://github.com/David-Crty/databasement/pull/684))
 - `1.9.0` A restore that times out while its remote agent is still running it now stops the agent at its next report, instead of letting it carry on and possibly revive the failed restore ([#673](https://github.com/David-Crty/databasement/pull/673))
 
-## [1.8] - 2026-10-01 {#v1-8}
+### [1.8] - 2026-10-01 {#v1-8}
 
-### Added
+#### Added
 
 - `1.8.1` Database servers behind a remote agent can be restored onto, so a staging database the app cannot reach directly can be refreshed from a snapshot. Restores from the UI, the API, the MCP server and scheduled restores are all handed to the server's agent, which must run 1.8.1 or later; an agent restore runs once and is failed rather than retried when its agent disappears or never claims it. Before this, API, MCP and scheduled restores onto such a server were queued on the app, which cannot reach it ([#633](https://github.com/David-Crty/databasement/pull/633))
 - `1.8.0` A scheduled restore that is disabled can still be run on demand: "Run now" asks for confirmation, runs the flow and leaves it paused, so a flow meant to run only manually no longer has to be enabled and disabled around every run. The button also reports the real outcome instead of always claiming success ([#626](https://github.com/David-Crty/databasement/pull/626))
 
-### Fixed
+#### Fixed
 
 - `1.8.4` Backups run by a remote agent whose dump takes longer than five minutes are no longer reset and handed out again mid-dump, which restarted them: the agent's claim on a backup now lasts as long as `backup.job_timeout`, as it already did for restores. A backup that times out stays failed even if its agent reports back late ([#651](https://github.com/David-Crty/databasement/pull/651))
 - `1.8.3` Custom-format PostgreSQL snapshots are restored one table at a time by default, so databases using extensions that bring their own tables and foreign keys (such as pgAgent) no longer fail to restore on foreign key errors. The restore dialog offers "Parallel restore (4 jobs)" for custom-format snapshots of large databases that do not use such extensions ([#642](https://github.com/David-Crty/databasement/pull/642))
@@ -2539,16 +2533,16 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.8.1` Jobs run by remote agents are reported like jobs on the app's own queue: a backup completed by an agent sends the success notification, a backup or restore whose agent stops responding is failed with a notification, and a database discovery the agent cannot run records a failed snapshot and notifies instead of failing silently. A discovery whose pattern matches no database completes without backups rather than failing, and a manually triggered discovery is skipped while one is already running for the same backup ([#634](https://github.com/David-Crty/databasement/pull/634))
 - `1.8.0` MySQL 5.5 and 5.6 and MariaDB below 10.2 can be backed up: the image now ships Oracle's MySQL client alongside `mariadb-dump` and each server is dumped with the client its version needs, which also retires the 1.7.1 workaround that dropped stored routines from the dumps of MySQL 26.x servers. The dump command preview on the server form names the client the backup would really run ([#627](https://github.com/David-Crty/databasement/pull/627)) ([#628](https://github.com/David-Crty/databasement/pull/628))
 
-### Security
+#### Security
 
 - `1.8.2` **Breaking:** Google, GitHub and gitlab.com sign-in only logs in users who already exist, since these providers accept any account holder. To let one of them create accounts again, set `OAUTH_GOOGLE_AUTO_CREATE_USERS`, `OAUTH_GITHUB_AUTO_CREATE_USERS` or `OAUTH_GITLAB_AUTO_CREATE_USERS` to `true`, ideally after restricting access on the provider side; generic OIDC and self-hosted GitLab still follow `OAUTH_AUTO_CREATE_USERS` ([#641](https://github.com/David-Crty/databasement/pull/641))
 - `1.8.2` The v1 REST API and the `/mcp` endpoint accept only user tokens; agent tokens are limited to the agent endpoints ([#637](https://github.com/David-Crty/databasement/pull/637))
 - `1.8.2` Database names reach the dump and restore clients in a form they cannot mistake for one of their own options, and names starting with a dash are rejected by the backup form, the API, scheduled restores and the MCP restore tool ([#640](https://github.com/David-Crty/databasement/pull/640))
 - `1.8.2` Extra dump flags are checked against the denied options in their abbreviated and `--loose-` prefixed spellings too, which `mysqldump`, `mariadb-dump` and `pg_dump` all accept ([#639](https://github.com/David-Crty/databasement/pull/639))
 
-## [1.7] - 2026-09-18 {#v1-7}
+### [1.7] - 2026-09-18 {#v1-7}
 
-### Added
+#### Added
 
 - `1.7.15` The Snapshots page filters on flags through an "All Snapshots / File missing / Locked" dropdown, so locked snapshots can be found without scanning every row; links to `?fileMissing=1` in older notification emails still open the missing-file filter ([#618](https://github.com/David-Crty/databasement/pull/618))
 - `1.7.15` The interface is available in Simplified Chinese ([#538](https://github.com/David-Crty/databasement/pull/538))
@@ -2565,16 +2559,16 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.7.0` PostgreSQL servers have a "Use SSL" option that requires TLS on every connection ([#490](https://github.com/David-Crty/databasement/pull/490)) ([#491](https://github.com/David-Crty/databasement/pull/491))
 - `1.7.0` Each volume copy of a snapshot has its own badge on the snapshot list, coloured by state (failed upload with the error, missing file, still uploading), and the download picker shows the archive size ([#495](https://github.com/David-Crty/databasement/pull/495))
 
-### Changed
+#### Changed
 
 - `1.7.10` Every button that triggers a server request shows a spinner while the request is in flight, including per-row actions and form submits ([#599](https://github.com/David-Crty/databasement/pull/599))
 - `1.7.1` Job logs keep the start and the end of a command's output, note what was dropped, and are written at most once per second, so a dump emitting many warnings no longer makes the interface crawl ([#497](https://github.com/David-Crty/databasement/pull/497))
 
-### Deprecated
+#### Deprecated
 
 - `1.7.0` The `volume_id` and `volume` keys of the v1 backup API are kept but deprecated in favour of `volume_ids` and `volumes` ([#478](https://github.com/David-Crty/databasement/pull/478))
 
-### Fixed
+#### Fixed
 
 - `1.7.15` The Previous and Next pagination buttons show their label instead of the raw `pagination.previous` and `pagination.next` keys ([#619](https://github.com/David-Crty/databasement/pull/619))
 - `1.7.12` The `latest` Docker image is published from the release tag only, so it can no longer be overwritten by a concurrent build of `main` that carries no version number, which blanked the version badge and the update dialog. The tip of `main` is published as `edge` ([#601](https://github.com/David-Crty/databasement/pull/601))
@@ -2588,7 +2582,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.7.2` A backup running longer than 90 seconds is no longer handed to a second queue worker that dumped the same snapshot concurrently: the queue's `retry_after` now follows the backup job timeout, duplicate deliveries are dropped, and workers restart when the timeout changes ([#488](https://github.com/David-Crty/databasement/pull/488)) ([#510](https://github.com/David-Crty/databasement/pull/510))
 - `1.7.1` Backups of MySQL servers on the new year-based version scheme (26.x) work again: the MariaDB dump client's `--routines` flag, which fails on them, is dropped with a warning in the job log ([#494](https://github.com/David-Crty/databasement/pull/494)) ([#498](https://github.com/David-Crty/databasement/pull/498))
 
-### Security
+#### Security
 
 - `1.7.14` Setting a password from an invitation re-reads the invitation from the database on every step, instead of acting on the state the page was rendered with, and the Adminer window builds its address from the route rather than taking it from the browser ([#606](https://github.com/David-Crty/databasement/pull/606))
 - `1.7.13` The toast helpers are no longer part of the client-facing method surface of every interactive page, where the browser could call them to display an arbitrary message; copy-to-clipboard confirmations are now rendered without a server round trip ([#605](https://github.com/David-Crty/databasement/pull/605))
@@ -2605,9 +2599,9 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.7.2` Snapshots and scheduled restores are scoped to their organization by default and a restore source must belong to the same organization as its target; database host fields are restricted to hostnames and IP addresses, S3 endpoints reject link-local and instance metadata addresses, SQLite and Firebird paths and agent-reported filenames are validated, and `/health/debug` requires authentication ([#511](https://github.com/David-Crty/databasement/pull/511))
 - `1.7.0` Bumped `concurrently` to pull in `shell-quote` 1.9.0, fixing a denial of service (CVE-2026-13311) ([#486](https://github.com/David-Crty/databasement/pull/486))
 
-## [1.6] - 2026-07-27 {#v1-6}
+### [1.6] - 2026-07-27 {#v1-6}
 
-### Added
+#### Added
 
 - `1.6.9` Samba/SMB shares are a native volume type, so backups can target Windows or Samba shares without mounting them on the host; the volumes guide also explains how to use NFS through a host mount and a Local volume ([#411](https://github.com/David-Crty/databasement/pull/411))
 - `1.6.8` Volumes can carry a storage limit in GB: a backup whose upload would push the volume over the limit fails before uploading, without retry, and sends a notification explaining why; the volume list shows current usage next to the limit ([#458](https://github.com/David-Crty/databasement/pull/458))
@@ -2620,7 +2614,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.6.0` Roles are editable at runtime: the new Roles tab under Configuration lets super admins build custom roles from a catalogue of abilities alongside the built-in Admin, Member, Operator and Viewer roles, and users can be granted extra abilities on top of their role in each organization ([#409](https://github.com/David-Crty/databasement/pull/409))
 - `1.6.0` The documentation site is versioned per minor release, with a version switcher in the navbar and older versions served under their own path ([#427](https://github.com/David-Crty/databasement/pull/427))
 
-### Changed
+#### Changed
 
 - `1.6.10` Maintenance release with no application changes
 - `1.6.7` MySQL and MariaDB dumps no longer repeat every column name on every `INSERT` row, which inflated dump size for no benefit since Restore recreates each table from the dump before inserting its rows ([#452](https://github.com/David-Crty/databasement/pull/452))
@@ -2629,7 +2623,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.6.1` Maintenance release with internal changes only
 - `1.6.0` Create and edit pages for agents, database servers and volumes have a Back button in the header, and the volume list shows the volume type as a badge with its icon
 
-### Fixed
+#### Fixed
 
 - `1.6.12` The Docker image declares port 2226, so reverse proxies such as Traefik detect the port the app listens on instead of the base image's 80 and 443 ([#485](https://github.com/David-Crty/databasement/pull/485))
 - `1.6.11` The registration and password forms (forgot, reset, confirm) show validation errors inline and keep non-secret fields filled in after a failed submit, instead of bouncing back to a blank form ([#482](https://github.com/David-Crty/databasement/pull/482))
@@ -2641,9 +2635,9 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.6.2` Links inside older documentation versions stay within that version instead of jumping to the latest docs ([#429](https://github.com/David-Crty/databasement/pull/429))
 - `1.6.0` Configuration screens no longer glitch at narrow widths: ability badges stay on one line with the roles table scrolling horizontally, the two Adminer alerts are spaced apart, and long values such as `TRUSTED_PROXIES` are truncated with the full value shown on hover
 
-## [1.5] - 2026-06-26 {#v1-5}
+### [1.5] - 2026-06-26 {#v1-5}
 
-### Added
+#### Added
 
 - `1.5.6` A new Operator role sits between Viewer and Member: it can run Backups and Restores, download Snapshots and manage Restores, but cannot change server, volume or schedule configuration, delete Snapshots or manage users ([#408](https://github.com/David-Crty/databasement/pull/408))
 - `1.5.4` Hook scripts can run after every successful Backup and Restore, configured under Configuration → Backup; they receive the job context as `BACKUP_*` / `RESTORE_*` environment variables, stream their output into the job log, never fail the job on a non-zero exit, and post-backup hooks also run on remote agents. The server page now shows a copyable server ID for use in scripts ([#398](https://github.com/David-Crty/databasement/pull/398))
@@ -2651,12 +2645,12 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.5.3` Telegram notification channels take an optional Topic ID so messages go to a specific topic of a forum group ([#403](https://github.com/David-Crty/databasement/pull/403))
 - `1.5.0` The remote agent Backup pathway is back: an agent installed next to the database connects to Databasement over outbound HTTPS, so firewalled environments no longer need inbound SSH access; the agent's connection status is shown in the Agents list, the server form and the server page ([#390](https://github.com/David-Crty/databasement/pull/390)) ([#394](https://github.com/David-Crty/databasement/pull/394))
 
-### Changed
+#### Changed
 
 - `1.5.3` Success and failure notifications share one message format on every channel, including a single email template ([#404](https://github.com/David-Crty/databasement/pull/404))
 - `1.5.2` Remote agents are no longer marked as Beta in the menu ([#388](https://github.com/David-Crty/databasement/pull/388)) ([#400](https://github.com/David-Crty/databasement/pull/400))
 
-### Fixed
+#### Fixed
 
 - `1.5.5` Deleting a Snapshot also removes the date folder it leaves empty on the volume, instead of letting empty folders pile up ([#405](https://github.com/David-Crty/databasement/pull/405)) ([#406](https://github.com/David-Crty/databasement/pull/406))
 - `1.5.2` Saving or cancelling a database server edit takes you back to the page you came from instead of always landing on the server list ([#378](https://github.com/David-Crty/databasement/pull/378))
@@ -2664,47 +2658,47 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.5.1` Adminer is disabled for database servers reached through a remote agent, since those cannot be connected to directly ([#395](https://github.com/David-Crty/databasement/pull/395))
 - `1.5.0` Failed Snapshots are no longer counted in the Snapshot counters on the server list and server page ([#377](https://github.com/David-Crty/databasement/pull/377))
 
-### Security
+#### Security
 
 - `1.5.6` The bundled SSH/SFTP library (phpseclib) is updated to 3.0.55, fixing CVE-2026-55599, where X.509 certificate validation could be made to send attacker-controlled outbound requests ([#407](https://github.com/David-Crty/databasement/pull/407))
 
-## [1.4] - 2026-06-16 {#v1-4}
+### [1.4] - 2026-06-16 {#v1-4}
 
-### Added
+#### Added
 
 - `1.4.1` Greek is available as an interface language ([#372](https://github.com/David-Crty/databasement/pull/372))
 - `1.4.1` PostgreSQL servers can back up ownership and privilege information; the choice is recorded in the snapshot so restores apply it regardless of the target server's own setting ([#370](https://github.com/David-Crty/databasement/pull/370))
 - `1.4.0` Email notification channels accept multiple recipients ([#367](https://github.com/David-Crty/databasement/pull/367))
 - `1.4.0` Backups can be enabled or disabled from the actions menu of the database server list ([#369](https://github.com/David-Crty/databasement/pull/369))
 
-### Changed
+#### Changed
 
 - `1.4.2` The Docker image ships MongoDB's official `mongodump` and `mongorestore` (100.17.0, amd64 and arm64) instead of the Alpine edge package ([#379](https://github.com/David-Crty/databasement/pull/379))
 
-### Removed
+#### Removed
 
 - `1.4.0` **Breaking:** The remote agent mode (`DATABASEMENT_URL`, the `agent:run` command, agent pages and API) is removed in favor of SSH tunnels; a migration drops the agent tables ([#365](https://github.com/David-Crty/databasement/pull/365))
 
-### Fixed
+#### Fixed
 
 - `1.4.2` SQL Server backups and restores work on arm64 images, where `sqlpackage` was previously shipped as a non-functional x64 binary ([#381](https://github.com/David-Crty/databasement/pull/381))
 - `1.4.1` Restores are refused for snapshots that are not completed or have no backup file, background jobs no longer error when their record was deleted while they ran, and temporary SSH credential files are cleaned up when a tunnel fails to start ([#373](https://github.com/David-Crty/databasement/pull/373))
 - `1.4.0` Weekly and monthly retention keeps the newest snapshot of each period instead of the oldest, so the monthly tier no longer lags by up to a month ([#364](https://github.com/David-Crty/databasement/pull/364))
 
-## [1.3] - 2026-06-06 {#v1-3}
+### [1.3] - 2026-06-06 {#v1-3}
 
-### Added
+#### Added
 
 - `1.3.0` Scheduled Restores: the latest Snapshot of one server can be restored onto another server automatically on an existing backup schedule, managed from a new Scheduled Restores page and the API; a backup schedule in use by a Scheduled Restore can no longer be deleted ([#321](https://github.com/David-Crty/databasement/pull/321))
 - `1.3.0` Built-in Adminer database browser: browse a registered server's data from its server page, enabled by default for admins and controlled from Configuration > Application, with read-only access for the demo user (not available for servers reached through an SSH tunnel or a remote agent) ([#199](https://github.com/David-Crty/databasement/pull/199))
 
-### Fixed
+#### Fixed
 
 - `1.3.1` Scheduled Restores require a source database name, hide Redis servers from the source picker and ask for the schedule before source and target; SQLite and Firebird destination paths are validated the same way in the Restore wizard, the Scheduled Restore wizard and the API, and the SQLite destination autocomplete suggests full file paths instead of bare file names ([#362](https://github.com/David-Crty/databasement/pull/362))
 
-## [1.2] - 2026-06-03 {#v1-2}
+### [1.2] - 2026-06-03 {#v1-2}
 
-### Added
+#### Added
 
 - `1.2.11` Firebird 3, 4 and 5 databases can be backed up and restored; each `.fdb` file is selected by path like SQLite while keeping host, port and credentials, and the Backup and Restore forms accept path-style database names for it ([#357](https://github.com/David-Crty/databasement/pull/357)) ([#356](https://github.com/David-Crty/databasement/pull/356))
 - `1.2.6` `OAUTH_ONLY_MODE=true` hides the password login form, rejects password logins server-side and turns off password reset; first-user registration still works so an instance can be set up before its identity provider is connected ([#332](https://github.com/David-Crty/databasement/pull/332))
@@ -2717,7 +2711,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.2.0` Organizations are managed from Configuration → Organizations (create, edit, delete with resource checks, invitation links, member counts); organization admins manage the users of their own organization while super admins manage all ([#275](https://github.com/David-Crty/databasement/pull/275))
 - `1.2.0` The API lists the caller's organizations at `GET /api/v1/user/organizations` and accepts an `X-Organization-Id` header to act in a given organization, the MCP server gains a tool to list organizations and switch context, and users created through OAuth join the organization of their invitation link or `OAUTH_DEFAULT_ORGANIZATION_ID` ([#275](https://github.com/David-Crty/databasement/pull/275))
 
-### Changed
+#### Changed
 
 - `1.2.9` Maintenance release with no application changes
 - `1.2.8` The Configuration → Application page lists `APP_DISPLAY_TIMEZONE` as the timezone setting instead of `TZ`
@@ -2726,11 +2720,11 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.2.3` The Snapshots and Restores lists are redesigned: rows are tinted by state, IDs are shown compactly with a popover and are searchable, the Created and Status columns are sortable, a Restore can be re-run from its row, and list polling drops from 5 to 30 seconds ([#312](https://github.com/David-Crty/databasement/pull/312))
 - `1.2.0` Admins always see the delete and remove-from-organization buttons for users they have authority over; when a rule blocks the action (user in several organizations, last super admin), the confirmation dialog explains why ([#275](https://github.com/David-Crty/databasement/pull/275))
 
-### Removed
+#### Removed
 
 - `1.2.3` The `MYSQL_CLI_TYPE` environment variable is no longer read; the MariaDB client is always used ([#314](https://github.com/David-Crty/databasement/pull/314))
 
-### Fixed
+#### Fixed
 
 - `1.2.12` A scheduled Backup in All or Pattern mode that cannot reach its database (host down, backup user removed) now records a failed Snapshot and sends the failure notification instead of producing nothing, so the dashboard, API and monitoring see the incident ([#359](https://github.com/David-Crty/databasement/pull/359))
 - `1.2.10` Modal dialogs no longer extend behind the address and navigation bars of mobile browsers, keeping the close button and action row reachable ([#341](https://github.com/David-Crty/databasement/pull/341))
@@ -2742,30 +2736,30 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.2.1` The update check no longer reports an older "latest version" from a stale cache after upgrading ([#288](https://github.com/David-Crty/databasement/pull/288))
 - `1.2.1` SQLite backups no longer fail with "unable to open database file" on WAL-mode databases whose `-shm` file does not exist, because the `-readonly` flag is no longer passed to `sqlite3` ([#284](https://github.com/David-Crty/databasement/pull/284))
 
-### Security
+#### Security
 
 - `1.2.11` The `shell-quote` package pulled in by the local `npm` development tooling is upgraded to 1.8.4 to fix CVE-2026-9277 (command injection) ([#343](https://github.com/David-Crty/databasement/pull/343))
 - `1.2.2` The SQL Server password is masked in logged `sqlpackage` commands
 
-## [1.1] - 2026-05-06 {#v1-1}
+### [1.1] - 2026-05-06 {#v1-1}
 
-### Added
+#### Added
 
 - `1.1.0` **Breaking:** A database server can have several Backup configurations, each with its own schedule, volume, retention policy and database selection; API clients must send and read a `backups` array instead of the single `backup` object, with the database selection fields moved into each entry, and the MCP `trigger-backup` tool accepts an optional `backup_id` ([#212](https://github.com/David-Crty/databasement/pull/212))
 - `1.1.0` Each Backup configuration on the database server list has its own "Backup now" button, so a single configuration can run without triggering all of them, and the success toast names which one ran ([#226](https://github.com/David-Crty/databasement/pull/226))
 
-### Changed
+#### Changed
 
 - `1.1.7` The Configuration page is split into Application, Backup, Notification and Authentication tabs, each with its own URL ([#264](https://github.com/David-Crty/databasement/pull/264))
 - `1.1.5` The theme follows the operating system's light or dark preference by default instead of always starting dark; the choice is stored in the browser, and an existing cookie preference is carried over on the next visit ([#262](https://github.com/David-Crty/databasement/pull/262))
 - `1.1.4` The application runs on PHP 8.5 and Laravel 13; the Docker image ships PHP 8.5 and installs from source need it ([#239](https://github.com/David-Crty/databasement/pull/239))
 - `1.1.2` The database server list uses fixed column widths, inline action icons instead of a dropdown menu, and a plain tooltip for the connection status ([#232](https://github.com/David-Crty/databasement/pull/232))
 
-### Removed
+#### Removed
 
 - `1.1.4` Laravel Octane is gone and FrankenPHP serves requests directly; the `OCTANE_ENABLED`, `OCTANE_WORKERS` and `OCTANE_MAX_REQUESTS` variables no longer have any effect ([#237](https://github.com/David-Crty/databasement/pull/237))
 
-### Fixed
+#### Fixed
 
 - `1.1.7` Pagination controls follow the active theme instead of default Tailwind styling, no longer flash a scrollbar, and are translated in French and Spanish ([#277](https://github.com/David-Crty/databasement/pull/277))
 - `1.1.7` Navigating between pages no longer flashes the wrong theme for an instant ([#276](https://github.com/David-Crty/databasement/pull/276))
@@ -2779,9 +2773,9 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.1.1` Backup labels on the database server list wrap on small screens instead of overflowing the card ([#228](https://github.com/David-Crty/databasement/pull/228))
 - `1.1.0` Notifications after saving or deleting are shown as toasts that sit above other elements and have a proper close icon, replacing the inline status banners ([#224](https://github.com/David-Crty/databasement/pull/224))
 
-## [1.0] - 2026-04-15 {#v1-0}
+### [1.0] - 2026-04-15 {#v1-0}
 
-### Added
+#### Added
 
 - `1.0.12` The snapshots API accepts a `filter[database_server_id]` parameter to list the snapshots of a single server ([#216](https://github.com/David-Crty/databasement/pull/216))
 - `1.0.12` The footer shows whether a newer release is available and opens update instructions for Docker Compose, Helm and Docker with copy buttons; the check runs only on tagged builds, and untagged builds show their short commit hash instead ([#217](https://github.com/David-Crty/databasement/pull/217)) ([#222](https://github.com/David-Crty/databasement/pull/222))
@@ -2792,14 +2786,14 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.0.3` Database servers accept extra dump flags (for example `--no-tablespaces` or `--column-statistics=0`) that are appended to the MySQL, PostgreSQL, MongoDB and Redis dump commands, with a preview of the resulting command; input is validated and each flag is shell-escaped ([#175](https://github.com/David-Crty/databasement/pull/175)) ([#177](https://github.com/David-Crty/databasement/pull/177))
 - `1.0.0` Initial stable release
 
-### Changed
+#### Changed
 
 - `1.0.11` The database server form merges database selection and backup configuration into a single step grouped by what, where, when and how long to keep, with a segmented retention picker and a live summary of the backup plan ([#210](https://github.com/David-Crty/databasement/pull/210))
 - `1.0.5` Restores no longer drop and recreate the target database on MySQL and PostgreSQL, so schema ownership and grants set up outside the dump survive; the restore dialog gains a "drop and recreate" option for a clean slate and, on PostgreSQL, an option to transfer ownership of the restored database to a given user ([#185](https://github.com/David-Crty/databasement/pull/185))
 - `1.0.5` The documentation site and the API reference display the released version ([#183](https://github.com/David-Crty/databasement/pull/183))
 - `1.0.1` The `:latest` Docker image is also published on version releases, so it carries the version shown in the footer, and the Helm chart index is served from the root of the GitHub Pages site so `helm repo add` works without a `/charts` suffix ([#171](https://github.com/David-Crty/databasement/pull/171))
 
-### Fixed
+#### Fixed
 
 - `1.0.12` The two-factor challenge sends you back to the login page with an explanation instead of a 500 error when its session data can no longer be decrypted, and the setup key copy button works over plain HTTP ([#219](https://github.com/David-Crty/databasement/pull/219)) ([#223](https://github.com/David-Crty/databasement/pull/223))
 - `1.0.12` The login page no longer fails to render when an OAuth provider is enabled, as the provider icons were looked up in the wrong icon set ([#218](https://github.com/David-Crty/databasement/pull/218)) ([#221](https://github.com/David-Crty/databasement/pull/221))
@@ -2811,7 +2805,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 - `1.0.5` An empty `TRUSTED_PROXIES` value falls back to the default private network ranges instead of trusting no proxy at all, which broke fresh Kubernetes installs ([#184](https://github.com/David-Crty/databasement/pull/184))
 - `1.0.2` SQLite backups no longer miss recent writes on databases in WAL mode: the SQLite client's online backup is used instead of copying the file, remote SQLite over SFTP also fetches the `-wal` and `-shm` companion files (flagged best-effort when present), and a missing source file fails the backup instead of producing an empty one ([#174](https://github.com/David-Crty/databasement/pull/174))
 
-[1.12]: https://github.com/David-Crty/databasement/compare/v1.11.0...v1.12.1
+[1.12]: https://github.com/David-Crty/databasement/compare/v1.11.0...v1.12.2
 [1.11]: https://github.com/David-Crty/databasement/compare/v1.10.12...v1.11.0
 [1.10]: https://github.com/David-Crty/databasement/compare/v1.9.3...v1.10.12
 [1.9]: https://github.com/David-Crty/databasement/compare/v1.8.4...v1.9.3
@@ -2827,8 +2821,7 @@ that shipped it. Releases before 1.0.0 are only listed on
 
 ---
 
-## Introduction(User-guide)
-
+## Introduction (User-guide)
 
 Welcome to the **User Guide** for **Databasement**!
 
@@ -2839,11 +2832,11 @@ Databasement is a web-based tool for managing database backups. This guide cover
 - Create and restore snapshots
 - Manage storage volumes
 
-## Getting Started
+### Getting Started
 
 After installing Databasement, access the web interface and create your first account.
 
-### 1. Create Your Account
+#### 1. Create Your Account
 
 When you first access Databasement, you'll be prompted to register. Create an account with:
 - Your name
@@ -2852,7 +2845,7 @@ When you first access Databasement, you'll be prompted to register. Create an ac
 
 Two-factor authentication can be enabled later in your account settings for additional security.
 
-### 2. Add a Database Server
+#### 2. Add a Database Server
 
 Navigate to **Database Servers** and click **Add Server**. You'll need:
 
@@ -2865,7 +2858,7 @@ Navigate to **Database Servers** and click **Add Server**. You'll need:
 
 Click **Test Connection** to verify the connection before saving.
 
-### 3. Create a Storage Volume
+#### 3. Create a Storage Volume
 
 Before creating backups, you need a storage volume. Navigate to **Volumes** and click **Add Volume**.
 
@@ -2873,13 +2866,13 @@ Databasement supports:
 - **Local storage**: Store backups on the server's filesystem
 - **S3-compatible storage**: Amazon S3, MinIO, DigitalOcean Spaces, etc.
 
-### 4. Create Your First Backup
+#### 4. Create Your First Backup
 
 Go to **Database Servers**, find your server, and click **Backup**. Select the database and storage volume, then start the backup.
 
 Backups run asynchronously - you can navigate away and check progress later on the **Snapshots** page.
 
-### 5. Restore a Snapshot
+#### 5. Restore a Snapshot
 
 To restore a backup, go to **Snapshots**, find the snapshot you want to restore, and click **Restore**. You can restore to:
 
@@ -2887,22 +2880,21 @@ To restore a backup, go to **Snapshots**, find the snapshot you want to restore,
 - A different database on the same server
 - A completely different server (cross-server restore)
 
-## Next Steps
+### Next Steps
 
-- [Managing Database Servers](./database-servers.md)
-- [Configuring Backups](./backups.md)
-- [Working with Snapshots](./snapshots.md)
-- [Storage Volumes](./volumes.md)
-- [Permissions](./permissions.md)
+- [Managing Database Servers](https://david-crty.github.io/databasement/user-guide/database-servers.md)
+- [Configuring Backups](https://david-crty.github.io/databasement/user-guide/backups.md)
+- [Working with Snapshots](https://david-crty.github.io/databasement/user-guide/snapshots.md)
+- [Storage Volumes](https://david-crty.github.io/databasement/user-guide/volumes.md)
+- [Permissions](https://david-crty.github.io/databasement/user-guide/permissions.md)
 
 ---
 
 ## Database Servers
 
-
 Database servers are the source of your backups. Databasement can connect to and backup MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird, and Redis/Valkey servers.
 
-## Supported Versions
+### Supported Versions
 
 Databasement uses standard CLI tools to perform backup and restore operations. The table below shows which database engine versions are supported, based on the CLI tools shipped in the Docker image.
 
@@ -2928,17 +2920,17 @@ Databasement uses standard CLI tools to perform backup and restore operations. T
 - **Redis / Valkey**: `redis-cli --rdb` creates a point-in-time RDB snapshot via the replication protocol. Valkey 7.2+ is supported as a drop-in replacement for Redis. Restore is not supported.
 :::
 
-## Connection Requirements
+### Connection Requirements
 
-### MySQL / MariaDB
+#### MySQL / MariaDB
 
-#### Creating the user
+##### Creating the user
 
 ```sql
 CREATE USER 'databasement'@'%' IDENTIFIED BY 'your_secure_password';
 ```
 
-#### Permissions for backup and restore (all databases)
+##### Permissions for backup and restore (all databases)
 
 ```sql
 GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, PROCESS, EVENT, RELOAD,
@@ -2952,19 +2944,19 @@ FLUSH PRIVILEGES;
 To restrict the user to a single database, replace `*.*` with `database_name.*`. Note that with single-database permissions, the user cannot create or drop the database itself - you'll need to ensure the target database exists before restoring.
 :::
 
-### PostgreSQL
+#### PostgreSQL
 
-#### Creating the user
+##### Creating the user
 
 ```sql
 CREATE USER databasement WITH PASSWORD 'your_secure_password';
 ```
 
-#### Permissions for backup and restore (all databases)
+##### Permissions for backup and restore (all databases)
 
 For full backup and restore capabilities, the user needs elevated privileges. The method depends on your PostgreSQL setup:
 
-#### Self-hosted PostgreSQL
+##### Self-hosted PostgreSQL
 
 ```sql
 -- Option 1: Superuser (full access)
@@ -2974,7 +2966,7 @@ ALTER USER databasement WITH SUPERUSER;
 ALTER USER databasement WITH CREATEDB;
 ```
 
-#### AWS RDS PostgreSQL
+##### AWS RDS PostgreSQL
 
 RDS doesn't allow `SUPERUSER`. Grant the `rds_superuser` role instead:
 
@@ -2982,7 +2974,7 @@ RDS doesn't allow `SUPERUSER`. Grant the `rds_superuser` role instead:
 GRANT rds_superuser TO databasement;
 ```
 
-#### Azure Database for PostgreSQL
+##### Azure Database for PostgreSQL
 
 Azure uses the `azure_pg_admin` role:
 
@@ -2990,7 +2982,7 @@ Azure uses the `azure_pg_admin` role:
 GRANT azure_pg_admin TO databasement;
 ```
 
-#### Additional grants for non-superuser setups
+##### Additional grants for non-superuser setups
 
 If not using superuser/rds_superuser/azure_pg_admin, grant access to existing databases:
 
@@ -3017,7 +3009,7 @@ GRANT owning_role TO databasement;
 
 Restoring into an empty database avoids the problem entirely.
 
-#### Handing the restored database to another role
+##### Handing the restored database to another role
 
 A PostgreSQL restore can name an owner (the "Transfer database ownership" field, or `options.owner_user` in the API). Databasement then makes that role the owner of the database before restoring into it, and, unless the snapshot preserved ownership and privileges, runs the restore as that role (`SET ROLE`), so every object the restore creates belongs to it.
 
@@ -3032,7 +3024,7 @@ Because the restore runs as the owner:
 - restoring into an existing database without recreating it needs the owner to own the objects already there, as the dump drops and recreates them;
 - a snapshot that creates an extension the owner may not create (an untrusted one, such as PostGIS) fails; restore such snapshots without an owner.
 
-### Microsoft SQL Server
+#### Microsoft SQL Server
 
 SQL Server uses `sqlpackage` to extract and publish `.dacpac` files (schema + table data). Supports on-prem SQL Server 2017+ and Azure SQL Database (default port: 1433). Server-level objects (logins, users, permissions, role memberships) are excluded from the backup.
 
@@ -3042,11 +3034,11 @@ The login needs `db_owner` on each target database, plus permission to drop and 
 Restoring across editions (e.g. Azure SQL → on-prem) may fail if the source uses features the target doesn't support — a `sqlpackage` limitation.
 :::
 
-### MongoDB
+#### MongoDB
 
 MongoDB uses the `mongodump` and `mongorestore` CLI tools for backup and restore operations.
 
-#### Connection settings
+##### Connection settings
 
 | Field | Description |
 |-------|-------------|
@@ -3056,7 +3048,7 @@ MongoDB uses the `mongodump` and `mongorestore` CLI tools for backup and restore
 | Password | User password |
 | Auth Source | Authentication database (default: `admin`) |
 
-#### Creating a backup user
+##### Creating a backup user
 
 ```javascript
 use admin
@@ -3075,11 +3067,11 @@ db.createUser({
 The `admin`, `local`, and `config` system databases are automatically excluded from the database list.
 :::
 
-### Redis / Valkey
+#### Redis / Valkey
 
 Redis and Valkey instances are backed up using `redis-cli --rdb`, which creates a point-in-time RDB snapshot of the entire dataset.
 
-#### Connection settings
+##### Connection settings
 
 | Field | Description |
 |-------|-------------|
@@ -3092,32 +3084,32 @@ Redis and Valkey instances are backed up using `redis-cli --rdb`, which creates 
 Redis/Valkey supports backup only. Restore is not currently supported due to the nature of RDB file imports, which require direct server access.
 :::
 
-### SQLite
+#### SQLite
 
 SQLite has no server to connect to, so Databasement reads the database file itself. How it does that depends on where the file lives:
 
 - **On the host running the backup** (SSH tunnel disabled): Databasement runs `sqlite3 <path> ".backup …"`, which uses SQLite's online backup API and produces a consistent snapshot even while the application is writing to the database, including in WAL mode.
 - **On another machine** (SSH tunnel enabled): Databasement downloads the database file over SFTP, along with its `-wal` and `-shm` files when present, then consolidates them locally. This is a plain file copy, so it is only consistent if no process has the database open during the transfer: even without new writes, the last connection closing can checkpoint the WAL mid-copy. A clean backup log does not prove a consistent copy, so shut the application down cleanly for the whole backup, or use a remote agent (see below).
 
-#### Connection settings
+##### Connection settings
 
 | Field | Description |
 |-------|-------------|
 | Database paths | One or more absolute paths to SQLite database files, on the host running the backup or, with the SSH tunnel enabled, on the remote server |
 
 :::tip Consistent backups of SQLite files on another machine
-Run a [remote agent](./agents.md) on the machine that holds the databases and register the server on that agent with the SSH tunnel disabled. The agent then takes the `sqlite3 .backup` snapshot locally, with no SFTP race. Mount the directory containing the databases into the agent container read-write (SQLite writes the `-shm` file even when only reading a WAL database), and enter the paths as they appear inside the container.
+Run a [remote agent](https://david-crty.github.io/databasement/user-guide/agents.md) on the machine that holds the databases and register the server on that agent with the SSH tunnel disabled. The agent then takes the `sqlite3 .backup` snapshot locally, with no SFTP race. Mount the directory containing the databases into the agent container read-write (SQLite writes the `-shm` file even when only reading a WAL database), and enter the paths as they appear inside the container.
 :::
 
 :::note
 Restoring writes the snapshot over the configured path: directly on the host running the restore, or over SFTP when the SSH tunnel is enabled. Before restoring, stop every application and connection using the database, then move the database file and any `-wal`, `-shm` or `-journal` file next to it to a safe place. SQLite would otherwise replay a leftover `-wal` or `-journal` onto the restored snapshot and corrupt it.
 :::
 
-### Firebird
+#### Firebird
 
 Firebird databases are backed up using the `gbak` CLI, which connects to the Firebird server over TCP and streams a transportable backup file. Each `.fdb` file on the server is its own database, so the connection is configured with both server credentials and one or more file paths.
 
-#### Connection settings
+##### Connection settings
 
 | Field | Description |
 |-------|-------------|
@@ -3127,7 +3119,7 @@ Firebird databases are backed up using the `gbak` CLI, which connects to the Fir
 | Password | Server password |
 | Database paths | One or more absolute paths to `.fdb` files on the server |
 
-#### Creating a backup user
+##### Creating a backup user
 
 `SYSDBA` works out of the box. For a dedicated backup account:
 
@@ -3140,23 +3132,23 @@ GRANT RDB$ADMIN TO databasement;
 Restore is performed with `gbak -rep`, which writes a fresh `.fdb` at the target path and replaces an existing file at that path if one is present. The user supplies the destination path during restore.
 :::
 
-## Dump Command Configuration
+### Dump Command Configuration
 
 Every server form has a **Dump Command Configuration** section that tunes the command Databasement runs to produce the dump. A live **Command preview** below the fields shows exactly what will be executed. The section is unavailable for SQLite, which is copied as a file rather than dumped.
 
-### Extra Dump Flags
+#### Extra Dump Flags
 
 Free-form flags appended to the dump command, for example `--no-tablespaces --column-statistics=0`. Each whitespace-separated token is passed to the dump tool as a single argument.
 
-## Browsing Data with Adminer
+### Browsing Data with Adminer
 
 Databasement can launch [Adminer](https://www.adminer.org/) directly against a registered server to inspect schema and run queries from the browser. Supported for **MySQL**, **PostgreSQL**, and **SQLite** servers that connect without an SSH tunnel.
 
 Access is controlled by the `use-adminer` ability, held by **Admin** in the seeded defaults. A Super Admin can grant or revoke it on any role under **Configuration → Roles**. For roles that hold the ability, a *Browse* action appears on compatible servers in the Database Servers list and opens Adminer pre-authenticated with the server's stored credentials.
 
-## Troubleshooting Connection Issues
+### Troubleshooting Connection Issues
 
-### Common Connection Issues
+#### Common Connection Issues
 
 | Error              | Solution                                                   |
 |--------------------|------------------------------------------------------------|
@@ -3165,11 +3157,11 @@ Access is controlled by the `use-adminer` ability, held by **Admin** in the seed
 | Unknown host       | Verify the hostname is correct and DNS is resolving        |
 | Connection timeout | Check firewall rules and network connectivity              |
 
-### Docker Networking
+#### Docker Networking
 
 When running Databasement in Docker and connecting to databases in other containers, you need to ensure network connectivity between them.
 
-#### Containers in Different docker-compose Projects
+##### Containers in Different docker-compose Projects
 
 By default, each docker-compose project creates its own isolated network. To connect to a database in another project:
 
@@ -3230,7 +3222,7 @@ networks:
     external: true
 ```
 
-#### Standalone Docker Containers (no docker-compose)
+##### Standalone Docker Containers (no docker-compose)
 
 For containers started with `docker run`:
 
@@ -3251,7 +3243,7 @@ For containers started with `docker run`:
 
 4. Use the container name (`mysql`) as the host in Databasement.
 
-#### Using Host Network Mode
+##### Using Host Network Mode
 
 If your database is accessible on the host machine (e.g., installed directly or exposed via port mapping), you can use host network mode:
 
@@ -3263,7 +3255,7 @@ services:
 
 Then use `localhost` or `127.0.0.1` as the host. Note that this disables Docker's network isolation.
 
-#### Connecting to Host Machine's Database
+##### Connecting to Host Machine's Database
 
 If your database runs directly on the host machine (not in Docker):
 
@@ -3274,7 +3266,7 @@ If your database runs directly on the host machine (not in Docker):
 
 Example: If MySQL is running on your laptop on port 3306, use `host.docker.internal:3306`.
 
-### Firewall Considerations
+#### Firewall Considerations
 
 Ensure your firewall allows connections:
 
@@ -3282,16 +3274,15 @@ Ensure your firewall allows connections:
 - **Host firewall (iptables/ufw)**: May need rules for Docker bridge networks
 - **Cloud firewalls (AWS Security Groups, etc.)**: Add inbound rules for the database port
 
-## SSH Tunnel
+### SSH Tunnel
 
 Connect to databases that aren't directly reachable from Databasement — in private networks, behind a bastion/jump host, or on a remote Docker host whose database ports aren't exposed. Databasement opens the tunnel before each backup/restore and closes it afterward, with credentials encrypted at rest.
 
-See [SSH Tunnel](./ssh-tunnel.md) for configuration and for backing up databases on a remote host.
+See [SSH Tunnel](https://david-crty.github.io/databasement/user-guide/ssh-tunnel.md) for configuration and for backing up databases on a remote host.
 
 ---
 
 ## Storage Volumes
-
 
 Storage volumes are the destinations where your backup files are stored. Databasement supports multiple storage backends to fit your infrastructure needs.
 
@@ -3299,9 +3290,9 @@ Storage volumes are the destinations where your backup files are stored. Databas
 Secrets (passwords, access keys, client secrets and tokens) are encrypted at rest in the database using Laravel's encryption. They are never stored in plain text.
 :::
 
-## Volume Types
+### Volume Types
 
-### Local Storage
+#### Local Storage
 
 Local volumes store backups on the filesystem where Databasement is running. This is the simplest option for single-server setups.
 
@@ -3318,7 +3309,7 @@ docker run -v /path/on/host:/backups davidcrty/databasement
 In multi-container setups (Docker Compose, Kubernetes), where the web server and the queue worker run as separate containers, the backup path must be mounted into **both** — the worker writes snapshots, and the web container reads them to serve downloads. The path (and every directory above it) must also be readable by the web container's application user: the worker often runs as root, so a host directory with `0700` root-only permissions lets backups succeed while downloads fail with a 404.
 :::
 
-### S3 Storage
+#### S3 Storage
 
 S3 volumes store backups in AWS S3 or any S3-compatible object storage (MinIO, DigitalOcean Spaces, Backblaze B2, etc.). All credentials and settings are configured per-volume.
 
@@ -3345,7 +3336,7 @@ S3 volumes store backups in AWS S3 or any S3-compatible object storage (MinIO, D
 Credentials are optional. When left blank, the AWS SDK uses its default credential chain: environment variables, EC2/ECS instance roles, and EKS IRSA. This allows deployments on AWS infrastructure to work without explicit keys.
 :::
 
-### SFTP Storage
+#### SFTP Storage
 
 SFTP volumes store backups on a remote server via SSH File Transfer Protocol. This is ideal for storing backups on a dedicated backup server or NAS.
 
@@ -3362,7 +3353,7 @@ SFTP volumes store backups on a remote server via SSH File Transfer Protocol. Th
 Only password authentication is currently supported. SSH key authentication is planned for a future release.
 :::
 
-### FTP Storage
+#### FTP Storage
 
 FTP volumes store backups on a remote FTP server. Both standard FTP and FTPS (FTP over SSL/TLS) are supported.
 
@@ -3381,7 +3372,7 @@ FTP volumes store backups on a remote FTP server. Both standard FTP and FTPS (FT
 Standard FTP transmits credentials and data in plain text. Enable SSL for secure transfers, or prefer SFTP for better security.
 :::
 
-### Azure Blob Storage
+#### Azure Blob Storage
 
 Azure volumes store backups in an Azure Blob Storage container, authenticated with the storage account key.
 
@@ -3394,7 +3385,7 @@ Azure volumes store backups in an Azure Blob Storage container, authenticated wi
 | **Endpoint Suffix** | Change only for sovereign clouds (e.g., `core.usgovcloudapi.net`). Default: `core.windows.net` |
 | **Custom Blob Endpoint** | For Azure-compatible storage (Azurite emulator, self-hosted gateways). Overrides the endpoint suffix |
 
-### Google Drive
+#### Google Drive
 
 Google Drive volumes store backups in a personal Google Drive (My Drive), authenticated with your own OAuth client.
 
@@ -3409,7 +3400,7 @@ Google Drive volumes store backups in a personal Google Drive (My Drive), authen
 Shared drives are not supported.
 :::
 
-#### Creating the OAuth client
+##### Creating the OAuth client
 
 In the [Google Cloud Console](https://console.cloud.google.com/):
 
@@ -3424,7 +3415,7 @@ In the [Google Cloud Console](https://console.cloud.google.com/):
 Publish the app before generating the refresh token. While the app is in **Testing**, only its test users can sign in and Google expires their refresh tokens after 7 days, so backups fail with `invalid_grant`. A token generated before publishing keeps that limit: generate a new one.
 :::
 
-#### Generating the refresh token
+##### Generating the refresh token
 
 1. Open the [OAuth Playground](https://developers.google.com/oauthplayground/), click the ⚙️ icon, tick **Use your own OAuth credentials** and enter the client ID and secret.
 
@@ -3433,7 +3424,7 @@ Publish the app before generating the refresh token. While the app is in **Testi
 2. In **Step 1**, enter the scope `https://www.googleapis.com/auth/drive.file` and click **Authorize APIs**. Sign in and allow access.
 3. In **Step 2**, click **Exchange authorization code for tokens** and copy the **Refresh token**.
 
-### Samba / SMB Storage
+#### Samba / SMB Storage
 
 SMB volumes store backups on a Windows file share or a Samba server (common on NAS appliances) — natively, without mounting anything on the host.
 
@@ -3450,7 +3441,7 @@ SMB volumes store backups on a Windows file share or a Samba server (common on N
 SMB support is built into the Databasement Docker image and connects over SMB2/SMB3 — no host mounts or extra packages needed.
 :::
 
-### NFS Storage
+#### NFS Storage
 
 NFS does not have a dedicated volume type because there is no NFS client at the application layer — NFS is mounted by the operating system. To use an NFS export as a backup destination, **mount it where Databasement runs and point a [Local](#local-storage) volume at the mount path**.
 
@@ -3473,7 +3464,7 @@ volumes:
 
 Then create a **Local** volume with path `/backups`. The same approach works for mounting an SMB share via CIFS if you prefer mounting over the native SMB volume type.
 
-## Connection Testing
+### Connection Testing
 
 Before saving a volume, use the **Test Connection** button to verify:
 - The storage location is accessible
@@ -3482,7 +3473,7 @@ Before saving a volume, use the **Test Connection** button to verify:
 
 The test creates a small temporary file, reads it back to verify integrity, then deletes it.
 
-## Volume Immutability
+### Volume Immutability
 
 Once a volume has backup snapshots associated with it, its storage location becomes read-only (bucket, host, path, container, folder, and so on). This protects backup integrity by ensuring snapshots always point to their original storage location.
 
@@ -3494,10 +3485,9 @@ To use a different storage location, create a new volume.
 
 ## Backups
 
-
 Databasement allows you to create on-demand backups of your databases. Backups are processed asynchronously, so you can continue using the application while they run.
 
-## How Backups Work
+### How Backups Work
 
 When you create a backup, Databasement:
 
@@ -3507,7 +3497,7 @@ When you create a backup, Databasement:
 4. Transfers the compressed file to the selected storage volume
 5. Creates a snapshot record with metadata
 
-### Backup Commands
+#### Backup Commands
 
 Databasement uses native database tools for reliable backups:
 
@@ -3554,7 +3544,7 @@ redis-cli -h '...' -p '...' -a '...' --no-auth-warning --rdb -
 
 Except for SQLite and SQL Server, whose dumps need a real file and are compressed once written, these commands write the dump to stdout and it is piped straight into the compressor, so only the compressed archive is ever written to disk. A dump that fails partway fails the backup.
 
-## Excluding Tables
+### Excluding Tables
 
 Each backup configuration of a MySQL / MariaDB or PostgreSQL server can leave tables out of its dumps. Turn on **Exclude tables** under **What to back up** and enter bare table names (no schema prefix), separated by commas or new lines, for example `web_api_log, audit_log`. The list applies to every database that backup dumps, so a daily backup can skip log tables while a weekly one keeps everything.
 
@@ -3567,7 +3557,7 @@ Names may contain letters, digits, `_` and `$`, up to 64 characters for MySQL / 
 A restore leaves an excluded table as it is on the target, but **Drop and recreate database before restore** removes it with the rest of the database.
 :::
 
-## Failed Backups
+### Failed Backups
 
 If a backup fails, check:
 
@@ -3580,15 +3570,15 @@ Failed backup reasons are logged and visible in the snapshot details.
 
 A failed upload to a volume is retried on its own, after 30 seconds, 2 minutes and 5 minutes, reusing the same backup file. If the last attempt fails too, the backup fails without dumping the database again; volumes that did receive the file keep their copy.
 
-## Cancelling a Backup
+### Cancelling a Backup
 
 A pending or running backup can be cancelled from its row on the **Snapshots** page or from its job logs. The backup stops at its next step, or within 30 seconds while a dump or a script runs, and is not retried. An upload in progress finishes first, and the copies already uploaded are deleted. Cancelling requires the `run-backups` ability.
 
-## Retention Policies
+### Retention Policies
 
 Retention policies control how long backups are kept before being automatically deleted. Databasement offers two retention strategies:
 
-### Simple (Days-Based)
+#### Simple (Days-Based)
 
 The simplest option: keep all backups for a specified number of days.
 
@@ -3601,7 +3591,7 @@ The simplest option: keep all backups for a specified number of days.
 
 **Best for:** Short-term backup needs, development environments, or when storage cost isn't a concern.
 
-### GFS (Grandfather-Father-Son)
+#### GFS (Grandfather-Father-Son)
 
 A tiered retention strategy that keeps recent backups for quick recovery while preserving older snapshots for long-term archival — without keeping every single backup.
 
@@ -3640,7 +3630,7 @@ Today ◄───────────────────────�
 Retention policies are applied **per database**, not per server. If you backup 3 databases with GFS (7 daily), each database keeps its own 7 most recent backups — totaling 21 backups across all databases.
 :::
 
-### Choosing a Retention Policy
+#### Choosing a Retention Policy
 
 | Scenario | Recommended Policy |
 |----------|-------------------|
@@ -3653,21 +3643,21 @@ Retention policies are applied **per database**, not per server. If you backup 3
 You can disable any GFS tier by leaving it empty. For example, setting only "Monthly: 12" keeps just one backup per month for a year.
 :::
 
-## Best Practices
+### Best Practices
 
-### Before Production Backups
+#### Before Production Backups
 
 1. **Test the connection** before creating backups
 2. **Verify restore** by testing a restore to a development server
 3. **Monitor disk space** on your storage volumes
 
-### Backup Sizing
+#### Backup Sizing
 
 Compressed backup sizes vary, but as a rough guide:
 - A 1GB database typically compresses to 100-300MB
 - Text-heavy data compresses better than binary data
 
-### Security Considerations
+#### Security Considerations
 
 - Use dedicated backup users with minimal required privileges
 - Store backups in secure, encrypted storage when possible
@@ -3677,18 +3667,17 @@ Compressed backup sizes vary, but as a rough guide:
 
 ## Snapshots
 
-
 Snapshots are the backup files created when you backup a database. They contain all the data needed to restore your database to a specific point in time.
 
-## File Verification
+### File Verification
 
 Databasement verifies daily that backup files still exist on their storage volumes. Missing files are surfaced on the dashboard and in the jobs index with a "File missing" warning.
 
 You can also trigger verification manually from the dashboard.
 
-See [Backup Configuration](../self-hosting/configuration/backup.md) for `BACKUP_VERIFY_FILES` and `BACKUP_VERIFY_FILES_CRON` settings.
+See [Backup Configuration](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md) for `BACKUP_VERIFY_FILES` and `BACKUP_VERIFY_FILES_CRON` settings.
 
-## Deleting Snapshots
+### Deleting Snapshots
 
 On the Snapshots page, tick the rows to delete, or tick the header checkbox to select the whole page and then **Select all matching snapshots** to extend the selection to every snapshot matching the current search and filters. Filtering on **File missing** first is a quick way to clean up snapshots whose files were removed from the volume.
 
@@ -3696,7 +3685,7 @@ Deletion runs in the background on the queue worker, and the snapshots show as *
 
 A snapshot is only removed once its file is gone from every volume. If a volume cannot be reached or refuses the deletion, the snapshot is kept and that volume's badge turns red with the error, so the file is never left on the volume untracked. Delete the snapshot again once the volume is back; retention retries on its own at its next run.
 
-## Restore Process
+### Restore Process
 
 When you restore a snapshot, Databasement:
 
@@ -3708,7 +3697,7 @@ When you restore a snapshot, Databasement:
 
 A pending or running restore can be cancelled from the **Restores** page or its job logs, with the `operate-restores` ability. It stops at its next step, or within 30 seconds while a command runs. A restore cancelled after step 4 leaves the target database partially restored.
 
-### Restore Commands
+#### Restore Commands
 
 **MariaDB** (10.2 and later):
 ```bash
@@ -3753,7 +3742,7 @@ Redis/Valkey restore is not currently supported. RDB file imports require direct
 
 All snapshots are decompressed with `gzip -d` before restore.
 
-## Scheduled Restores
+### Scheduled Restores
 
 You can replay the **latest completed snapshot** of a source database onto a target server on a recurring schedule — useful for keeping a staging or QA database refreshed from production.
 
@@ -3769,17 +3758,16 @@ On each run, Databasement picks the most recent completed snapshot of the source
 
 ## Organizations
 
-
 Databasement supports multi-organization setups, allowing you to isolate resources (database servers, volumes, agents, snapshots) between teams or projects.
 
-## Concepts
+### Concepts
 
 - Every resource belongs to exactly one organization
 - Users can belong to multiple organizations with different roles in each
 - A **default organization** is created automatically on first install
 - Super admins can create and manage additional organizations
 
-## User Roles
+### User Roles
 
 Roles are **per-organization**. A user can be an admin in one org and a viewer in another.
 
@@ -3792,13 +3780,13 @@ Roles are **per-organization**. A user can be an admin in one org and a viewer i
 
 Super admin is a flag on the user account, not an org role. It grants access everywhere regardless of membership.
 
-## Switching Organizations
+### Switching Organizations
 
 Use the organization switcher in the sidebar to change your active context. All pages (dashboard, servers, volumes, snapshots) reflect the selected organization. The switcher is visible when you belong to more than one organization or are a super admin.
 
 On switch, you are redirected to the dashboard to avoid stale resource URLs. Your selection is persisted in a cookie and restored on next login.
 
-## Managing Organizations
+### Managing Organizations
 
 Super admins can manage organizations from **Configuration > Organizations**:
 
@@ -3813,7 +3801,7 @@ installation with its latest backup status, so a super admin can spot a stalled 
 switching organizations one by one. Opening a server from that list switches the current
 organization to the one owning it.
 
-## User Management
+### User Management
 
 The **Users** page shows members of the currently selected organization.
 
@@ -3833,7 +3821,7 @@ Admins (org or super) can add users from the **Users > Add User** page:
 - Org admins cannot act on super admin users
 - The last super admin cannot be deleted
 
-## API Usage
+### API Usage
 
 API requests target an organization using the `?org_id=` query parameter (by organization ID):
 
@@ -3845,7 +3833,7 @@ Alternatively, pass the `X-Organization-Id` header with the same value. If neith
 
 You can find the organization ID in **Configuration > Organizations**.
 
-## Data Isolation
+### Data Isolation
 
 Each organization has its own:
 
@@ -3862,19 +3850,19 @@ Shared across all organizations:
 
 A backup's database server and volume must belong to the same organization. Cross-org restore is not allowed — the source snapshot and target server must be in the same org.
 
-## Agents
+### Agents
 
 Agents belong to a single organization. They only execute jobs for servers within their assigned organization.
 
-## OAuth / OIDC
+### OAuth / OIDC
 
 Auto-created OAuth users join the default organization by default. Set the `OAUTH_DEFAULT_ORGANIZATION_ID` environment variable to assign them to a different org instead.
 
-## CLI Commands
+### CLI Commands
 
 Artisan commands (`backup:run`, `cleanup:snapshots`, `verify:files`) operate globally across all organizations. They bypass org scoping by design.
 
-## Fresh Install
+### Fresh Install
 
 On first install:
 
@@ -3886,16 +3874,15 @@ On first install:
 
 ## Permissions
 
-
 Databasement uses role-based access control built on [Bouncer](https://github.com/JosephSilber/bouncer). A **role** grants a set of **abilities**. Roles and their abilities are **global** (shared across the whole application); only the **assignment** of a role to a user is **per organization**.
 
-## Roles are per organization
+### Roles are per organization
 
-Each user has one role **per organization** they belong to, so the same person can be an **Admin** in one org and a **Viewer** in another. Roles are assigned from the **Users** screen of the organization you are currently working in (requires the `manage-users` ability). See [Organizations](./organizations.md) for multi-org setup.
+Each user has one role **per organization** they belong to, so the same person can be an **Admin** in one org and a **Viewer** in another. Roles are assigned from the **Users** screen of the organization you are currently working in (requires the `manage-users` ability). See [Organizations](https://david-crty.github.io/databasement/user-guide/organizations.md) for multi-org setup.
 
 Viewing resources (servers, volumes, snapshots, agents, schedules, restores) needs no ability — read access comes with membership. Everything else is gated by the abilities below.
 
-## Super admins
+### Super admins
 
 The first/owner user is a **super admin**. Super admins:
 
@@ -3905,7 +3892,7 @@ The first/owner user is a **super admin**. Super admins:
 
 Everyone can *view* those global screens read-only; only super admins can change them.
 
-## Abilities
+### Abilities
 
 The catalogue is fixed and code-defined. Toggle any ability on any role under **Configuration → Roles** — changes apply immediately, everywhere.
 
@@ -3931,7 +3918,7 @@ An ability covers **all** resources of its type in the organization — for exam
 Its holder can grant any ability to anyone in the org. Give `manage-users` only to people you trust with the whole organization.
 :::
 
-## Default role abilities
+### Default role abilities
 
 These are the **seeded defaults** for the built-in roles. They are fully editable at runtime, and you can create custom roles or grant extra abilities to individual users — so real access may differ.
 
@@ -3953,7 +3940,7 @@ Built-in roles cannot be deleted. A custom role can only be deleted once no user
 
 In short: **Viewer** reads only; **Operator** also runs backups, restores and downloads; **Member** adds full resource and config management; **Admin** adds user management and backup/notification settings.
 
-## User deletion
+### User deletion
 
 - **Super admins** can delete any user, except themselves and the last super admin.
 - **Org admins** (`manage-users`) can delete a user only if that user is not a super admin and belongs to **only** their organization. If the user belongs to multiple orgs, remove them from the org instead.
@@ -3962,10 +3949,9 @@ In short: **Viewer** reads only; **Operator** also runs backups, restores and do
 
 ## REST API
 
-
 Databasement provides a REST API for managing database servers, backups, snapshots, and storage volumes programmatically.
 
-## Authentication
+### Authentication
 
 All API requests require a Bearer token. Create one from **API Tokens** in the left menu.
 
@@ -3975,7 +3961,7 @@ Include the token in the `Authorization` header:
 Authorization: Bearer YOUR_TOKEN
 ```
 
-## API Documentation
+### API Documentation
 
 Interactive API documentation is available at `/docs/api` on your Databasement instance. It is auto-generated from the codebase using [Scramble](https://scramble.dedoc.co/) and includes a "Try It" feature for testing endpoints directly.
 
@@ -3983,10 +3969,9 @@ Interactive API documentation is available at `/docs/api` on your Databasement i
 
 ## MCP Server
 
-
 Databasement includes a built-in [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that lets AI assistants manage your database backups through natural language.
 
-## What is MCP?
+### What is MCP?
 
 MCP is an open protocol that allows AI clients (Claude Code, Cursor, VS Code Copilot, etc.) to discover and call tools exposed by your application. Instead of clicking through the UI, you can say things like:
 
@@ -3996,7 +3981,7 @@ MCP is an open protocol that allows AI clients (Claude Code, Cursor, VS Code Cop
 
 The MCP server wraps the same services that power the web UI and REST API, so behavior is consistent across all interfaces.
 
-## Available Tools
+### Available Tools
 
 | Tool | Description | Destructive? |
 |------|-------------|:---:|
@@ -4007,22 +3992,21 @@ The MCP server wraps the same services that power the web UI and REST API, so be
 | **trigger-restore-tool** | Restore a snapshot to a target server. Drops and recreates the target database. | **Yes** |
 | **get-job-status-tool** | Check the status of a backup or restore job (pending, running, completed, failed, cancelled). | No |
 
-Tools run with the permissions of the token's user: triggering a backup needs the **run-backups** ability and a restore needs **operate-restores** (see [Permissions](./permissions.md)).
+Tools run with the permissions of the token's user: triggering a backup needs the **run-backups** ability and a restore needs **operate-restores** (see [Permissions](https://david-crty.github.io/databasement/user-guide/permissions.md)).
 
-## Setup
+### Setup
 
 The MCP server is served over the Streamable HTTP transport at `/mcp`, protected by [Sanctum](https://laravel.com/docs/sanctum) token authentication. Any client that supports remote HTTP servers with a custom header can connect to it directly.
 
-### 1. Create an API Token
+#### 1. Create an API Token
 
 Open **API Tokens** from the left menu and create a new token.
 
-### 2. Configure Your AI Client
+#### 2. Configure Your AI Client
 
 In the examples below, replace `https://databasement.example.com` with your instance address and `YOUR_API_TOKEN` with the token from step 1.
 
-<Tabs groupId="mcp-client">
-<TabItem value="claude-code" label="Claude Code" default>
+**Claude Code**
 
 ```bash
 claude mcp add --transport http --scope user databasement https://databasement.example.com/mcp \
@@ -4031,8 +4015,7 @@ claude mcp add --transport http --scope user databasement https://databasement.e
 
 `--scope user` makes Databasement available in every project, since your backups are not tied to any one codebase.
 
-</TabItem>
-<TabItem value="cursor" label="Cursor">
+**Cursor**
 
 ```json title="~/.cursor/mcp.json"
 {
@@ -4047,8 +4030,7 @@ claude mcp add --transport http --scope user databasement https://databasement.e
 }
 ```
 
-</TabItem>
-<TabItem value="vscode" label="VS Code">
+**VS Code**
 
 Run **MCP: Open User Configuration** from the Command Palette so the server is available in every workspace. VS Code prompts for the token once and stores it securely, so it never lands in the file:
 
@@ -4076,8 +4058,7 @@ Run **MCP: Open User Configuration** from the Command Palette so the server is a
 
 This applies to regular (extension host) chat sessions. VS Code does not forward servers that need interactive input to Agent Host sessions, so for those, configure Databasement in `~/.copilot/mcp-config.json` instead.
 
-</TabItem>
-<TabItem value="codex" label="Codex CLI">
+**Codex CLI**
 
 ```toml title="~/.codex/config.toml"
 [mcp_servers.databasement]
@@ -4087,8 +4068,7 @@ bearer_token_env_var = "DATABASEMENT_TOKEN"
 
 Export `DATABASEMENT_TOKEN` in the shell that starts Codex.
 
-</TabItem>
-<TabItem value="gemini" label="Gemini CLI">
+**Gemini CLI**
 
 ```json title="~/.gemini/settings.json"
 {
@@ -4103,8 +4083,7 @@ Export `DATABASEMENT_TOKEN` in the shell that starts Codex.
 }
 ```
 
-</TabItem>
-<TabItem value="other" label="Claude Desktop / other">
+**Claude Desktop / other**
 
 Clients that only support local (stdio) servers, or remote servers authenticated by OAuth only, such as Claude Desktop, can reach Databasement through [mcp-remote](https://www.npmjs.com/package/mcp-remote), a stdio-to-HTTP bridge that requires Node.js:
 
@@ -4130,10 +4109,7 @@ Clients that only support local (stdio) servers, or remote servers authenticated
 
 The header value goes through `env`, with no space after `Authorization:`, because some clients (Cursor, Claude Desktop on Windows) split arguments on spaces, which would break a header written as `Authorization: Bearer …`.
 
-</TabItem>
-</Tabs>
-
-### 3. Choose an Organization
+#### 3. Choose an Organization
 
 Tools act on your **main organization** by default. To work in another one, ask the assistant to list your organizations, then add its ID to the endpoint URL (`https://databasement.example.com/mcp?org_id=ORG_ID`) or send it in an `X-Organization-Id` header alongside `Authorization`.
 
@@ -4141,19 +4117,18 @@ Tools act on your **main organization** by default. To work in another one, ask 
 
 ## Development Guide
 
-
 This guide covers setting up a local development environment for contributing to Databasement.
 
-## Requirements
+### Requirements
 
 - PHP 8.4+
 - Composer
 - Node.js 22.12+ & npm
 - Docker & Docker Compose
 
-## Quick Start
+### Quick Start
 
-### 1. Clone and Setup
+#### 1. Clone and Setup
 
 ```bash
 git clone https://github.com/David-Crty/databasement.git
@@ -4171,7 +4146,7 @@ You should be ready to go!
 
 Open http://localhost:2226 in your browser to view the app.
 
-### 2. Start Development Environment
+#### 2. Start Development Environment
 
 ```bash
 make start
@@ -4185,11 +4160,11 @@ This starts all Docker services:
 
 Test database credentials: `admin` / `admin` / `testdb`
 
-## Available Commands
+### Available Commands
 
 All PHP commands run through Docker. Use the Makefile targets or `docker compose exec app <command>`.
 
-### Testing
+#### Testing
 
 ```bash
 make test                           # Run all PHP tests, in parallel
@@ -4201,7 +4176,7 @@ make types-js                       # Type-check the front end and its tests
 
 The pre-commit hook runs the tests, the type check and the linters. What to test and where each test goes is described under "Test Strategy" in [`CLAUDE.md`](https://github.com/David-Crty/databasement/blob/main/CLAUDE.md#test-strategy).
 
-### Code Quality
+#### Code Quality
 
 ```bash
 make lint-fix     # Auto-fix code style with Laravel Pint
@@ -4209,7 +4184,7 @@ make lint-check   # Check code style without fixing
 make phpstan      # Run PHPStan static analysis
 ```
 
-### Database
+#### Database
 
 ```bash
 make migrate            # Run pending migrations
@@ -4218,7 +4193,7 @@ make migrate-fresh-seed # Fresh migration with seeders
 make db-seed            # Run database seeders
 ```
 
-### Assets
+#### Assets
 
 ```bash
 npm run build   # Build production assets
@@ -4226,7 +4201,7 @@ npm run dev     # Start Vite dev server (HMR)
 make build      # Alternative: build via Makefile
 ```
 
-### Docker Services
+#### Docker Services
 
 ```bash
 make start                    # Start all services
@@ -4236,11 +4211,11 @@ docker compose restart queue  # Restart queue worker
 docker compose down           # Stop all services
 ```
 
-## OAuth / SSO Testing
+### OAuth / SSO Testing
 
 Databasement includes a [Dex](https://dexidp.io/) OIDC server for local OAuth testing. The Dex service is commented out by default in `docker-compose.yml`.
 
-### 1. Add Hosts Entry
+#### 1. Add Hosts Entry
 
 The Dex server uses a custom hostname that must resolve both from your browser and from within Docker containers:
 
@@ -4248,17 +4223,17 @@ The Dex server uses a custom hostname that must resolve both from your browser a
 echo "127.0.0.1 dex-local" | sudo tee -a /etc/hosts
 ```
 
-### 2. Enable Dex Service
+#### 2. Enable Dex Service
 
 Uncomment the `dex` service in `docker-compose.yml`:
 
-### 3. Start Dex
+#### 3. Start Dex
 
 ```bash
 docker compose up dex -d
 ```
 
-### 4. Configure Environment
+#### 4. Configure Environment
 
 Add to your `.env.local`:
 
@@ -4270,13 +4245,13 @@ OAUTH_OIDC_BASE_URL=http://dex-local:5556/dex
 OAUTH_OIDC_LABEL=SSO
 ```
 
-### Test User
+#### Test User
 
 | Email | Password |
 |-------|----------|
 | `user@databasement.com` | `databasement` |
 
-### Testing Flow
+#### Testing Flow
 
 1. Ensure hosts entry is added (step 1)
 2. Start Dex: `docker compose up dex -d`
@@ -4285,18 +4260,18 @@ OAUTH_OIDC_LABEL=SSO
 5. Enter test credentials: `user@databasement.com` / `databasement`
 6. You'll be redirected back and logged in
 
-### OAuth Behavior Notes
+#### OAuth Behavior Notes
 
 - **New users**: Created automatically with the role defined by `OAUTH_DEFAULT_ROLE`
 - **Existing users**: When an existing user logs in via OAuth (matching email), their account is linked and their password is cleared
 - **OAuth-only users**: Cannot use password login — they must use the OAuth button
 - **Settings access**: OAuth-only users don't see Password or Two-Factor settings (managed by the OAuth provider)
 
-## Running an Agent Locally
+### Running an Agent Locally
 
 A remote agent polls the app over HTTPS and runs backups on its own network (for servers the app can't reach directly). For local development you can run an agent straight from your working copy — no image rebuild — by bind-mounting the repo into the dev PHP image.
 
-### 1. Create an agent and copy its token
+#### 1. Create an agent and copy its token
 
 Create one in the UI (**Agents → Add Agent**), or via tinker:
 
@@ -4308,7 +4283,7 @@ echo $agent->createToken("agent")->plainTextToken.PHP_EOL;
 '
 ```
 
-### 2. Run the agent
+#### 2. Run the agent
 
 Attach it to the compose network so it can reach the app, databases, and the S3 (rustfs) volume by service name. The `-v "$(pwd)":/app` mount runs your local code (dev only):
 
@@ -4328,7 +4303,7 @@ docker rm -f databasement-agent     # stop the agent
 
 When `DATABASEMENT_URL` is set the image runs in agent mode (it execs `php artisan agent:run` and needs zero database configuration). Setting it explicitly here lets us also override the startup command for the bind-mount workflow.
 
-### 3. Back up through the agent
+#### 3. Back up through the agent
 
 Assign the agent to a database server (set `agent_id`) and run a backup. Agent-backed servers **cannot** use a local volume — use the seeded **RustFS (S3)** volume. The agent then claims the job, dumps the database, and uploads it to the volume.
 
@@ -4336,11 +4311,11 @@ Assign the agent to a database server (set `agent_id`) and run a backup. Agent-b
 Use `--network databasement_default` so `app:2226`, `postgres:5432`, and `rustfs:9000` resolve by name. Alternatively use `--network host` with `DATABASEMENT_URL=http://localhost:2226`, but then the server host and S3 endpoint must also be reachable from the host network.
 :::
 
-## SMB Volume Testing
+### SMB Volume Testing
 
 Databasement includes a commented-out Samba service in `docker-compose.yml` for testing SMB volumes locally.
 
-### 1. Enable the Samba Service
+#### 1. Enable the Samba Service
 
 Uncomment the `samba` service (and the `samba-data` entry in the `volumes` block) in `docker-compose.yml`, then start it:
 
@@ -4348,7 +4323,7 @@ Uncomment the `samba` service (and the `samba-data` entry in the `volumes` block
 docker compose up samba -d
 ```
 
-### 2. Create an SMB Volume
+#### 2. Create an SMB Volume
 
 Create a volume in the UI (**Volumes → Add Volume → Samba / SMB**) with:
 
@@ -4371,7 +4346,7 @@ docker compose exec samba ls -la /shares/backups/databasement
 The share is configured with `force user = root` so writes succeed regardless of the Docker volume's ownership. The app container reaches the server by service name (`samba`) over the compose network.
 :::
 
-## Git Hooks
+### Git Hooks
 
 Pre-commit hooks (via Husky) automatically run:
 
@@ -4380,9 +4355,9 @@ Pre-commit hooks (via Husky) automatically run:
 
 Ensure tests pass before committing.
 
-## Architecture Overview
+### Architecture Overview
 
-### Tech Stack
+#### Tech Stack
 
 | Layer | Technology |
 |-------|------------|
@@ -4392,7 +4367,7 @@ Ensure tests pass before committing.
 | Database | SQLite (dev), supports MySQL/PostgreSQL/MariaDB |
 | Auth | Laravel Fortify with 2FA support |
 
-### Key Models
+#### Key Models
 
 - **DatabaseServer** — Database connection configurations
 - **Volume** — Storage destinations (local, S3)
@@ -4400,7 +4375,7 @@ Ensure tests pass before committing.
 - **Snapshot** — Individual backup snapshots with metadata
 - **BackupJob** — Tracks backup/restore job execution and logs
 
-### Key Services
+#### Key Services
 
 - **BackupTask** — Executes database dumps, compression, and storage
 - **RestoreTask** — Downloads, decompresses, and restores snapshots
@@ -4408,14 +4383,14 @@ Ensure tests pass before committing.
 - **SshTunnelService** — Establishes SSH tunnels for database connections through bastion hosts
 - **ShellProcessor** — Executes shell commands with logging
 
-### Web UI
+#### Web UI
 
 - Controllers in `app/Http/Controllers/Web/<Domain>` render React pages from `resources/js/pages/<domain>/<method>.tsx` through Inertia
 - Form requests in `app/Http/Requests/Web` validate and authorize every endpoint; props are shaped by `app/Http/Resources/Web`
 - The UI kit lives in `resources/js/components/ui` (daisyUI classes), shared widgets in `resources/js/components` (job status, logs modal, the 3-step restore wizard)
 - Typed route helpers are generated by Laravel Wayfinder (`make wayfinder`)
 
-### Backup & Restore Workflow
+#### Backup & Restore Workflow
 
 **Backup Process:**
 1. Connect to database server
@@ -4434,9 +4409,9 @@ Ensure tests pass before committing.
 
 **Cross-Server Restore:** Restore production snapshots to staging/preprod as long as database types match.
 
-## Configuration
+### Configuration
 
-### Environment Variables
+#### Environment Variables
 
 The `.env` file is committed to the repository and contains default development configuration. To override these values, create a `.env.local` file (which is gitignored).
 
@@ -4458,7 +4433,7 @@ AWS_SECRET_ACCESS_KEY=
 AWS_DEFAULT_REGION=us-east-1
 ```
 
-## Testing Strategy
+### Testing Strategy
 
 We use Pest PHP for testing. Key principles:
 
@@ -4466,20 +4441,20 @@ We use Pest PHP for testing. Key principles:
 - **Mock external services** — AWS SDK, S3 client, etc.
 - **Don't mock models** — Use real database interactions
 
-### What to Test
+#### What to Test
 
 - Authorization (who can access what)
 - Business logic (backup works, restore works, cleanup deletes correct snapshots)
 - Integration points (external services, commands)
 
-### What NOT to Test
+#### What NOT to Test
 
 - Form validation rules (Laravel handles this)
 - Eloquent relationships and cascades
 - Session flash messages
 - Framework behavior
 
-## Submitting Changes
+### Submitting Changes
 
 1. Create a feature branch from `main`
 2. Write tests for new functionality
@@ -4489,7 +4464,7 @@ We use Pest PHP for testing. Key principles:
 
 For significant changes, open an issue first to discuss the approach.
 
-## Releasing
+### Releasing
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with one section per minor version and every entry prefixed by the patch release that shipped it. The application renders it on its own **Changelog** page. The `/changelog` Claude Code skill turns the commits since the last tag into user-facing entries. Feature pull requests never edit the changelog; it is written at release time:
 
@@ -4501,16 +4476,15 @@ For significant changes, open an issue first to discuss the approach.
 
 ## Remote Agents
 
-
 A remote **agent** backs up and restores databases that Databasement cannot reach directly — without opening any inbound port to them.
 
-Instead of Databasement connecting **in** to your database (as an [SSH tunnel](./ssh-tunnel.md) does), you run a small agent next to the database that connects **out** to Databasement. The database stays completely private; only outbound HTTPS is ever needed.
+Instead of Databasement connecting **in** to your database (as an [SSH tunnel](https://david-crty.github.io/databasement/user-guide/ssh-tunnel.md) does), you run a small agent next to the database that connects **out** to Databasement. The database stays completely private; only outbound HTTPS is ever needed.
 
 :::info Egress, not ingress
 The SSH tunnel needs **inbound** access (Databasement reaches into the network). An agent needs only **outbound** HTTPS. That makes it the right fit for hardened, firewalled, or multi-tenant environments where opening inbound ports is forbidden.
 :::
 
-## How it works
+### How it works
 
 The agent is the same Databasement image running in agent mode (`agent:run`). It polls the server over HTTPS, claims any job assigned to it, runs the dump (or the restore) on its own network, moves the snapshot straight between the database and your storage volume, and reports back. It never receives an inbound connection and never touches the server's database.
 
@@ -4543,15 +4517,15 @@ flowchart TB
 3. **Run** — the agent dumps the database (it reaches it on the local network) and uploads the snapshot to the volume.
 4. **Report** — the agent acknowledges the result (filename, size, checksum, logs) so the snapshot shows up in the UI like any other.
 
-## When to use an agent
+### When to use an agent
 
 - The database lives in a network where **no inbound port** can be opened (compliance, firewall, customer-managed VPC).
 - You back up databases in **many isolated networks** and want one Databasement server orchestrating them all over HTTPS.
-- An [SSH tunnel](./ssh-tunnel.md) isn't possible because there's no SSH host to reach.
+- An [SSH tunnel](https://david-crty.github.io/databasement/user-guide/ssh-tunnel.md) isn't possible because there's no SSH host to reach.
 
 If you *can* reach the database directly or over SSH, prefer that — it's simpler. The agent's unique value is the outbound-only connectivity.
 
-## Setup
+### Setup
 
 1. **Create an agent**: go to **Agents → Add Agent**. The token is shown once on creation, together with ready-to-paste deployment snippets for your server.
 2. **Run the agent** next to your database. Whatever the deployment, it needs only two environment variables:
@@ -4563,10 +4537,9 @@ If you *can* reach the database directly or over SSH, prefer that — it's simpl
 
    When `DATABASEMENT_URL` is set, the container runs in agent mode: it only executes `agent:run` and needs no app key, database or volume of its own.
 
-   If the server uses a self-signed certificate or one from a private CA, also set `TLS_CA_BUNDLE` on the agent (see [Private CA / Self-Signed Certificates](../self-hosting/configuration/application.md#private-ca--self-signed-certificates)).
+   If the server uses a self-signed certificate or one from a private CA, also set `TLS_CA_BUNDLE` on the agent (see [Private CA / Self-Signed Certificates](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#private-ca--self-signed-certificates)).
 
-   <Tabs groupId="deployment">
-   <TabItem value="docker-compose" label="Docker Compose" default>
+**Docker Compose**
 
    ```yaml title="docker-compose.yml"
    services:
@@ -4582,10 +4555,9 @@ If you *can* reach the database directly or over SSH, prefer that — it's simpl
    docker compose up -d
    ```
 
-   </TabItem>
-   <TabItem value="helm" label="Helm / Kubernetes">
+**Helm / Kubernetes**
 
-   The [Helm chart](../self-hosting/kubernetes-helm.md) runs one Deployment per enabled entry under `agents`. With `app.enabled=false` the release contains only the agents (no web app, worker, PVC, Service or Ingress), so it can live in its own namespace or cluster:
+   The [Helm chart](https://david-crty.github.io/databasement/self-hosting/kubernetes-helm.md) runs one Deployment per enabled entry under `agents`. With `app.enabled=false` the release contains only the agents (no web app, worker, PVC, Service or Ingress), so it can live in its own namespace or cluster:
 
    ```bash
    helm repo add databasement https://david-crty.github.io/databasement
@@ -4628,8 +4600,7 @@ If you *can* reach the database directly or over SSH, prefer that — it's simpl
 
    Keep `app.enabled` at its default to run agents in the same release as the server.
 
-   </TabItem>
-   <TabItem value="docker" label="Docker">
+**Docker**
 
    ```bash
    docker run -d --restart unless-stopped \
@@ -4639,9 +4610,6 @@ If you *can* reach the database directly or over SSH, prefer that — it's simpl
      davidcrty/databasement:1
    ```
 
-   </TabItem>
-   </Tabs>
-
    Pin the agent to your server's minor version (for example `davidcrty/databasement:1.9`, or `--version` with Helm) so it stays compatible: see the version note below.
 
 3. **Assign the agent** to a database server by setting its **Agent** field. From then on, that server's backups, and any restore that targets it, run through the agent.
@@ -4650,7 +4618,7 @@ The **Agents** page shows each agent's connection status, so you can confirm it'
 
 Server and agents are compatible within the same minor version: a patch release never requires updating your agents, but after upgrading the server to a new minor, update your agents too.
 
-## Constraints
+### Constraints
 
 - **No local volume** — the agent uploads from its own network, so it must use a reachable destination (S3-compatible or SFTP/FTP), not the server's local storage.
 - **Restores read from a reachable volume** — a restore onto an agent-backed server downloads the snapshot on the agent's network, so the snapshot must have a copy on a volume the agent can reach. Copies on the server's local storage are not offered as a source.
@@ -4658,9 +4626,9 @@ Server and agents are compatible within the same minor version: a patch release 
 - **Cancelling stops the agent at its next report**: every 30 seconds while a command runs, or at its next step. Agents up to 1.8.4 do not stop: they run the whole job and only see it was cancelled when they report the result.
 - **Restores are never retried** — a restore drops and recreates the target database, so a restore interrupted by a lost agent is reported as failed rather than run again. It is given the full backup job timeout to finish, and fails if no agent claims it within that time.
 
-## Restoring through an agent
+### Restoring through an agent
 
-Restoring onto an agent-backed server works like any other restore: pick the server as the target from the UI, the API, the MCP server, or a [scheduled restore](./snapshots.md#scheduled-restores). Instead of running on Databasement's queue, the restore is handed to the server's agent, which downloads the snapshot, restores it, and streams its logs back to the restore's job.
+Restoring onto an agent-backed server works like any other restore: pick the server as the target from the UI, the API, the MCP server, or a [scheduled restore](https://david-crty.github.io/databasement/user-guide/snapshots.md#scheduled-restores). Instead of running on Databasement's queue, the restore is handed to the server's agent, which downloads the snapshot, restores it, and streams its logs back to the restore's job.
 
 This makes agent-backed servers usable for recurring production-to-staging refreshes, where staging sits in a network Databasement cannot reach.
 
@@ -4668,9 +4636,9 @@ This makes agent-backed servers usable for recurring production-to-staging refre
 Agents only pick up restore jobs once they run a version that supports them. An older agent keeps running backups but leaves restores pending until they time out, so update the agent image before restoring onto its servers.
 :::
 
-## Deleting snapshots through an agent
+### Deleting snapshots through an agent
 
-Deleting a snapshot of an agent-backed server, by hand or through a [retention policy](./backups.md#retention-policies), first deletes its files from Databasement. A file Databasement cannot reach, such as one on a volume only reachable from the agent's network, is handed to the server's agent. The snapshot then shows as **Deleting** until the agent reports back, and is only removed once its file is gone from every volume. A file the agent could not delete keeps the snapshot, with the error on that volume's badge, and the next deletion tries again.
+Deleting a snapshot of an agent-backed server, by hand or through a [retention policy](https://david-crty.github.io/databasement/user-guide/backups.md#retention-policies), first deletes its files from Databasement. A file Databasement cannot reach, such as one on a volume only reachable from the agent's network, is handed to the server's agent. The snapshot then shows as **Deleting** until the agent reports back, and is only removed once its file is gone from every volume. A file the agent could not delete keeps the snapshot, with the error on that volume's badge, and the next deletion tries again.
 
 Deleting a whole database server, volume or organization still deletes the files from Databasement directly. Tick **Keep backup files on storage** there when Databasement cannot reach the volume, and remove them on the agent's side.
 
@@ -4682,7 +4650,6 @@ Agents only pick up deletions once they run a version that supports them. With a
 
 ## SSH Tunnel
 
-
 Connect to databases that aren't directly reachable from Databasement: in private networks, behind a bastion/jump host, or on a remote Docker host whose database ports aren't published.
 
 :::info How it works
@@ -4693,7 +4660,7 @@ Databasement runs `ssh -N -L <localPort>:<host>:<port>` before each backup or re
 The dump and restore tools (`mariadb-dump`, `pg_dump`, `mongodump`, and so on) run inside the Databasement container and are NOT NEEDED on the SSH host.
 :::
 
-## Configuration
+### Configuration
 
 Enable **SSH Tunnel** on the database server and point it at the SSH host:
 
@@ -4705,15 +4672,15 @@ Enable **SSH Tunnel** on the database server and point it at the SSH host:
 | Auth Type | `Password` or `Private Key` (with optional passphrase) |
 | Enable compression | Adds `-C` to the tunnel, trading CPU on both ends for bandwidth. Off by default; worth enabling on slow links |
 
-### Reusing an SSH configuration
+#### Reusing an SSH configuration
 
 Once you've saved an SSH config, the form offers **Use existing** (pick a saved config) or **Set up a new SSH config**. Reusing one lets several database servers share the same host connection — update it once and every server that references it follows.
 
-### Generating an SSH key
+#### Generating an SSH key
 
 With **Auth Type** set to **Private Key**, the form can **Generate a new Ed25519 keypair** for you. Copy the displayed public key into `~/.ssh/authorized_keys` on the SSH server before saving — it's shown only once and the public key isn't stored.
 
-### Creating an SSH configuration via the API
+#### Creating an SSH configuration via the API
 
 SSH configurations are also a REST resource, so a whole tunnel-backed server can be provisioned without touching the UI. `POST /api/v1/database-server-ssh-configs` returns the new config's `id`, ready to pass as `ssh_config_id` when creating the database server:
 
@@ -4734,9 +4701,9 @@ With `generate_key`, the keypair is generated server-side and the public key com
 
 `compression` is accepted here too, and defaults to `false` when omitted.
 
-Credentials are write-only: `GET`, `PUT` and the list endpoint never return them, and omitting them on `PUT` keeps the stored ones. A configuration still attached to a database server cannot be deleted. See [REST API](./api.md) for the full reference.
+Credentials are write-only: `GET`, `PUT` and the list endpoint never return them, and omitting them on `PUT` keeps the stored ones. A configuration still attached to a database server cannot be deleted. See [REST API](https://david-crty.github.io/databasement/user-guide/api.md) for the full reference.
 
-## Backing up databases on a remote host
+### Backing up databases on a remote host
 
 When databases run in Docker containers on a remote machine with ports only on an internal network, the tunnel reuses the **same SSH access you already use to manage that host** — no separate agent is needed, and the database stays private.
 
@@ -4752,7 +4719,7 @@ services:
 
 Set the database **Host** to `127.0.0.1` and **Port** to `5432`. Loopback is exactly where the tunnel terminates, so Databasement can reach the database while the network cannot.
 
-### Optional: SSH server in the stack
+#### Optional: SSH server in the stack
 
 If the host doesn't expose SSH — or you'd rather not publish the database port at all — add a small SSH server to the same Compose project. Only the SSH port is published; Databasement reaches the database by its service name over the project's default network.
 
@@ -4773,9 +4740,9 @@ services:
 
 Point the SSH Tunnel at the host on port `2222`, then set the database **Host** to `db` and **Port** to `5432` — the service name resolves on the project's default network.
 
-For same-host containers sharing a Docker network (no SSH), see [Docker Networking](./database-servers.md#docker-networking) instead.
+For same-host containers sharing a Docker network (no SSH), see [Docker Networking](https://david-crty.github.io/databasement/user-guide/database-servers.md#docker-networking) instead.
 
-## Security
+### Security
 
 :::info Keep the database private
 What matters most is that the database is not reachable from the public internet: either because its host is on a private network, or because you bound the port to loopback (`127.0.0.1:5432:5432`).

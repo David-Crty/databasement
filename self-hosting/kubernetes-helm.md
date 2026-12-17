@@ -2,10 +2,6 @@
 
 > This guide will help you deploy Databasement on Kubernetes using Helm.
 
-# Kubernetes + Helm
-
-This guide will help you deploy Databasement on Kubernetes using Helm.
-
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/databasement)](https://artifacthub.io/packages/search?repo=databasement)
 
 ## Installation
@@ -51,7 +47,7 @@ ingress:
 
 #### Production Configuration (External Database)
 
-For production, we recommend using MySQL or PostgreSQL instead of SQLite (see [supported versions](intro#supported-application-database-versions)):
+For production, we recommend using MySQL or PostgreSQL instead of SQLite (see [supported versions](https://david-crty.github.io/databasement/self-hosting/intro.md#supported-application-database-versions)):
 
 ```yaml title="values.yaml"
 # ... other app config
@@ -99,7 +95,7 @@ database:
 helm upgrade --install databasement databasement/databasement -f values.yaml
 ```
 
-See [Versioning](versioning) for available chart versions. The chart version matches the application version.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available chart versions. The chart version matches the application version.
 
 ## Configuration
 
@@ -119,7 +115,7 @@ extraEnv:
 ```
 
 :::tip S3 Storage
-To store backups in AWS S3 or S3-compatible storage (MinIO, DigitalOcean Spaces, etc.), see the [S3 Storage Configuration](./configuration/backup#s3-storage) section for all available options.
+To store backups in AWS S3 or S3-compatible storage (MinIO, DigitalOcean Spaces, etc.), see the [S3 Storage Configuration](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md#s3-storage) section for all available options.
 :::
 
 ### Environment Variables from Secrets/ConfigMaps
@@ -179,7 +175,7 @@ Separate worker deployment requires either ReadWriteMany storage or AWS S3 stora
 
 ### Remote Agents
 
-The chart can also run [remote agents](../user-guide/agents.md), one Deployment per enabled entry under `agents`. Set `app.enabled: false` to deploy only the agents, for example in the cluster that hosts your databases:
+The chart can also run [remote agents](https://david-crty.github.io/databasement/user-guide/agents.md), one Deployment per enabled entry under `agents`. Set `app.enabled: false` to deploy only the agents, for example in the cluster that hosts your databases:
 
 ```yaml title="values.yaml"
 app:
@@ -214,8 +210,8 @@ helm repo update
 helm upgrade --install databasement databasement/databasement --version 1.0.1 -f values.yaml
 ```
 
-See [Versioning](versioning) for available versions.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available versions.
 
 ## Troubleshooting
 
-For additional troubleshooting options including debug mode and configuration issues, see the [Configuration Troubleshooting](./configuration/application#troubleshooting) section.
+For additional troubleshooting options including debug mode and configuration issues, see the [Configuration Troubleshooting](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#troubleshooting) section.

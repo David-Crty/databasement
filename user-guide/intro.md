@@ -2,10 +2,6 @@
 
 > Welcome to the **User Guide** for **Databasement**!
 
-# Introduction
-
-Welcome to the **User Guide** for **Databasement**!
-
 Databasement is a web-based tool for managing database backups. This guide covers how to use the application to:
 
 - Register and manage database servers
@@ -63,8 +59,8 @@ To restore a backup, go to **Snapshots**, find the snapshot you want to restore,
 
 ## Next Steps
 
-- [Managing Database Servers](./database-servers.md)
-- [Configuring Backups](./backups.md)
-- [Working with Snapshots](./snapshots.md)
-- [Storage Volumes](./volumes.md)
-- [Permissions](./permissions.md)
+- [Managing Database Servers](https://david-crty.github.io/databasement/user-guide/database-servers.md)
+- [Configuring Backups](https://david-crty.github.io/databasement/user-guide/backups.md)
+- [Working with Snapshots](https://david-crty.github.io/databasement/user-guide/snapshots.md)
+- [Storage Volumes](https://david-crty.github.io/databasement/user-guide/volumes.md)
+- [Permissions](https://david-crty.github.io/databasement/user-guide/permissions.md)

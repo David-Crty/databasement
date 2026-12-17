@@ -2,10 +2,6 @@
 
 > Connect to databases that aren't directly reachable from Databasement: in private networks, behind a bastion/jump host, or on a remote Docker host whose database ports aren't published.
 
-# SSH Tunnel
-
-Connect to databases that aren't directly reachable from Databasement: in private networks, behind a bastion/jump host, or on a remote Docker host whose database ports aren't published.
-
 :::info How it works
 Databasement runs `ssh -N -L <localPort>:<host>:<port>` before each backup or restore and closes it afterward. SSH credentials are encrypted at rest.
 :::
@@ -55,7 +51,7 @@ With `generate_key`, the keypair is generated server-side and the public key com
 
 `compression` is accepted here too, and defaults to `false` when omitted.
 
-Credentials are write-only: `GET`, `PUT` and the list endpoint never return them, and omitting them on `PUT` keeps the stored ones. A configuration still attached to a database server cannot be deleted. See [REST API](./api.md) for the full reference.
+Credentials are write-only: `GET`, `PUT` and the list endpoint never return them, and omitting them on `PUT` keeps the stored ones. A configuration still attached to a database server cannot be deleted. See [REST API](https://david-crty.github.io/databasement/user-guide/api.md) for the full reference.
 
 ## Backing up databases on a remote host
 
@@ -94,7 +90,7 @@ services:
 
 Point the SSH Tunnel at the host on port `2222`, then set the database **Host** to `db` and **Port** to `5432` — the service name resolves on the project's default network.
 
-For same-host containers sharing a Docker network (no SSH), see [Docker Networking](./database-servers.md#docker-networking) instead.
+For same-host containers sharing a Docker network (no SSH), see [Docker Networking](https://david-crty.github.io/databasement/user-guide/database-servers.md#docker-networking) instead.
 
 ## Security
 

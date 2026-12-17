@@ -2,13 +2,9 @@
 
 > Databasement uses role-based access control built on [Bouncer](https://github.com/JosephSilber/bouncer). A **role** grants a set of **abilities**. Roles and their abilities are **global** (shared across the whole application); only the **assignment** of a role to a user is **per organization**.
 
-# Permissions
-
-Databasement uses role-based access control built on [Bouncer](https://github.com/JosephSilber/bouncer). A **role** grants a set of **abilities**. Roles and their abilities are **global** (shared across the whole application); only the **assignment** of a role to a user is **per organization**.
-
 ## Roles are per organization
 
-Each user has one role **per organization** they belong to, so the same person can be an **Admin** in one org and a **Viewer** in another. Roles are assigned from the **Users** screen of the organization you are currently working in (requires the `manage-users` ability). See [Organizations](./organizations.md) for multi-org setup.
+Each user has one role **per organization** they belong to, so the same person can be an **Admin** in one org and a **Viewer** in another. Roles are assigned from the **Users** screen of the organization you are currently working in (requires the `manage-users` ability). See [Organizations](https://david-crty.github.io/databasement/user-guide/organizations.md) for multi-org setup.
 
 Viewing resources (servers, volumes, snapshots, agents, schedules, restores) needs no ability — read access comes with membership. Everything else is gated by the abilities below.
 

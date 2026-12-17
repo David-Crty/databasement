@@ -2,14 +2,10 @@
 
 > This guide will help you deploy Databasement using Docker. This is the simplest deployment method, using a single container that includes everything you need.
 
-# Docker
-
-This guide will help you deploy Databasement using Docker. This is the simplest deployment method, using a single container that includes everything you need.
-
 ## Prerequisites
 
 - [Docker](https://docs.docker.com/engine/install/) installed on your system
-- A [supported application database](intro#supported-application-database-versions) (SQLite, MySQL, MariaDB, or PostgreSQL)
+- A [supported application database](https://david-crty.github.io/databasement/self-hosting/intro.md#supported-application-database-versions) (SQLite, MySQL, MariaDB, or PostgreSQL)
 
 ## Quick Start (SQLite)
 
@@ -59,7 +55,7 @@ The `ENABLE_QUEUE_WORKER=true` environment variable enables the background queue
 Access the application at http://localhost:2226
 
 :::tip Pin a version
-See [Versioning](versioning) for available tags.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available tags.
 :::
 
 ## Custom User ID (PUID/PGID)
@@ -109,12 +105,12 @@ docker run -d \
   davidcrty/databasement:1
 ```
 
-See [Versioning](versioning) for available versions.
+See [Versioning](https://david-crty.github.io/databasement/self-hosting/versioning.md) for available versions.
 
 ## Troubleshooting
 
-If you encounter issues, see the [Docker Compose Troubleshooting](./docker-compose#troubleshooting) section for common problems and solutions.
+If you encounter issues, see the [Docker Compose Troubleshooting](https://david-crty.github.io/databasement/self-hosting/docker-compose.md#troubleshooting) section for common problems and solutions.
 
-For additional troubleshooting options including debug mode and configuration issues, see the [Configuration Troubleshooting](./configuration/application#troubleshooting) section.
+For additional troubleshooting options including debug mode and configuration issues, see the [Configuration Troubleshooting](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#troubleshooting) section.
 
-See also [Docker Networking](../user-guide/database-servers#docker-networking) if you're having issues connecting to your database server.
+See also [Docker Networking](https://david-crty.github.io/databasement/user-guide/database-servers.md#docker-networking) if you're having issues connecting to your database server.

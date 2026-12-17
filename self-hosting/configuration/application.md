@@ -2,10 +2,6 @@
 
 > Core application settings including database, timezone, proxy configuration, and logging.
 
-# Application
-
-Core application settings including database, timezone, proxy configuration, and logging.
-
 ## Application Settings
 
 | Variable                | Description                                      | Default                 |
@@ -52,7 +48,7 @@ Copy the output (e.g., `base64:xxxx...`) and set it as `APP_KEY`.
    APP_PREVIOUS_KEYS=base64:old-key
    ```
 
-3. If `BACKUP_ENCRYPTION_KEY` is not set, set it to the **old** key. Encrypted backups use `APP_KEY` by default, and `APP_PREVIOUS_KEYS` does not apply to them, so without this step existing encrypted backups can no longer be restored. See [Encrypted Backups](./backup.md#encrypted-backups).
+3. If `BACKUP_ENCRYPTION_KEY` is not set, set it to the **old** key. Encrypted backups use `APP_KEY` by default, and `APP_PREVIOUS_KEYS` does not apply to them, so without this step existing encrypted backups can no longer be restored. See [Encrypted Backups](https://david-crty.github.io/databasement/self-hosting/configuration/backup.md#encrypted-backups).
 4. Restart the application and the queue worker. Users are logged out once.
 5. Re-encrypt the stored values with the new key:
 
@@ -186,7 +182,7 @@ provider you trust.
 
 ## Private CA / Self-Signed Certificates
 
-Connections to OAuth providers, and from a [remote agent](../../user-guide/agents.md) to the Databasement server,
+Connections to OAuth providers, and from a [remote agent](https://david-crty.github.io/databasement/user-guide/agents.md) to the Databasement server,
 verify TLS certificates against the system CAs. When your identity provider or server uses a certificate signed by a
 private CA, point `TLS_CA_BUNDLE` to that CA in PEM format, mounted into the container (on the agents too).
 
@@ -280,9 +276,9 @@ If your application shows HTTP instead of HTTPS, or shows the wrong client IP:
 
 ### More troubleshooting
 
-If you encounter issues, see the [Docker Compose Troubleshooting](../docker-compose#troubleshooting) section for common problems and solutions.
+If you encounter issues, see the [Docker Compose Troubleshooting](https://david-crty.github.io/databasement/self-hosting/docker-compose.md#troubleshooting) section for common problems and solutions.
 
-See also [Docker Networking](../../user-guide/database-servers#docker-networking) if you're having issues connecting to your database server.
+See also [Docker Networking](https://david-crty.github.io/databasement/user-guide/database-servers.md#docker-networking) if you're having issues connecting to your database server.
 
 ### Run Artisan Commands
 

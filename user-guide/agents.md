@@ -2,11 +2,7 @@
 
 > A remote **agent** backs up and restores databases that Databasement cannot reach directly — without opening any inbound port to them.
 
-# Remote Agents
-
-A remote **agent** backs up and restores databases that Databasement cannot reach directly — without opening any inbound port to them.
-
-Instead of Databasement connecting **in** to your database (as an [SSH tunnel](./ssh-tunnel.md) does), you run a small agent next to the database that connects **out** to Databasement. The database stays completely private; only outbound HTTPS is ever needed.
+Instead of Databasement connecting **in** to your database (as an [SSH tunnel](https://david-crty.github.io/databasement/user-guide/ssh-tunnel.md) does), you run a small agent next to the database that connects **out** to Databasement. The database stays completely private; only outbound HTTPS is ever needed.
 
 :::info Egress, not ingress
 The SSH tunnel needs **inbound** access (Databasement reaches into the network). An agent needs only **outbound** HTTPS. That makes it the right fit for hardened, firewalled, or multi-tenant environments where opening inbound ports is forbidden.
@@ -49,7 +45,7 @@ flowchart TB
 
 - The database lives in a network where **no inbound port** can be opened (compliance, firewall, customer-managed VPC).
 - You back up databases in **many isolated networks** and want one Databasement server orchestrating them all over HTTPS.
-- An [SSH tunnel](./ssh-tunnel.md) isn't possible because there's no SSH host to reach.
+- An [SSH tunnel](https://david-crty.github.io/databasement/user-guide/ssh-tunnel.md) isn't possible because there's no SSH host to reach.
 
 If you *can* reach the database directly or over SSH, prefer that — it's simpler. The agent's unique value is the outbound-only connectivity.
 
@@ -65,10 +61,9 @@ If you *can* reach the database directly or over SSH, prefer that — it's simpl
 
    When `DATABASEMENT_URL` is set, the container runs in agent mode: it only executes `agent:run` and needs no app key, database or volume of its own.
 
-   If the server uses a self-signed certificate or one from a private CA, also set `TLS_CA_BUNDLE` on the agent (see [Private CA / Self-Signed Certificates](../self-hosting/configuration/application.md#private-ca--self-signed-certificates)).
+   If the server uses a self-signed certificate or one from a private CA, also set `TLS_CA_BUNDLE` on the agent (see [Private CA / Self-Signed Certificates](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#private-ca--self-signed-certificates)).
 
-   <Tabs groupId="deployment">
-   <TabItem value="docker-compose" label="Docker Compose" default>
+**Docker Compose**
 
    ```yaml title="docker-compose.yml"
    services:
@@ -84,10 +79,9 @@ If you *can* reach the database directly or over SSH, prefer that — it's simpl
    docker compose up -d
    ```
 
-   </TabItem>
-   <TabItem value="helm" label="Helm / Kubernetes">
+**Helm / Kubernetes**
 
-   The [Helm chart](../self-hosting/kubernetes-helm.md) runs one Deployment per enabled entry under `agents`. With `app.enabled=false` the release contains only the agents (no web app, worker, PVC, Service or Ingress), so it can live in its own namespace or cluster:
+   The [Helm chart](https://david-crty.github.io/databasement/self-hosting/kubernetes-helm.md) runs one Deployment per enabled entry under `agents`. With `app.enabled=false` the release contains only the agents (no web app, worker, PVC, Service or Ingress), so it can live in its own namespace or cluster:
 
    ```bash
    helm repo add databasement https://david-crty.github.io/databasement
@@ -130,8 +124,7 @@ If you *can* reach the database directly or over SSH, prefer that — it's simpl
 
    Keep `app.enabled` at its default to run agents in the same release as the server.
 
-   </TabItem>
-   <TabItem value="docker" label="Docker">
+**Docker**
 
    ```bash
    docker run -d --restart unless-stopped \
@@ -140,9 +133,6 @@ If you *can* reach the database directly or over SSH, prefer that — it's simpl
      -e DATABASEMENT_AGENT_TOKEN='<paste-token>' \
      davidcrty/databasement:1
    ```
-
-   </TabItem>
-   </Tabs>
 
    Pin the agent to your server's minor version (for example `davidcrty/databasement:1.9`, or `--version` with Helm) so it stays compatible: see the version note below.
 
@@ -162,7 +152,7 @@ Server and agents are compatible within the same minor version: a patch release 
 
 ## Restoring through an agent
 
-Restoring onto an agent-backed server works like any other restore: pick the server as the target from the UI, the API, the MCP server, or a [scheduled restore](./snapshots.md#scheduled-restores). Instead of running on Databasement's queue, the restore is handed to the server's agent, which downloads the snapshot, restores it, and streams its logs back to the restore's job.
+Restoring onto an agent-backed server works like any other restore: pick the server as the target from the UI, the API, the MCP server, or a [scheduled restore](https://david-crty.github.io/databasement/user-guide/snapshots.md#scheduled-restores). Instead of running on Databasement's queue, the restore is handed to the server's agent, which downloads the snapshot, restores it, and streams its logs back to the restore's job.
 
 This makes agent-backed servers usable for recurring production-to-staging refreshes, where staging sits in a network Databasement cannot reach.
 
@@ -172,7 +162,7 @@ Agents only pick up restore jobs once they run a version that supports them. An 
 
 ## Deleting snapshots through an agent
 
-Deleting a snapshot of an agent-backed server, by hand or through a [retention policy](./backups.md#retention-policies), first deletes its files from Databasement. A file Databasement cannot reach, such as one on a volume only reachable from the agent's network, is handed to the server's agent. The snapshot then shows as **Deleting** until the agent reports back, and is only removed once its file is gone from every volume. A file the agent could not delete keeps the snapshot, with the error on that volume's badge, and the next deletion tries again.
+Deleting a snapshot of an agent-backed server, by hand or through a [retention policy](https://david-crty.github.io/databasement/user-guide/backups.md#retention-policies), first deletes its files from Databasement. A file Databasement cannot reach, such as one on a volume only reachable from the agent's network, is handed to the server's agent. The snapshot then shows as **Deleting** until the agent reports back, and is only removed once its file is gone from every volume. A file the agent could not delete keeps the snapshot, with the error on that volume's badge, and the next deletion tries again.
 
 Deleting a whole database server, volume or organization still deletes the files from Databasement directly. Tick **Keep backup files on storage** there when Databasement cannot reach the volume, and remove them on the agent's side.
 

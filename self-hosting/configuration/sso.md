@@ -2,10 +2,6 @@
 
 > Databasement supports OAuth authentication, allowing users to log in using external identity providers. This can be used alongside or instead of traditional password authentication.
 
-# SSO
-
-Databasement supports OAuth authentication, allowing users to log in using external identity providers. This can be used alongside or instead of traditional password authentication.
-
 ## Supported Providers
 
 - **Google** - Google Workspace and personal accounts
@@ -74,7 +70,7 @@ OAUTH_OIDC_BASE_URL=https://your-idp.com/realms/your-realm  # The OIDC base URL
 OAUTH_OIDC_LABEL=SSO  # Button label on login page
 ```
 
-If your identity provider uses a self-signed certificate or one from a private CA, see [Private CA / Self-Signed Certificates](./application.md#private-ca--self-signed-certificates).
+If your identity provider uses a self-signed certificate or one from a private CA, see [Private CA / Self-Signed Certificates](https://david-crty.github.io/databasement/self-hosting/configuration/application.md#private-ca--self-signed-certificates).
 
 #### Keycloak Setup
 
@@ -177,7 +173,7 @@ By default, auto-created OAuth users join the default organization. To assign th
 OAUTH_DEFAULT_ORGANIZATION_ID=01JA2B3C4D5E6F7G8H9J0KMNPQ  # Organization ULID
 ```
 
-You can find the organization ID in **Configuration > Organizations**. See the [Organizations guide](../../user-guide/organizations.md) for more details on multi-org setups.
+You can find the organization ID in **Configuration > Organizations**. See the [Organizations guide](https://david-crty.github.io/databasement/user-guide/organizations.md) for more details on multi-org setups.
 
 ### Auto-Link by Email
 
@@ -275,4 +271,4 @@ In Keycloak, go to your client > **Client scopes** > **databasement-dedicated** 
 | `OAUTH_OIDC_ROLE_MAP_VIEWER` | *(empty)* | IdP groups that map to the **viewer** role (comma-separated) |
 | `OAUTH_OIDC_ROLE_STRICT` | `false` | Deny login when no group matches (instead of using default role) |
 
-For local development OAuth testing, see the [Development Guide](../../contributing/development.md#oauth--sso-testing).
+For local development OAuth testing, see the [Development Guide](https://david-crty.github.io/databasement/contributing/development.md#oauth--sso-testing).

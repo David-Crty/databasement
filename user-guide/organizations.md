@@ -2,10 +2,6 @@
 
 > Databasement supports multi-organization setups, allowing you to isolate resources (database servers, volumes, agents, snapshots) between teams or projects.
 
-# Organizations
-
-Databasement supports multi-organization setups, allowing you to isolate resources (database servers, volumes, agents, snapshots) between teams or projects.
-
 ## Concepts
 
 - Every resource belongs to exactly one organization
