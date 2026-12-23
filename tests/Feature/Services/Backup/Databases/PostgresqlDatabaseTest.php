@@ -172,6 +172,29 @@ test('testConnection query command carries PGSSLMODE=require when ssl_enabled is
     Process::assertRan(fn ($process) => str_starts_with($process->command, 'PGSSLMODE=require PGPASSWORD='));
 });
 
+test('testConnection hands psql a PATH when the web process has none', function () {
+    // PHP-FPM clears its environment by default. The shell then finds psql with its built-in PATH
+    // without exporting it, and psql cannot locate itself behind a symlink such as /usr/bin/psql.
+    $commands = [];
+    Process::fake(function ($process) use (&$commands) {
+        $commands[] = $process->command;
+
+        return Process::result();
+    });
+
+    $this->db->testConnection();
+
+    expect($commands)->toHaveCount(2);
+
+    foreach ($commands as $command) {
+        // printenv stands in for psql, to report the environment psql would receive.
+        $probe = preg_replace('/\bpsql\b.*$/s', 'printenv PATH', $command);
+        exec('env -i /bin/sh -c '.escapeshellarg($probe), $output, $exitCode);
+
+        expect($exitCode)->toBe(0);
+    }
+});
+
 test('listDatabases returns databases excluding managed-service internals but keeps postgres', function () {
     $pdoStatement = Mockery::mock(\PDOStatement::class);
     $pdoStatement->shouldReceive('fetchAll')

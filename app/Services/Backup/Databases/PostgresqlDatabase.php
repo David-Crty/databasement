@@ -511,8 +511,10 @@ class PostgresqlDatabase implements DatabaseInterface
 
     private function getQueryCommand(string $query): string
     {
+        // PATH="$PATH" hands psql the shell's built-in PATH when the web process has none (PHP-FPM
+        // clears its environment by default), without which psql cannot locate its own executable.
         return sprintf(
-            '%sPGPASSWORD=%s psql --host=%s --port=%s --user=%s --dbname=%s -t -c %s',
+            '%sPGPASSWORD=%s PATH="$PATH" psql --host=%s --port=%s --user=%s --dbname=%s -t -c %s',
             $this->sslEnvPrefix(),
             escapeshellarg($this->config['pass']),
             escapeshellarg($this->config['host']),
