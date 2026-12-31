@@ -88,7 +88,7 @@ curl -fsS -X POST https://example.com/hooks/backup \
 
 Alert when backups stop arriving (heartbeat monitoring). The post-backup script only runs after the dump was uploaded and checksummed, and built-in notifications can only report jobs that actually ran: if the scheduler or queue worker stops, or an agent is offline when a backup is due, nothing is sent. A heartbeat ("dead man's switch") service closes that gap: create one check per server and database with the backup schedule as its period, ping it from the hook, and the service alerts you when a ping is late. One check per server and database matters, because the same script runs for every backup and a single shared URL would stay green as long as any database backs up.
 
-```sh
+```bash
 # Post-backup: one heartbeat check per server and database
 case "$BACKUP_SERVER_ID/$BACKUP_DATABASE_NAME" in
   01JCABCDEF0123456789ABCDEF/app_production) curl -fsS -m 10 --retry 5 "https://hc-ping.com/your-uuid-1" ;;
