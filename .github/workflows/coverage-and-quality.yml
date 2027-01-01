@@ -139,7 +139,7 @@ jobs:
         # Analyse the main branch, using the coverage.xml and junit.xml
         # produced by the triggering `tests` run.
         if: ${{ github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push' && hashFiles('coverage.xml') != '' }}
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
@@ -156,7 +156,7 @@ jobs:
         # workflow_run, so we drive this off the PR number and base branch
         # resolved above.
         if: ${{ github.event.workflow_run.event == 'pull_request' && steps.meta.outputs.number != '' && hashFiles('coverage.xml') != '' }}
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
